@@ -2094,6 +2094,57 @@ def hoja_matematicas():
     return "\n".join(h)
 
 
+# ---------- Git: tres formas de unir una pull request ----------
+def unir_mini(pref, modo):
+    """Historia de main tras unir una rama con tres commits (a, b, c) a partir de B."""
+    y = 40
+    b = linea(f"M 30 {y} L 270 {y}", pref, punta=False, cls="sv-l-tenue")
+    b += nodo(30, y, "A") + nodo(80, y, "B")
+    if modo == "merge":
+        b += linea(f"M 80 {y} C 100 {y+45}, 110 {y+45}, 130 {y+45} L 230 {y+45} C 250 {y+45}, 255 {y}, 270 {y}", pref, punta=False, cls="sv-l-tenue")
+        b += nodo(130, y + 45, "a", "sv-n-rama") + nodo(180, y + 45, "b", "sv-n-rama") + nodo(230, y + 45, "c", "sv-n-rama")
+        b += nodo(270, y, "M", "sv-n-union", "sv-n-txt-ink")
+        b += texto(150, y + 80, "a, b y c siguen; M tiene dos padres", "sv-sub")
+    elif modo == "squash":
+        b += nodo(150, y, "S", "sv-n-union", "sv-n-txt-ink")
+        b += texto(150, y + 40, "un solo commit con a + b + c", "sv-sub")
+        b += texto(150, y + 60, "los tres originales no quedan en main", "sv-sub")
+    else:
+        b += nodo(140, y, "a′", "sv-n-rama") + nodo(195, y, "b′", "sv-n-rama") + nodo(250, y, "c′", "sv-n-rama")
+        b += texto(150, y + 40, "copias de a, b y c en fila", "sv-sub")
+        b += texto(150, y + 60, "hash nuevo; sin commit de unión", "sv-sub")
+    desc = {"merge": "Create a merge commit: main conserva A, B, los commits a, b y c de la rama y un commit de unión M con dos padres.",
+            "squash": "Squash and merge: main queda A, B y un único commit S con todos los cambios de la rama.",
+            "rebase": "Rebase and merge: main queda A, B y copias a', b', c' de los commits de la rama, en fila y con hash nuevo."}[modo]
+    tit = {"merge": "Merge commit", "squash": "Squash and merge", "rebase": "Rebase and merge"}[modo]
+    return svg(pref, "0 0 300 130", tit, desc, b)
+
+
+def hoja_unir():
+    flujos = [("GitHub Flow", "main siempre funciona; una rama corta por tarea, con pull request y revisión. El de clase."),
+              ("Tronco (trunk-based)", "todos unen a main varias veces al día, con pruebas automáticas"),
+              ("GitFlow", "main + develop + ramas de versión y de arreglo urgente: para programas con versiones numeradas")]
+    casos = [("no", "✗", "Subí una clave: la borro y hago push", "sigue en el historial; primero se cambia la clave"),
+             ("no", "✗", "reset --hard en una rama compartida", "reescribe lo que otros ya tienen: usar revert"),
+             ("medio", "⚠", "Borré un commit con reset --hard", "git reflog lo encuentra durante unas semanas"),
+             ("medio", "⚠", "git stash aparta todo", "sin -u, los archivos nuevos se quedan"),
+             ("ok", "✓", "Commit en la rama equivocada", "reset --soft HEAD~1, cambiar de rama y volver a hacer commit")]
+    sem = "".join(f'<li class="{c}"><b>{escape(o)}</b><span class="marca">{m}</span><span class="que">{escape(q)}</span></li>' for c, m, o, q in casos)
+    h = ['<section class="hoja" aria-labelledby="hoja-unir-t">',
+         '<p class="hoja-titulo" id="hoja-unir-t">Unir una pull request y trabajar en equipo</p>',
+         '<p class="hoja-nota">Una rama con tres commits (a, b, c) sale de B y se une a main de tres maneras.</p>',
+         '<div class="hoja-grid tres">',
+         '<div class="ficha"><h5>Merge commit</h5>', unir_mini("um", "merge"), '<p class="ficha-pie">Conserva el detalle.</p></div>',
+         '<div class="ficha"><h5>Squash and merge</h5>', unir_mini("us", "squash"), '<p class="ficha-pie">Para ramas con muchos «arreglo».</p></div>',
+         '<div class="ficha"><h5>Rebase and merge</h5>', unir_mini("ur", "rebase"), '<p class="ficha-pie">Historia lineal.</p></div>',
+         '</div><div class="hoja-grid">',
+         '<div class="ficha"><h5>Tres flujos de trabajo</h5><dl class="vocab">',
+         "".join(f"<dt>{escape(a)}</dt><dd>{escape(d)}</dd>" for a, d in flujos), '</dl></div>',
+         '<div class="ficha"><h5>Situaciones de examen</h5><ul class="semaforo">', sem, '</ul></div>',
+         '</div></section>']
+    return "\n".join(h)
+
+
 def insertar(texto_md, nombre, bloque):
     a, z = f"<!-- hoja:{nombre} -->", f"<!-- /hoja:{nombre} -->"
     assert texto_md.count(a) == 1 and texto_md.count(z) == 1, nombre
@@ -2121,6 +2172,7 @@ if __name__ == "__main__":
     t = insertar(t, "herramientas", hoja_herramientas())
     t = insertar(t, "script", hoja_script())
     t = insertar(t, "resolver", hoja_resolver())
+    t = insertar(t, "unir", hoja_unir())
     TEORIA.write_text(t, encoding="utf-8")
     UD4 = RAIZ / "contenidos" / "ud4-lenguaje.md"
     if UD4.exists():

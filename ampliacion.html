@@ -72,6 +72,23 @@ entrevista</a></li>
 <li><a href="#5-bases-de-datos-índices-y-normalización"
 id="toc-5-bases-de-datos-índices-y-normalización">5. Bases de datos:
 índices y normalización</a></li>
+<li><a href="#6-git-por-dentro-y-git-avanzado"
+id="toc-6-git-por-dentro-y-git-avanzado">6. Git por dentro y Git
+avanzado</a>
+<ul>
+<li><a href="#lo-que-guarda-git-cuatro-tipos-de-objetos"
+id="toc-lo-que-guarda-git-cuatro-tipos-de-objetos">Lo que guarda Git:
+cuatro tipos de objetos</a></li>
+<li><a href="#herramientas-para-repositorios-grandes"
+id="toc-herramientas-para-repositorios-grandes">Herramientas para
+repositorios grandes</a></li>
+<li><a href="#github-actions-más-allá-de-lo-básico"
+id="toc-github-actions-más-allá-de-lo-básico">GitHub Actions más allá de
+lo básico</a></li>
+</ul></li>
+<li><a href="#7-estadística-para-modelos-lineales-vif-y-box-cox"
+id="toc-7-estadística-para-modelos-lineales-vif-y-box-cox">7.
+Estadística para modelos lineales: VIF y Box-Cox</a></li>
 <li><a href="#para-seguir" id="toc-para-seguir">Para seguir</a></li>
 </ul></li>
 </ul>
@@ -174,6 +191,26 @@ normalización en bases de datos</a></td>
 href="datos.html#24-resumir-con-sql-cte-case-y-funciones-de-ventana">datos
 2.4</a>)</td>
 <td>Ídem</td>
+</tr>
+<tr class="even">
+<td><a href="#6-git-por-dentro-y-git-avanzado">Git por dentro y Git
+avanzado</a></td>
+<td>Para un proyecto de clase basta con ramas, <em>pull requests</em> y
+deshacer; esto es para repositorios grandes o de empresa</td>
+<td>Git a fondo (<a
+href="teoria.html#git-a-fondo-configurar-deshacer-historial-y-equipo">teoría</a>)</td>
+<td>«Git &amp; GitHub: 200 Interview Questions», @abhi_techhub (nov.
+2026)</td>
+</tr>
+<tr class="odd">
+<td><a
+href="#7-estadística-para-modelos-lineales-vif-y-box-cox">Multicolinealidad
+(VIF) y transformación de Box-Cox</a></td>
+<td>Supuestos de la regresión lineal que se ven en estadística
+universitaria</td>
+<td>Regresión y correlación (<a
+href="datos.html#42-modelos-de-regresión">datos, bloque 4</a>)</td>
+<td>«Statistics for Machine Learning», @aditechnova18 (nov. 2026)</td>
 </tr>
 </tbody>
 </table>
@@ -714,6 +751,174 @@ de datos 3.4</a>. Las «formas normales» (1FN, 2FN, 3FN) son las reglas
 formales para hacerlo. A veces se <strong>desnormaliza</strong> a
 propósito, para que las consultas de lectura sean más rápidas.</p>
 <hr />
+<h2 id="6-git-por-dentro-y-git-avanzado">6. Git por dentro y Git
+avanzado</h2>
+<h3 id="lo-que-guarda-git-cuatro-tipos-de-objetos">Lo que guarda Git:
+cuatro tipos de objetos</h3>
+<p>Git es, por dentro, un almacén de objetos. Cada objeto se guarda en
+<code>.git/objects</code> con un nombre que es el <strong>hash de su
+contenido</strong>: si el contenido cambia, cambia el nombre. Hay cuatro
+tipos:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Objeto</th>
+<th>Qué guarda</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><em>blob</em></td>
+<td>El contenido de un archivo, sin su nombre</td>
+</tr>
+<tr class="even">
+<td><em>tree</em></td>
+<td>Una carpeta: nombres de archivos y el <em>blob</em> o <em>tree</em>
+de cada uno</td>
+</tr>
+<tr class="odd">
+<td><em>commit</em></td>
+<td>Un <em>tree</em> (la foto), el <em>commit</em> padre, autoría, fecha
+y mensaje</td>
+</tr>
+<tr class="even">
+<td><em>tag</em> anotada</td>
+<td>Una etiqueta con autor, fecha y mensaje que apunta a un
+<em>commit</em></td>
+</tr>
+</tbody>
+</table>
+<p>Una rama no es un objeto: es un archivo de texto con el hash del
+último <em>commit</em>. Por eso crear una rama es instantáneo.</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># En un repositorio de prueba con un commit «Segunda» (Git 2.43)</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> cat-file <span class="at">-t</span> HEAD            <span class="co"># commit</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> cat-file <span class="at">-p</span> HEAD            <span class="co"># tree a121572…, parent c90703c…, author…</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> cat-file <span class="at">-p</span> a121572         <span class="co"># 100644 blob 36080d9…  borrador.txt</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>                                <span class="co"># 100644 blob a654d80…  notas.txt</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> hola <span class="kw">|</span> <span class="fu">git</span> hash-object <span class="at">--stdin</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 5c1b14949828006ed75a3e8858957f86a2f7e2eb</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;blob 5\0hola\n&#39;</span> <span class="kw">|</span> <span class="fu">sha1sum</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 5c1b14949828006ed75a3e8858957f86a2f7e2eb   ← el mismo: «blob», tamaño, un cero y el contenido</span></span></code></pre></div>
+<p>Al principio cada versión se guarda entera. <code>git gc</code> las
+empaqueta guardando solo las diferencias: en la prueba, 30 versiones de
+un archivo de 2000 líneas pasaron de 872 kB a 196 kB.</p>
+<p><strong>SHA-1 y SHA-256.</strong> Git nació con SHA-1 (40 caracteres
+hexadecimales). Desde Git 2.29 (2020) se puede crear un repositorio con
+SHA-256 (64 caracteres) con
+<code>git init --object-format=sha256</code>; dejó de ser experimental
+en Git 2.42 (2023), y Git 3.0 prevé usarlo por defecto. Un repositorio
+SHA-1 y uno SHA-256 no pueden intercambiar <em>commits</em>
+directamente, y en noviembre de 2026 GitHub todavía no admite
+repositorios SHA-256 (GitLab sí, desde 2024). Por eso casi todos siguen
+en SHA-1.</p>
+<h3 id="herramientas-para-repositorios-grandes">Herramientas para
+repositorios grandes</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Herramienta</th>
+<th>Para qué</th>
+<th>Cuidado con</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>git worktree add ../arreglo rama</code></td>
+<td>Tener dos ramas abiertas a la vez en carpetas distintas, sin
+<code>stash</code></td>
+<td>Borrar la carpeta con <code>git worktree remove</code></td>
+</tr>
+<tr class="even">
+<td>Submódulos (<code>git submodule add URL</code>)</td>
+<td>Meter otro repositorio dentro del tuyo, fijado a un
+<em>commit</em></td>
+<td>Quien clona necesita <code>--recurse-submodules</code>; se olvidan a
+menudo</td>
+</tr>
+<tr class="odd">
+<td>Git LFS</td>
+<td>Guardar archivos grandes (vídeos, modelos) fuera del historial, con
+un puntero en su lugar</td>
+<td>El espacio de LFS en GitHub es limitado</td>
+</tr>
+<tr class="even">
+<td>Clon superficial (<code>git clone --depth 1</code>)</td>
+<td>Bajar solo la última versión, por ejemplo en integración
+continua</td>
+<td>No hay historial para <code>log</code> ni <code>bisect</code></td>
+</tr>
+<tr class="odd">
+<td><em>Hooks</em> (<code>.git/hooks/pre-commit</code>)</td>
+<td>Ejecutar algo antes de cada <em>commit</em>: pruebas, formato,
+buscar claves</td>
+<td>No se suben con el repositorio; se reparten con la herramienta
+<code>pre-commit</code></td>
+</tr>
+<tr class="even">
+<td><em>Commits</em> firmados (<code>git commit -S</code>, con GPG o con
+clave SSH)</td>
+<td>Demostrar quién hizo el <em>commit</em>: el nombre y el correo se
+pueden poner a mano</td>
+<td>GitHub marca «Verified» solo si la clave está en tu cuenta</td>
+</tr>
+</tbody>
+</table>
+<h3 id="github-actions-más-allá-de-lo-básico">GitHub Actions más allá de
+lo básico</h3>
+<ul>
+<li><strong>Matriz</strong>: el mismo trabajo en varias versiones de
+Python a la vez
+(<code>strategy: matrix: python-version: ["3.12", "3.13"]</code>).</li>
+<li><strong>Caché</strong>: <code>actions/cache</code> o la opción
+<code>cache: pip</code> de <code>actions/setup-python</code> evita
+descargar las bibliotecas en cada ejecución.</li>
+<li><strong>Secretos</strong>: en <em>Settings → Secrets</em>, nunca en
+el archivo del flujo. En los registros aparecen como
+<code>***</code>.</li>
+<li><strong>Dependabot</strong> propone <em>pull requests</em> cuando
+sale una versión nueva de una biblioteca, y <strong>CODEOWNERS</strong>
+decide quién revisa cada carpeta.</li>
+</ul>
+<h2 id="7-estadística-para-modelos-lineales-vif-y-box-cox">7.
+Estadística para modelos lineales: VIF y Box-Cox</h2>
+<p><strong>Multicolinealidad.</strong> Si dos variables dicen casi lo
+mismo (horas de estudio y minutos de estudio), la regresión lineal no
+sabe a cuál atribuir el efecto: los coeficientes cambian mucho con
+pequeños cambios en los datos, aunque las predicciones sigan bien. El
+<strong>VIF</strong> (factor de inflación de la varianza) de una
+variable es 1 / (1 − R²), donde R² mide cuánto se explica esa variable a
+partir de las demás. Regla habitual: por encima de 5 o 10, hay un
+problema.</p>
+<p><strong>Box-Cox.</strong> Una familia de transformaciones, (x^λ − 1)
+/ λ, que incluye el logaritmo (λ = 0). Busca el λ que deja los datos más
+simétricos. Solo vale para valores positivos; para datos con ceros o
+negativos existe la variante de Yeo-Johnson
+(<code>PowerTransformer</code> de scikit-learn).</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> stats</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">1</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">200</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>horas <span class="op">=</span> rng.uniform(<span class="dv">0</span>, <span class="dv">10</span>, n)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>minutos <span class="op">=</span> horas <span class="op">*</span> <span class="dv">60</span> <span class="op">+</span> rng.normal(<span class="dv">0</span>, <span class="dv">5</span>, n)       <span class="co"># casi lo mismo que horas</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>sueno <span class="op">=</span> rng.uniform(<span class="dv">6</span>, <span class="dv">9</span>, n)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.column_stack([horas, minutos, sueno])</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> vif(X, j):</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    y, otras <span class="op">=</span> X[:, j], np.delete(X, j, <span class="dv">1</span>)</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    A <span class="op">=</span> np.column_stack([np.ones(<span class="bu">len</span>(y)), otras])</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    b, <span class="op">*</span>_ <span class="op">=</span> np.linalg.lstsq(A, y, rcond<span class="op">=</span><span class="va">None</span>)</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    r2 <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> ((y <span class="op">-</span> A <span class="op">@</span> b) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>() <span class="op">/</span> ((y <span class="op">-</span> y.mean()) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>()</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> r2)</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>([<span class="bu">round</span>(vif(X, j), <span class="dv">1</span>) <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>)])   <span class="co"># [1389.0, 1388.9, 1.0] → sobra horas o minutos</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> rng.lognormal(<span class="dv">3</span>, <span class="fl">0.8</span>, <span class="dv">300</span>)                    <span class="co"># datos muy sesgados (como precios)</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>xt, lam <span class="op">=</span> stats.boxcox(x)</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(stats.skew(x), <span class="dv">2</span>), <span class="bu">round</span>(lam, <span class="dv">2</span>), <span class="bu">round</span>(stats.skew(xt), <span class="dv">2</span>))   <span class="co"># 6.4 -0.01 -0.0</span></span></code></pre></div>
+<p>Aquí Box-Cox elige λ ≈ 0, es decir, casi el logaritmo: con datos de
+este tipo, <code>np.log</code> ya basta.</p>
 <h2 id="para-seguir">Para seguir</h2>
 <ul>
 <li><a href="https://git-scm.com/book/es/v2"><em>Pro Git</em></a> y la

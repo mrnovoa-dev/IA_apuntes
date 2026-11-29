@@ -1027,7 +1027,7 @@ modelo</td>
 </tbody>
 </table>
 <p><strong>Conexión con UD2</strong>: casi todo lo que programamos en
-E1–E173 es <strong>programación determinista</strong> (no IA). Es la
+E1–E178 es <strong>programación determinista</strong> (no IA). Es la
 base imprescindible: los modelos de IA (sección 10, UD5) se construyen
 encima de ella.</p>
 <h3 id="06-tipos-de-ia-ia-clásica-machine-learning-y-deep-learning">0.6
@@ -13825,6 +13825,35 @@ normalización), en la página de Ampliación</td>
 href="ampliacion.html">Ampliación</a></td>
 </tr>
 <tr class="even">
+<td>«GIT &amp; GITHUB: 200 Interview Questions», @abhi_techhub (PDF
+escaneado de 15 págs.)</td>
+<td>En «Git a fondo»: tres formas de unir una <em>pull request</em>,
+<code>pull --rebase</code>, flujos GitHub Flow, tronco y GitFlow (con la
+nota de 2020 de su autor), qué hacer si se sube una clave y la
+protección de <em>push</em> de GitHub; hoja «Unir una <em>pull
+request</em>» (figuras propias). Objetos internos, SHA-256,
+<code>worktree</code>, submódulos, LFS, <em>hooks</em>, <em>commits</em>
+firmados y Actions avanzadas, en Ampliación. Fallos y matices en
+E174</td>
+<td>Teoría «Git a fondo»; E174–E175; <a
+href="ampliacion.html#6-git-por-dentro-y-git-avanzado">Ampliación</a></td>
+</tr>
+<tr class="odd">
+<td>Carruseles «ML Workflow», @analyticswithsingh; «150 Pandas
+programs», @thedataguy16; «Data Science Fundamentals» y «Statistics for
+Machine Learning», @aditechnova18 (capturas de Instagram; varias
+marcadas «Contenido generado con IA»)</td>
+<td>Casi todo ya estaba en la web. Se añadieron tres trampas de pandas
+(<code>loc</code> frente a <code>iloc</code>, <code>Int64</code> y
+<code>convert_dtypes</code>, expresiones regulares con puntos) en datos
+3.1, y VIF y Box-Cox en Ampliación. Errores de las fuentes (fuga de
+datos al escalar, elegir con el conjunto de prueba, MSE con la fórmula
+del MAE, IMC y ANOVA mal calculados, definición del valor p) en
+E176–E178</td>
+<td>Datos 3.1; E176–E178; <a
+href="ampliacion.html#7-estadística-para-modelos-lineales-vif-y-box-cox">Ampliación</a></td>
+</tr>
+<tr class="even">
 <td>«Comparativa de librerías de visualización en Python: Pygal vs.
 Matplotlib y alternativas» (respuesta de Gemini, en Markdown)</td>
 <td>Subsección «Más allá de Matplotlib y Seaborn» en 12.3: tabla con
@@ -15280,6 +15309,105 @@ mirar lo que trae (<code>git log main..origin/main</code>) antes de
 unirlo. En la revisión de una <em>pull request</em> se comprueba que el
 código funciona y tiene pruebas, que se entiende, que no sube datos
 personales ni claves, y que el mensaje explica el porqué.</p>
+<p><strong>Tres formas de unir una <em>pull request</em>.</strong>
+GitHub ofrece tres botones, y cada uno deja una historia distinta en
+<code>main</code>:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Botón</th>
+<th>Qué queda en <code>main</code></th>
+<th>Cuándo conviene</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><em>Create a merge commit</em></td>
+<td>Todos los <em>commits</em> de la rama, más uno de unión con dos
+padres</td>
+<td>Se quiere conservar el detalle de cómo se hizo</td>
+</tr>
+<tr class="even">
+<td><em>Squash and merge</em></td>
+<td><strong>Un solo</strong> <em>commit</em> con todos los cambios</td>
+<td>La rama tiene muchos <em>commits</em> pequeños («arreglo», «otro
+arreglo»…)</td>
+</tr>
+<tr class="odd">
+<td><em>Rebase and merge</em></td>
+<td>Los <em>commits</em> de la rama, uno detrás de otro, sin
+<em>commit</em> de unión</td>
+<td>Historia lineal, con <em>commits</em> que ya están limpios</td>
+</tr>
+</tbody>
+</table>
+<!-- hoja:unir -->
+
+<section class="hoja" aria-labelledby="hoja-unir-t">
+<p class="hoja-titulo" id="hoja-unir-t">Unir una pull request y trabajar en equipo</p>
+<p class="hoja-nota">Una rama con tres commits (a, b, c) sale de B y se une a main de tres maneras.</p>
+<div class="hoja-grid tres">
+<div class="ficha"><h5>Merge commit</h5>
+<svg class="sv " viewBox="0 0 300 130" role="img" aria-labelledby="um-t um-d"><title id="um-t">Merge commit</title><desc id="um-d">Create a merge commit: main conserva A, B, los commits a, b y c de la rama y un commit de unión M con dos padres.</desc><defs><marker id="um-pen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-pen"/></marker><marker id="um-vuelta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-vuelta"/></marker><marker id="um-ml" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-ml"/></marker><marker id="um-tinta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-tinta"/></marker><marker id="um-rojo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-rojo"/></marker></defs><path d="M 30 40 L 270 40" class="sv-l-tenue"/><circle cx="30" cy="40" r="11" class="sv-n-main"/><text x="30" y="44" class="sv-n-txt" text-anchor="middle">A</text><circle cx="80" cy="40" r="11" class="sv-n-main"/><text x="80" y="44" class="sv-n-txt" text-anchor="middle">B</text><path d="M 80 40 C 100 85, 110 85, 130 85 L 230 85 C 250 85, 255 40, 270 40" class="sv-l-tenue"/><circle cx="130" cy="85" r="11" class="sv-n-rama"/><text x="130" y="89" class="sv-n-txt" text-anchor="middle">a</text><circle cx="180" cy="85" r="11" class="sv-n-rama"/><text x="180" y="89" class="sv-n-txt" text-anchor="middle">b</text><circle cx="230" cy="85" r="11" class="sv-n-rama"/><text x="230" y="89" class="sv-n-txt" text-anchor="middle">c</text><circle cx="270" cy="40" r="11" class="sv-n-union"/><text x="270" y="44" class="sv-n-txt-ink" text-anchor="middle">M</text><text x="150" y="120" class="sv-sub" text-anchor="middle">a, b y c siguen; M tiene dos padres</text></svg>
+<p class="ficha-pie">Conserva el detalle.</p></div>
+<div class="ficha"><h5>Squash and merge</h5>
+<svg class="sv " viewBox="0 0 300 130" role="img" aria-labelledby="us-t us-d"><title id="us-t">Squash and merge</title><desc id="us-d">Squash and merge: main queda A, B y un único commit S con todos los cambios de la rama.</desc><defs><marker id="us-pen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-pen"/></marker><marker id="us-vuelta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-vuelta"/></marker><marker id="us-ml" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-ml"/></marker><marker id="us-tinta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-tinta"/></marker><marker id="us-rojo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-rojo"/></marker></defs><path d="M 30 40 L 270 40" class="sv-l-tenue"/><circle cx="30" cy="40" r="11" class="sv-n-main"/><text x="30" y="44" class="sv-n-txt" text-anchor="middle">A</text><circle cx="80" cy="40" r="11" class="sv-n-main"/><text x="80" y="44" class="sv-n-txt" text-anchor="middle">B</text><circle cx="150" cy="40" r="11" class="sv-n-union"/><text x="150" y="44" class="sv-n-txt-ink" text-anchor="middle">S</text><text x="150" y="80" class="sv-sub" text-anchor="middle">un solo commit con a + b + c</text><text x="150" y="100" class="sv-sub" text-anchor="middle">los tres originales no quedan en main</text></svg>
+<p class="ficha-pie">Para ramas con muchos «arreglo».</p></div>
+<div class="ficha"><h5>Rebase and merge</h5>
+<svg class="sv " viewBox="0 0 300 130" role="img" aria-labelledby="ur-t ur-d"><title id="ur-t">Rebase and merge</title><desc id="ur-d">Rebase and merge: main queda A, B y copias a&#x27;, b&#x27;, c&#x27; de los commits de la rama, en fila y con hash nuevo.</desc><defs><marker id="ur-pen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-pen"/></marker><marker id="ur-vuelta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-vuelta"/></marker><marker id="ur-ml" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-ml"/></marker><marker id="ur-tinta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-tinta"/></marker><marker id="ur-rojo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-rojo"/></marker></defs><path d="M 30 40 L 270 40" class="sv-l-tenue"/><circle cx="30" cy="40" r="11" class="sv-n-main"/><text x="30" y="44" class="sv-n-txt" text-anchor="middle">A</text><circle cx="80" cy="40" r="11" class="sv-n-main"/><text x="80" y="44" class="sv-n-txt" text-anchor="middle">B</text><circle cx="140" cy="40" r="11" class="sv-n-rama"/><text x="140" y="44" class="sv-n-txt" text-anchor="middle">a′</text><circle cx="195" cy="40" r="11" class="sv-n-rama"/><text x="195" y="44" class="sv-n-txt" text-anchor="middle">b′</text><circle cx="250" cy="40" r="11" class="sv-n-rama"/><text x="250" y="44" class="sv-n-txt" text-anchor="middle">c′</text><text x="150" y="80" class="sv-sub" text-anchor="middle">copias de a, b y c en fila</text><text x="150" y="100" class="sv-sub" text-anchor="middle">hash nuevo; sin commit de unión</text></svg>
+<p class="ficha-pie">Historia lineal.</p></div>
+</div><div class="hoja-grid">
+<div class="ficha"><h5>Tres flujos de trabajo</h5><dl class="vocab">
+<dt>GitHub Flow</dt><dd>main siempre funciona; una rama corta por tarea, con pull request y revisión. El de clase.</dd><dt>Tronco (trunk-based)</dt><dd>todos unen a main varias veces al día, con pruebas automáticas</dd><dt>GitFlow</dt><dd>main + develop + ramas de versión y de arreglo urgente: para programas con versiones numeradas</dd>
+</dl></div>
+<div class="ficha"><h5>Situaciones de examen</h5><ul class="semaforo">
+<li class="no"><b>Subí una clave: la borro y hago push</b><span class="marca">✗</span><span class="que">sigue en el historial; primero se cambia la clave</span></li><li class="no"><b>reset --hard en una rama compartida</b><span class="marca">✗</span><span class="que">reescribe lo que otros ya tienen: usar revert</span></li><li class="medio"><b>Borré un commit con reset --hard</b><span class="marca">⚠</span><span class="que">git reflog lo encuentra durante unas semanas</span></li><li class="medio"><b>git stash aparta todo</b><span class="marca">⚠</span><span class="que">sin -u, los archivos nuevos se quedan</span></li><li class="ok"><b>Commit en la rama equivocada</b><span class="marca">✓</span><span class="que">reset --soft HEAD~1, cambiar de rama y volver a hacer commit</span></li>
+</ul></div>
+</div></section>
+<!-- /hoja:unir -->
+
+<p>Para traer los cambios de otros sin crear <em>commits</em> de unión
+en tu rama, <code>git pull --rebase</code> coloca tus <em>commits</em>
+locales encima de lo que llega. Solo sobre trabajo que no has compartido
+todavía (la regla de oro).</p>
+<p><strong>¿Qué flujo de trabajo usar en equipo?</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Flujo</th>
+<th>Cómo funciona</th>
+<th>Para qué equipos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>GitHub Flow</strong></td>
+<td><code>main</code> siempre funciona; cada tarea en una rama corta,
+con <em>pull request</em> y revisión</td>
+<td><strong>El de clase</strong>: sencillo y suficiente para casi
+todo</td>
+</tr>
+<tr class="even">
+<td><strong>Desarrollo en el tronco</strong> (<em>trunk-based</em>)</td>
+<td>Todos unen a <code>main</code> muy a menudo (varias veces al día),
+con ramas de horas y pruebas automáticas</td>
+<td>Equipos con buena integración continua</td>
+</tr>
+<tr class="odd">
+<td><strong>GitFlow</strong></td>
+<td>Ramas fijas <code>main</code> y <code>develop</code>, más ramas de
+funcionalidad, de versión (<em>release</em>) y de arreglo urgente
+(<em>hotfix</em>)</td>
+<td>Programas con versiones numeradas que conviven (una app
+instalada)</td>
+</tr>
+</tbody>
+</table>
+<p>GitFlow sale en muchas guías, pero su propio autor recomienda desde
+2020 un flujo más sencillo para las aplicaciones web que se publican
+continuamente. Para un proyecto de clase, GitHub Flow con ramas
+protegidas (nadie sube directamente a <code>main</code> y toda <em>pull
+request</em> pasa una revisión) es lo adecuado.</p>
 <p><strong>Ver lo que vas a guardar.</strong> <code>git diff</code>
 enseña lo que cambiaste y <strong>todavía no</strong> has preparado; lo
 que ya pasó por <code>git add</code> no sale ahí. Para ver exactamente
@@ -15403,8 +15531,15 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb316-1"><a href
 el <em>commit</em> donde entró: cualquiera que tenga el repositorio
 puede verlo. Si tenía una clave, hay que <strong>cambiar la
 clave</strong> (darla de baja en el servicio y crear otra). Borrarla del
-historial es complicado y no sirve de nada si alguien ya la
-descargó.</p>
+historial (con la herramienta <code>git filter-repo</code> y un
+<code>push --force</code>) es complicado, obliga a todo el equipo a
+volver a clonar y no sirve de nada si alguien ya la descargó:
+<strong>primero se cambia la clave</strong>, después, si hace falta, se
+limpia el historial. En los repositorios públicos, GitHub tiene además
+una protección activada por defecto que <strong>bloquea el
+<em>push</em></strong> cuando detecta una clave de un servicio conocido;
+las contraseñas inventadas o las claves de servicios pequeños pueden
+pasar.</p>
 <h4 id="trucos-de-github-entender-un-repositorio-en-minutos">Trucos de
 GitHub: entender un repositorio en minutos</h4>
 <p>Encontrar un repositorio interesante es fácil; entenderlo, no tanto.

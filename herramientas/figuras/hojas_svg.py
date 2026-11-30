@@ -2214,6 +2214,70 @@ def hoja_proceso():
     return "\n".join(h)
 
 
+# ---------- Orquestar varios modelos ----------
+def cascada_svg(vertical=False):
+    p = "orv" if vertical else "orh"
+    pasos = [("Modelo pequeño", "0,20 € / millón"), ("Modelo mediano", "1,50 € / millón"), ("Modelo grande", "12 € / millón")]
+    b = ""
+    if not vertical:
+        b += caja(10, 70, 110, 46, "Pregunta", "", "sv-caja")
+        b += linea("M122,93 H148", p)
+        for i, (t, s) in enumerate(pasos):
+            x = 150 + i * 200
+            b += caja(x, 70, 150, 46, t, s, "sv-caja sv-caja-ok" if i == 0 else "sv-caja")
+            b += linea(f"M{x + 75},118 V150", p)
+            b += caja(x + 15, 152, 120, 34, "Respuesta", "", "sv-caja")
+            if i < 2:
+                b += linea(f"M{x + 152},93 H{x + 198}", p, cls="sv-l-vuelta")
+                b += texto(x + 175, 84, "¿duda?", "sv-sub")
+            b += texto(x + 92, 140, "seguro", "sv-sub", "start")
+        b += texto(10, 22, "100 preguntas inventadas: todas al grande 1,80 €; en cascada 0,19 €, si cada modelo sabe cuándo duda.", "sv-sub", "start")
+        b += texto(10, 40, "Si el pequeño contesta seguro y mal, el error llega sin aviso.", "sv-et", "start")
+        vb = "0 0 740 196"
+    else:
+        b += caja(90, 6, 120, 40, "Pregunta", "", "sv-caja")
+        b += linea("M150,48 V64", p)
+        for i, (t, s) in enumerate(pasos):
+            y = 66 + i * 96
+            b += caja(20, y, 150, 46, t, s, "sv-caja sv-caja-ok" if i == 0 else "sv-caja")
+            b += linea(f"M172,{y + 23} H198", p)
+            b += caja(200, y + 6, 92, 34, "Respuesta", "", "sv-caja")
+            if i < 2:
+                b += linea(f"M95,{y + 48} V{y + 94}", p, cls="sv-l-vuelta")
+                b += texto(102, y + 74, "¿duda?", "sv-sub", "start")
+        b += texto(10, 354, "Si está seguro, responde; si duda, pasa al siguiente.", "sv-sub", "start")
+        b += texto(10, 372, "Todas al grande: 1,80 €", "sv-sub", "start")
+        b += texto(10, 390, "En cascada: 0,19 €", "sv-sub", "start")
+        vb = "0 0 300 400"
+    desc = ("Cascada de modelos: la pregunta va primero al modelo pequeño; si está seguro, responde; si duda, pasa al mediano y después al grande. "
+            "Con 100 preguntas inventadas cuesta 0,19 euros frente a 1,80 si todas van al grande, siempre que cada modelo sepa cuándo duda.")
+    return svg(p, vb, "Una cascada de modelos", desc, b, "sv-v" if vertical else "sv-h")
+
+
+def hoja_orquestar():
+    vocab = [("Enrutar", "elegir el modelo antes de responder, por reglas o con un clasificador"),
+             ("Cascada", "probar el barato y subir si duda: paga el caro solo cuando hace falta"),
+             ("Alternativa", "otro proveedor si el principal no responde; no si responde mal"),
+             ("Caché por parecido", "devolver una respuesta guardada; el umbral decide si acierta"),
+             ("Persona en el bucle", "alguien aprueba lo que tiene efectos: borrar, pagar, enviar")]
+    mitos = [("medio", "⚠", "«El RAG reduce las alucinaciones»", "las reduce, no las elimina: el modelo aún puede inventar o leer mal la fuente"),
+             ("no", "✗", "«MCP da acceso seguro y controlado»", "estandariza la conexión; la seguridad depende de permisos y de en quién confías"),
+             ("medio", "⚠", "«Siempre: observar, planificar, actuar, reflexionar»", "muchos agentes no reflexionan; un flujo fijo a veces basta"),
+             ("medio", "⚠", "«Kubernetes para escalar agentes»", "para un proyecto de clase sobra; primero que funcione y se pueda medir"),
+             ("ok", "✓", "«Usar modelos más pequeños para ahorrar»", "sí, si se mide que la calidad no baja")]
+    sem = "".join(f'<li class="{c}"><b>{escape(o)}</b><span class="marca">{m}</span><span class="que">{escape(q)}</span></li>' for c, m, o, q in mitos)
+    h = ['<section class="hoja" aria-labelledby="hoja-orq-t">',
+         '<p class="hoja-titulo" id="hoja-orq-t">Orquestar modelos sin perder el control</p>',
+         '<p class="hoja-nota">Una pregunta, varios modelos posibles. Lo barato solo sale bien si se comprueba.</p>',
+         '<div class="hoja-grid">',
+         '<div class="ficha ancha"><h5>Una cascada de modelos</h5>', cascada_svg(False), cascada_svg(True), '</div>',
+         '<div class="ficha"><h5>Cinco piezas de la orquestación</h5><dl class="vocab">',
+         "".join(f"<dt>{escape(a)}</dt><dd>{escape(d)}</dd>" for a, d in vocab), '</dl></div>',
+         '<div class="ficha"><h5>Frases de infografía, con matices</h5><ul class="semaforo">', sem, '</ul></div>',
+         '</div></section>']
+    return "\n".join(h)
+
+
 def insertar(texto_md, nombre, bloque):
     a, z = f"<!-- hoja:{nombre} -->", f"<!-- /hoja:{nombre} -->"
     assert texto_md.count(a) == 1 and texto_md.count(z) == 1, nombre
@@ -2242,6 +2306,7 @@ if __name__ == "__main__":
     t = insertar(t, "script", hoja_script())
     t = insertar(t, "resolver", hoja_resolver())
     t = insertar(t, "unir", hoja_unir())
+    t = insertar(t, "orquestar", hoja_orquestar())
     TEORIA.write_text(t, encoding="utf-8")
     UD4 = RAIZ / "contenidos" / "ud4-lenguaje.md"
     if UD4.exists():

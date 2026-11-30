@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E180 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E182 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -7749,6 +7749,7 @@ Con un candado (`candado = threading.Lock()` y `with candado:` alrededor de leer
 | «GIT & GITHUB: 200 Interview Questions», @abhi_techhub (PDF escaneado de 15 págs.) | En «Git a fondo»: tres formas de unir una *pull request*, `pull --rebase`, flujos GitHub Flow, tronco y GitFlow (con la nota de 2020 de su autor), qué hacer si se sube una clave y la protección de *push* de GitHub; hoja «Unir una *pull request*» (figuras propias). Objetos internos, SHA-256, `worktree`, submódulos, LFS, *hooks*, *commits* firmados y Actions avanzadas, en Ampliación. Fallos y matices en E174 | Teoría «Git a fondo»; E174–E175; [Ampliación](ampliacion.html#6-git-por-dentro-y-git-avanzado) |
 | Carruseles «ML Workflow», @analyticswithsingh; «150 Pandas programs», @thedataguy16; «Data Science Fundamentals» y «Statistics for Machine Learning», @aditechnova18 (capturas de Instagram; varias marcadas «Contenido generado con IA») | Casi todo ya estaba en la web. Se añadieron tres trampas de pandas (`loc` frente a `iloc`, `Int64` y `convert_dtypes`, expresiones regulares con puntos) en datos 3.1, y VIF y Box-Cox en Ampliación. Errores de las fuentes (fuga de datos al escalar, elegir con el conjunto de prueba, MSE con la fórmula del MAE, IMC y ANOVA mal calculados, definición del valor p) en E176–E178 | Datos 3.1; E176–E178; [Ampliación](ampliacion.html#7-estadística-para-modelos-lineales-vif-y-box-cox) |
 | Carrusel «Data Analyst End-to-End Guide Book», @codewithayansh (19 láminas de Instagram) | El proceso completo del análisis de datos en siete pasos (preguntar, recoger, limpiar, analizar, visualizar, contar y actuar), con hoja propia y un caso inventado de principio a fin: preguntas SMART e indicadores, seis dimensiones de calidad, la misma limpieza en hoja de cálculo, SQL y pandas, fórmulas de Calc comprobadas en LibreOffice, Pareto, embudo, cohortes y prueba A/B, informe de una página. Ruta del analista de datos en el itinerario; cuadros de mando y modelo en estrella en Ampliación. Matices de la guía en E179 | Análisis de datos, bloque 6; E179–E180; [Ampliación 8](ampliacion.html#8-cuadros-de-mando-modelo-en-estrella-y-medidas) |
+| Infografía «20 AI Agent Concepts You Must Know», @theagenticaiengineer (Instagram) | Casi todo ya estaba en 14.19. Añadido: mapa «Veinte conceptos de agentes y dónde están» y la subsección «Orquestar varios modelos: enrutar, escalar y ahorrar» (cascada simulada 1,80 € → 0,19 €, exceso de confianza, alternativa entre proveedores, caché por parecido y su umbral, RouteLLM) con hoja «Orquestar modelos sin perder el control» (figuras propias). Matices de la infografía (RAG, MCP, AutoGen en mantenimiento, memoria y privacidad, IAG) en E181 | Teoría 14.19; E181–E182 |
 | «Comparativa de librerías de visualización en Python: Pygal vs. Matplotlib y alternativas» (respuesta de Gemini, en Markdown) | Subsección «Más allá de Matplotlib y Seaborn» en 12.3: tabla con Plotly, Altair, Pygal y Bokeh, el mismo gráfico en cinco librerías con los tamaños medidos (Plotly, Altair y Pygal instaladas desde su código en GitHub), qué necesita internet y la hoja visual «Gráficos en una hoja». Errores y omisiones usados en E139 | 12.3; ejercicios E139–E140 |
 | «Generative AI for Everyone» (SingleStore, e-book gratuito de 62 págs., material promocional de 2023-2024) | Casi todo ya estaba en 14.8 y 14.19. Se añaden «Modelos pequeños y locales» (memoria, destilación, cuantización por bloques, poda, Ollama y LM Studio, estado a noviembre de 2026) con su hoja visual, tres tipos de alucinación y el límite del ajuste fino para enseñar datos, y cinco formas de trocear con la hoja «El mismo texto, troceado de tres formas». Errores usados en E137 | 14.8 y 14.19 «RAG mejorado»; ejercicios E137–E138 |
 | «LLMs Explained in 18 Concepts» (@mentalhotfix, carrusel de 20 láminas que la propia publicación marca como «Contenido generado con IA») | Correcto en lo esencial. Se añaden en la UD4 el posentrenamiento (SFT y preferencias), entrenamiento frente a inferencia, de logits a probabilidades con temperatura y top-p, prefill y decode con la caché KV (y su diferencia con la caché de respuestas) y la hoja visual «Un LLM en una hoja» | UD4 secciones 8 y 10.10; ejercicios E135–E136 |
@@ -8885,6 +8886,19 @@ for nombre, agente in {"tutor de notas": ["leer_notas", "calculadora"],
 
 Fíjate en la «secretaría»: ninguna de sus dos herramientas parece peligrosa sola. El riesgo está en **la suma**. Una búsqueda en la web también envía datos hacia fuera, porque lo que se busca viaja en la dirección.
 
+#### Veinte conceptos de agentes y dónde están en esta web
+
+Las infografías de «conceptos de agentes que hay que saber» se repiten en redes con listas de unos veinte términos. Todos están explicados en algún sitio de esta web. Esta tabla los agrupa por la pregunta que responden y lleva a su apartado.
+
+| Pregunta | Conceptos | Dónde |
+|----------|-----------|-------|
+| ¿Qué es un agente? | Agente, arquitectura (percibir, razonar, actuar), tipos de agente | [UD1, sección 8](ud1.html#8-agentes-inteligentes), [tipos según cómo deciden](ud1.html#tipos-de-agentes-según-cómo-deciden), [teoría 0.9](#09-agentes-inteligentes) |
+| ¿Cómo decide? | Bucle del agente (observar, planificar, actuar, comprobar), planificación y razonamiento (ReAct), instrucciones para agentes | [Llamada a funciones y agentes](#llamada-a-funciones-herramientas-y-agentes), [patrones de agentes](#patrones-de-agentes-planificar-repartir-el-trabajo-y-revisar), [prompting](#prompting-cómo-pedir-bien) |
+| ¿Con qué trabaja? | Llamada a herramientas, memoria, RAG, MCP | [La llamada a herramientas por dentro](#la-llamada-a-herramientas-por-dentro-y-la-ingeniería-del-contexto), [contexto, estado y memoria](#contexto-estado-memoria-y-rag-qué-ve-el-modelo-en-cada-paso), [RAG paso a paso](#rag-paso-a-paso), [MCP](#agentes-con-aprobación-humana-memoria-y-límites) |
+| ¿Uno o varios? | Sistemas de varios agentes, marcos (LangGraph, CrewAI, Microsoft Agent Framework…), orquestar varios modelos | [¿Agente, sistema agéntico o varios agentes?](#agente-sistema-agéntico-o-varios-agentes-elegir-el-más-sencillo-que-funcione), [orquestar varios modelos](#orquestar-varios-modelos-enrutar-escalar-y-ahorrar) |
+| ¿Cómo se controla? | Persona en el bucle, seguridad y barreras, evaluación y pruebas, observabilidad | [Aprobación humana](#agentes-con-aprobación-humana-memoria-y-límites), [seguridad](#seguridad-inyección-de-instrucciones-y-barreras), [evaluar](#evaluar-una-aplicación-con-llm), [fiabilidad](#fiabilidad-de-un-agente-reintentos-alternativas-y-evaluar-el-recorrido) |
+| ¿Cómo se pone en marcha? | Despliegue, coste, aplicaciones reales | [Un agente que se pueda dejar trabajando](#un-agente-que-se-pueda-dejar-trabajando-cuándo-parar-memoria-herramientas-y-fallos-típicos), [tokens y coste](#tokens-coste-tiempo-caché-y-límites), [Docker](#docker-y-github-actions-el-mínimo-que-funciona), [agentes que programan](#agentes-que-programan-y-agentes-que-usan-el-ordenador) |
+
 #### Agentes con aprobación humana, memoria y límites
 
 El agente de [14.8](#llamada-a-funciones-herramientas-y-agentes), completo: el modelo (aquí simulado, para controlar cada paso) decide en JSON la siguiente herramienta; el programa la ejecuta, guarda el resultado en la **memoria** y anota todo en un **registro**. Las herramientas **con efectos** necesitan la aprobación de una persona, y hay un **límite de pasos** para que nunca se quede en un bucle.
@@ -9762,6 +9776,103 @@ Los agentes que **usan el ordenador** (o solo el navegador) miran la pantalla co
 | Contraseñas e inicio de sesión | Solo la persona |
 | Pagar o enviar mensajes | Aprobación explícita, viendo todos los detalles |
 | Leer webs | Lo que dicen es información, nunca órdenes |
+
+#### Orquestar varios modelos: enrutar, escalar y ahorrar
+
+Una aplicación no tiene por qué usar siempre el mismo modelo. Si casi todas las preguntas son fáciles («¿a qué hora abre la biblioteca?»), mandarlas al modelo más grande es pagar de más. **Orquestar** (en inglés, *LLM orchestration* o *routing*) es decidir, en cada petición, qué modelo la atiende. Hay tres formas:
+
+| Forma | Cómo decide | Ventaja | Problema |
+|-------|-------------|---------|----------|
+| **Enrutar por reglas** | Por el tipo de tarea: resumir, clasificar o extraer datos va al pequeño; razonar o programar, al grande | Sencilla y predecible | Las reglas no ven la dificultad real |
+| **Enrutador aprendido** | Un clasificador predice, antes de responder, si el modelo pequeño bastará | Se adapta a las preguntas reales | Hay que entrenarlo y vigilarlo |
+| **Cascada** | Empieza por el barato y, si duda, pasa al siguiente | Paga el modelo caro solo cuando hace falta | Necesita saber cuándo «duda», y las preguntas difíciles cuestan dos o tres llamadas |
+
+Con 100 preguntas inventadas (70 fáciles, 25 medias y 5 difíciles), tres modelos simulados con precios de ejemplo y 1500 *tokens* por pregunta:
+
+```python
+MODELOS = {
+    "pequeño": {"euros_millon": 0.2, "acierta_hasta": 1},   # solo preguntas fáciles
+    "mediano": {"euros_millon": 1.5, "acierta_hasta": 2},
+    "grande":  {"euros_millon": 12.0, "acierta_hasta": 3},
+}
+consultas = [1] * 70 + [2] * 25 + [3] * 5                 # dificultad de cada pregunta
+TOKENS = 1500
+
+def responder(modelo, dificultad):
+    m = MODELOS[modelo]
+    return dificultad <= m["acierta_hasta"], TOKENS / 1e6 * m["euros_millon"]
+
+def todo_al_grande():
+    aciertos = coste = 0
+    for d in consultas:
+        ok, c = responder("grande", d); aciertos += ok; coste += c
+    return aciertos, round(coste, 3)
+
+def cascada(orden=("pequeño", "mediano", "grande")):
+    aciertos = coste = 0
+    for d in consultas:
+        for nombre in orden:                          # empieza por el barato y sube si duda
+            ok, c = responder(nombre, d); coste += c
+            if ok: aciertos += 1; break
+    return aciertos, round(coste, 3)
+
+print(todo_al_grande())   # (100, 1.8)
+print(cascada())          # (100, 0.188): casi diez veces más barato
+```
+
+El ahorro es real, pero el ejemplo hace trampa en un punto: aquí cada modelo **sabe** cuándo no sabe. Un modelo de verdad contesta a veces con seguridad y mal. Si el pequeño se equivoca sin dudar en 1 de cada 5 preguntas medias, en la simulación son 6 de 25 respuestas erróneas que nadie revisa. Por eso una cascada se prueba con una batería de preguntas ([Evaluar una aplicación con LLM](#evaluar-una-aplicación-con-llm)) antes de usarla. RouteLLM, un enrutador abierto de 2024 entrenado con preferencias de personas, consiguió ahorros de algo más de la mitad en algunas pruebas conservando casi toda la calidad del modelo fuerte, pero el ahorro cambia mucho de una prueba a otra.
+
+**Dos piezas más de la orquestación:**
+
+- **Alternativa si un proveedor falla.** Si el servicio principal no responde, se prueba el siguiente, con un límite, y al final se da un mensaje claro en vez de un error. Es la misma idea de [reintentos y alternativas](#fiabilidad-de-un-agente-reintentos-alternativas-y-evaluar-el-recorrido): solo se pasa al siguiente con errores de red o de tiempo, no con respuestas malas.
+- **Caché de respuestas por parecido.** Si alguien ya preguntó algo casi igual, se devuelve la respuesta guardada sin llamar al modelo. El peligro está en el **umbral**:
+
+```python
+from difflib import SequenceMatcher
+
+def con_alternativa(pregunta, llamar, proveedores=("principal", "secundario", "local")):
+    errores = []
+    for p in proveedores:
+        try:
+            return llamar(p, pregunta), errores
+        except (TimeoutError, ConnectionError) as e:
+            errores.append(f"{p}: {e}")
+    return "Ahora no puedo responder. Inténtalo más tarde.", errores
+
+cache = {"¿A qué hora abre la biblioteca?": "A las 8:30."}
+def buscar(pregunta, umbral):
+    clave = max(cache, key=lambda k: SequenceMatcher(None, k, pregunta).ratio())
+    sim = round(SequenceMatcher(None, clave, pregunta).ratio(), 2)
+    return (cache[clave] if sim >= umbral else None), sim
+
+for umbral in (0.9, 0.85):
+    print(umbral, buscar("¿A qué hora abre la biblioteca hoy?", umbral),
+          buscar("¿A qué hora cierra la biblioteca?", umbral))
+# 0.9 ('A las 8:30.', 0.94) (None, 0.88)
+# 0.85 ('A las 8:30.', 0.94) ('A las 8:30.', 0.88)   ← responde la hora de apertura a quien pregunta la de cierre
+```
+
+«Abre» y «cierra» cambian una palabra y todo el significado. Con un umbral de 0,85, la caché contesta mal sin avisar. Las cachés de verdad comparan *embeddings* en lugar de letras, pero el riesgo es el mismo: el umbral se elige con ejemplos reales, y lo que depende de la persona o del día (sus notas, el menú de hoy) no se guarda.
+
+<!-- hoja:orquestar -->
+<section class="hoja" aria-labelledby="hoja-orq-t">
+<p class="hoja-titulo" id="hoja-orq-t">Orquestar modelos sin perder el control</p>
+<p class="hoja-nota">Una pregunta, varios modelos posibles. Lo barato solo sale bien si se comprueba.</p>
+<div class="hoja-grid">
+<div class="ficha ancha"><h5>Una cascada de modelos</h5>
+<svg class="sv sv-h" viewBox="0 0 740 196" role="img" aria-labelledby="orh-t orh-d"><title id="orh-t">Una cascada de modelos</title><desc id="orh-d">Cascada de modelos: la pregunta va primero al modelo pequeño; si está seguro, responde; si duda, pasa al mediano y después al grande. Con 100 preguntas inventadas cuesta 0,19 euros frente a 1,80 si todas van al grande, siempre que cada modelo sepa cuándo duda.</desc><defs><marker id="orh-pen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-pen"/></marker><marker id="orh-vuelta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-vuelta"/></marker><marker id="orh-ml" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-ml"/></marker><marker id="orh-tinta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-tinta"/></marker><marker id="orh-rojo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-rojo"/></marker></defs><rect x="10" y="70" width="110" height="46" rx="8" class="sv-caja"/><text x="65.0" y="98.0" class="sv-tit" text-anchor="middle">Pregunta</text><path d="M122,93 H148" class="sv-l-pen" marker-end="url(#orh-pen)"/><rect x="150" y="70" width="150" height="46" rx="8" class="sv-caja sv-caja-ok"/><text x="225.0" y="90.0" class="sv-tit" text-anchor="middle">Modelo pequeño</text><text x="225.0" y="107.0" class="sv-sub" text-anchor="middle">0,20 € / millón</text><path d="M225,118 V150" class="sv-l-pen" marker-end="url(#orh-pen)"/><rect x="165" y="152" width="120" height="34" rx="8" class="sv-caja"/><text x="225.0" y="174.0" class="sv-tit" text-anchor="middle">Respuesta</text><path d="M302,93 H348" class="sv-l-vuelta" marker-end="url(#orh-pen)"/><text x="325" y="84" class="sv-sub" text-anchor="middle">¿duda?</text><text x="242" y="140" class="sv-sub" text-anchor="start">seguro</text><rect x="350" y="70" width="150" height="46" rx="8" class="sv-caja"/><text x="425.0" y="90.0" class="sv-tit" text-anchor="middle">Modelo mediano</text><text x="425.0" y="107.0" class="sv-sub" text-anchor="middle">1,50 € / millón</text><path d="M425,118 V150" class="sv-l-pen" marker-end="url(#orh-pen)"/><rect x="365" y="152" width="120" height="34" rx="8" class="sv-caja"/><text x="425.0" y="174.0" class="sv-tit" text-anchor="middle">Respuesta</text><path d="M502,93 H548" class="sv-l-vuelta" marker-end="url(#orh-pen)"/><text x="525" y="84" class="sv-sub" text-anchor="middle">¿duda?</text><text x="442" y="140" class="sv-sub" text-anchor="start">seguro</text><rect x="550" y="70" width="150" height="46" rx="8" class="sv-caja"/><text x="625.0" y="90.0" class="sv-tit" text-anchor="middle">Modelo grande</text><text x="625.0" y="107.0" class="sv-sub" text-anchor="middle">12 € / millón</text><path d="M625,118 V150" class="sv-l-pen" marker-end="url(#orh-pen)"/><rect x="565" y="152" width="120" height="34" rx="8" class="sv-caja"/><text x="625.0" y="174.0" class="sv-tit" text-anchor="middle">Respuesta</text><text x="642" y="140" class="sv-sub" text-anchor="start">seguro</text><text x="10" y="22" class="sv-sub" text-anchor="start">100 preguntas inventadas: todas al grande 1,80 €; en cascada 0,19 €, si cada modelo sabe cuándo duda.</text><text x="10" y="40" class="sv-et" text-anchor="start">Si el pequeño contesta seguro y mal, el error llega sin aviso.</text></svg>
+<svg class="sv sv-v" viewBox="0 0 300 400" role="img" aria-labelledby="orv-t orv-d"><title id="orv-t">Una cascada de modelos</title><desc id="orv-d">Cascada de modelos: la pregunta va primero al modelo pequeño; si está seguro, responde; si duda, pasa al mediano y después al grande. Con 100 preguntas inventadas cuesta 0,19 euros frente a 1,80 si todas van al grande, siempre que cada modelo sepa cuándo duda.</desc><defs><marker id="orv-pen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-pen"/></marker><marker id="orv-vuelta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-vuelta"/></marker><marker id="orv-ml" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-ml"/></marker><marker id="orv-tinta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-tinta"/></marker><marker id="orv-rojo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-rojo"/></marker></defs><rect x="90" y="6" width="120" height="40" rx="8" class="sv-caja"/><text x="150.0" y="31.0" class="sv-tit" text-anchor="middle">Pregunta</text><path d="M150,48 V64" class="sv-l-pen" marker-end="url(#orv-pen)"/><rect x="20" y="66" width="150" height="46" rx="8" class="sv-caja sv-caja-ok"/><text x="95.0" y="86.0" class="sv-tit" text-anchor="middle">Modelo pequeño</text><text x="95.0" y="103.0" class="sv-sub" text-anchor="middle">0,20 € / millón</text><path d="M172,89 H198" class="sv-l-pen" marker-end="url(#orv-pen)"/><rect x="200" y="72" width="92" height="34" rx="8" class="sv-caja"/><text x="246.0" y="94.0" class="sv-tit" text-anchor="middle">Respuesta</text><path d="M95,114 V160" class="sv-l-vuelta" marker-end="url(#orv-pen)"/><text x="102" y="140" class="sv-sub" text-anchor="start">¿duda?</text><rect x="20" y="162" width="150" height="46" rx="8" class="sv-caja"/><text x="95.0" y="182.0" class="sv-tit" text-anchor="middle">Modelo mediano</text><text x="95.0" y="199.0" class="sv-sub" text-anchor="middle">1,50 € / millón</text><path d="M172,185 H198" class="sv-l-pen" marker-end="url(#orv-pen)"/><rect x="200" y="168" width="92" height="34" rx="8" class="sv-caja"/><text x="246.0" y="190.0" class="sv-tit" text-anchor="middle">Respuesta</text><path d="M95,210 V256" class="sv-l-vuelta" marker-end="url(#orv-pen)"/><text x="102" y="236" class="sv-sub" text-anchor="start">¿duda?</text><rect x="20" y="258" width="150" height="46" rx="8" class="sv-caja"/><text x="95.0" y="278.0" class="sv-tit" text-anchor="middle">Modelo grande</text><text x="95.0" y="295.0" class="sv-sub" text-anchor="middle">12 € / millón</text><path d="M172,281 H198" class="sv-l-pen" marker-end="url(#orv-pen)"/><rect x="200" y="264" width="92" height="34" rx="8" class="sv-caja"/><text x="246.0" y="286.0" class="sv-tit" text-anchor="middle">Respuesta</text><text x="10" y="354" class="sv-sub" text-anchor="start">Si está seguro, responde; si duda, pasa al siguiente.</text><text x="10" y="372" class="sv-sub" text-anchor="start">Todas al grande: 1,80 €</text><text x="10" y="390" class="sv-sub" text-anchor="start">En cascada: 0,19 €</text></svg>
+</div>
+<div class="ficha"><h5>Cinco piezas de la orquestación</h5><dl class="vocab">
+<dt>Enrutar</dt><dd>elegir el modelo antes de responder, por reglas o con un clasificador</dd><dt>Cascada</dt><dd>probar el barato y subir si duda: paga el caro solo cuando hace falta</dd><dt>Alternativa</dt><dd>otro proveedor si el principal no responde; no si responde mal</dd><dt>Caché por parecido</dt><dd>devolver una respuesta guardada; el umbral decide si acierta</dd><dt>Persona en el bucle</dt><dd>alguien aprueba lo que tiene efectos: borrar, pagar, enviar</dd>
+</dl></div>
+<div class="ficha"><h5>Frases de infografía, con matices</h5><ul class="semaforo">
+<li class="medio"><b>«El RAG reduce las alucinaciones»</b><span class="marca">⚠</span><span class="que">las reduce, no las elimina: el modelo aún puede inventar o leer mal la fuente</span></li><li class="no"><b>«MCP da acceso seguro y controlado»</b><span class="marca">✗</span><span class="que">estandariza la conexión; la seguridad depende de permisos y de en quién confías</span></li><li class="medio"><b>«Siempre: observar, planificar, actuar, reflexionar»</b><span class="marca">⚠</span><span class="que">muchos agentes no reflexionan; un flujo fijo a veces basta</span></li><li class="medio"><b>«Kubernetes para escalar agentes»</b><span class="marca">⚠</span><span class="que">para un proyecto de clase sobra; primero que funcione y se pueda medir</span></li><li class="ok"><b>«Usar modelos más pequeños para ahorrar»</b><span class="marca">✓</span><span class="que">sí, si se mide que la calidad no baja</span></li>
+</ul></div>
+</div></section>
+<!-- /hoja:orquestar -->
+
+**Otras formas de ahorrar**, de más a menos sencilla: pedir respuestas más cortas, enviar menos contexto (solo los trozos necesarios, [ingeniería del contexto](#la-llamada-a-herramientas-por-dentro-y-la-ingeniería-del-contexto)), guardar en caché lo que no cambia, usar un [modelo pequeño o local](#modelos-pequeños-y-locales-cuantizar-destilar-y-usarlos-en-tu-ordenador) para las tareas fáciles y agrupar peticiones que no corren prisa. Ahorrar nunca justifica bajar la calidad sin medirla.
 
 #### ¿Agente, sistema agéntico o varios agentes? Elegir el más sencillo que funcione
 

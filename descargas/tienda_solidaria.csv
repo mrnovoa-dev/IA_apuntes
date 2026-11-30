@@ -1,0 +1,15 @@
+id,fecha,comprador,punto,producto,cantidad,precio
+1,2026-01-09,Uxía,Biblioteca,Camiseta,2,12
+2,2026-01-16,Brais, conserxería,Taza,3,6
+3,2026-01-23,Noa,Feira,Libreta,5,3
+4,2026-01-30,Iago,Biblioteca,Sudadera,1,25
+5,2026-02-06,ANPA,Conserxería,Sudadera,20,25
+5,2026-02-06,ANPA,Conserxería,Sudadera,20,25
+6,2026-02-13,Antía,Feira,Taza,2,6
+7,2026-02-20,Uxía,biblioteca,Libreta,4,3
+8,2026-02-27,Sara,Biblioteca,Camiseta,1,12
+9,2026-03-06,Brais,Conserxería,Camiseta,2,12
+10,2026-03-13,Noa,Feira,Sudadera,1,25
+11,2026-03-20,Iago,Biblioteca,Taza,,6
+12,2026-03-27,Antía,Feira,Camiseta,3,12
+13,2026-03-27,Uxía,Biblioteca,Taza,2,6

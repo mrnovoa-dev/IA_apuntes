@@ -45,6 +45,9 @@ itinerario</a>
 <li><a href="#el-ciclo-completo-antes-y-después-del-código"
 id="toc-el-ciclo-completo-antes-y-después-del-código">El ciclo completo:
 antes y después del código</a></li>
+<li><a href="#el-proceso-del-análisis-en-siete-pasos"
+id="toc-el-proceso-del-análisis-en-siete-pasos">El proceso del análisis,
+en siete pasos</a></li>
 </ul></li>
 <li><a href="#bloque-1--adquirir-y-manejar-datos"
 id="toc-bloque-1--adquirir-y-manejar-datos">Bloque 1 · Adquirir y
@@ -135,6 +138,34 @@ id="toc-bloque-5--publicar-el-modelo">Bloque 5 · Publicar el modelo</a>
 <li><a href="#ejercicio-del-bloque-5"
 id="toc-ejercicio-del-bloque-5">Ejercicio del bloque 5</a></li>
 </ul></li>
+<li><a href="#bloque-6--un-análisis-de-principio-a-fin"
+id="toc-bloque-6--un-análisis-de-principio-a-fin">Bloque 6 · Un análisis
+de principio a fin</a>
+<ul>
+<li><a
+href="#61-preguntar-de-la-petición-vaga-a-la-pregunta-que-se-puede-responder"
+id="toc-61-preguntar-de-la-petición-vaga-a-la-pregunta-que-se-puede-responder">6.1
+Preguntar: de la petición vaga a la pregunta que se puede
+responder</a></li>
+<li><a href="#62-recoger-de-dónde-salen-y-cuánto-valen-los-datos"
+id="toc-62-recoger-de-dónde-salen-y-cuánto-valen-los-datos">6.2 Recoger:
+de dónde salen y cuánto valen los datos</a></li>
+<li><a href="#63-limpiar-la-misma-tarea-en-tres-herramientas"
+id="toc-63-limpiar-la-misma-tarea-en-tres-herramientas">6.3 Limpiar: la
+misma tarea en tres herramientas</a></li>
+<li><a href="#64-analizar-indicadores-y-una-caída-que-no-era-tal"
+id="toc-64-analizar-indicadores-y-una-caída-que-no-era-tal">6.4
+Analizar: indicadores y una caída que no era tal</a></li>
+<li><a href="#65-cinco-técnicas-para-preguntas-de-negocio"
+id="toc-65-cinco-técnicas-para-preguntas-de-negocio">6.5 Cinco técnicas
+para preguntas de negocio</a></li>
+<li><a href="#66-visualizar-y-contar-del-gráfico-a-la-decisión"
+id="toc-66-visualizar-y-contar-del-gráfico-a-la-decisión">6.6 Visualizar
+y contar: del gráfico a la decisión</a></li>
+<li><a href="#67-lo-que-se-entrega-en-un-proyecto-de-análisis"
+id="toc-67-lo-que-se-entrega-en-un-proyecto-de-análisis">6.7 Lo que se
+entrega en un proyecto de análisis</a></li>
+</ul></li>
 <li><a href="#rúbrica-de-las-prácticas-de-este-itinerario"
 id="toc-rúbrica-de-las-prácticas-de-este-itinerario">Rúbrica de las
 prácticas de este itinerario</a></li>
@@ -145,7 +176,7 @@ prácticas de este itinerario</a></li>
       </div>
     </div>
   </div>
-  <article class="content" data-salt="1Mnaz1f7etRWVK7DsGXQLg==" data-iter="250000" id="contenido" tabindex="-1">
+  <article class="content" data-salt="PmCDPZA2fywMBYeVhsf+Lw==" data-iter="250000" id="contenido" tabindex="-1">
 <h1 id="análisis-de-datos-con-python-de-los-datos-al-modelo">Análisis de
 datos con Python: de los datos al modelo</h1>
 <div class="ud-head" style="--c:var(--c-datos)">
@@ -230,6 +261,16 @@ href="teoria.html#144-pipeline-completo-de-machine-learning-con-scikit-learn">14
 <td>Proyecto</td>
 <td><a
 href="teoria.html#137-del-notebook-a-la-app-desplegar-un-modelo">13.7</a></td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>6 · De principio a fin</td>
+<td>¿Cómo encajan todos los pasos en un análisis real?</td>
+<td>CA5.1, CA5.2, CA5.7</td>
+<td>E180</td>
+<td><a href="teoria.html#6️⃣-conceptos-estadísticos-básicos">Secc. 6</a>
+· <a
+href="teoria.html#más-allá-de-matplotlib-y-seaborn-qué-librería-según-dónde-se-vea-el-gráfico">12.3</a></td>
 <td>—</td>
 </tr>
 </tbody>
@@ -327,6 +368,104 @@ toda la población y miden lo que importa. Con datos sesgados o
 incompletos se toman malas decisiones más deprisa y con apariencia de
 objetividad. Y hay cosas importantes que no se miden bien con
 números.</p>
+<h3 id="el-proceso-del-análisis-en-siete-pasos">El proceso del análisis,
+en siete pasos</h3>
+<p>Los cinco bloques de arriba son <strong>técnicas</strong>. Un
+análisis real las usa en un orden que casi siempre es el mismo, tanto si
+son 13 filas en una hoja de cálculo como millones en una base de datos:
+<strong>preguntar, recoger, limpiar, analizar, visualizar, contar y
+actuar</strong>. Es el esquema que usan los cursos profesionales de
+análisis de datos (el de Google lo llama <em>ask, prepare, process,
+analyze, share, act</em>). El <a
+href="#bloque-6--un-análisis-de-principio-a-fin">bloque 6</a> lo recorre
+entero con un ejemplo inventado.</p>
+<!-- hoja:proceso -->
+
+<section class="hoja" aria-labelledby="hoja-pro-t">
+<p class="hoja-titulo" id="hoja-pro-t">El análisis de datos en una hoja</p>
+<p class="hoja-nota">El mismo recorrido sirve para una hoja de cálculo de 13 filas o para una base de datos de millones. Cambian las herramientas, no los pasos.</p>
+<div class="hoja-grid">
+<div class="ficha ancha"><h5>Siete pasos, con vuelta atrás</h5>
+<svg class="sv sv-h" viewBox="0 0 740 222" role="img" aria-labelledby="prh-t prh-d"><title id="prh-t">El análisis de datos en siete pasos</title><desc id="prh-d">Siete pasos del análisis de datos: preguntar (pregunta concreta e indicador), recoger (fuente, permiso y calidad), limpiar (copia, repetidos, huecos), analizar (agrupar, comparar, medir), visualizar (un gráfico por idea), contar (contexto, hallazgo y acción) y actuar (decidir y volver a medir). Del último se vuelve al primero con preguntas nuevas.</desc><defs><marker id="prh-pen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-pen"/></marker><marker id="prh-vuelta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-vuelta"/></marker><marker id="prh-ml" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-ml"/></marker><marker id="prh-tinta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-tinta"/></marker><marker id="prh-rojo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-rojo"/></marker></defs><rect x="10" y="30" width="160" height="46" rx="8" class="sv-caja sv-caja-ok"/><text x="90.0" y="50.0" class="sv-tit" text-anchor="middle">1 Preguntar</text><text x="90.0" y="67.0" class="sv-sub" text-anchor="middle">pregunta SMART y KPI</text><path d="M172,53 H190" class="sv-l-pen" marker-end="url(#prh-pen)"/><rect x="192" y="30" width="160" height="46" rx="8" class="sv-caja"/><text x="272.0" y="50.0" class="sv-tit" text-anchor="middle">2 Recoger</text><text x="272.0" y="67.0" class="sv-sub" text-anchor="middle">fuente, permiso, calidad</text><path d="M354,53 H372" class="sv-l-pen" marker-end="url(#prh-pen)"/><rect x="374" y="30" width="160" height="46" rx="8" class="sv-caja"/><text x="454.0" y="50.0" class="sv-tit" text-anchor="middle">3 Limpiar</text><text x="454.0" y="67.0" class="sv-sub" text-anchor="middle">copia, repetidos, huecos</text><path d="M536,53 H554" class="sv-l-pen" marker-end="url(#prh-pen)"/><rect x="556" y="30" width="160" height="46" rx="8" class="sv-caja"/><text x="636.0" y="50.0" class="sv-tit" text-anchor="middle">4 Analizar</text><text x="636.0" y="67.0" class="sv-sub" text-anchor="middle">agrupar, comparar, medir</text><rect x="101" y="120" width="160" height="46" rx="8" class="sv-caja"/><text x="181.0" y="140.0" class="sv-tit" text-anchor="middle">5 Visualizar</text><text x="181.0" y="157.0" class="sv-sub" text-anchor="middle">un gráfico, una idea</text><path d="M263,143 H281" class="sv-l-pen" marker-end="url(#prh-pen)"/><rect x="283" y="120" width="160" height="46" rx="8" class="sv-caja"/><text x="363.0" y="140.0" class="sv-tit" text-anchor="middle">6 Contar</text><text x="363.0" y="157.0" class="sv-sub" text-anchor="middle">contexto, hallazgo, acción</text><path d="M445,143 H463" class="sv-l-pen" marker-end="url(#prh-pen)"/><rect x="465" y="120" width="160" height="46" rx="8" class="sv-caja sv-caja-ml"/><text x="545.0" y="140.0" class="sv-tit" text-anchor="middle">7 Actuar</text><text x="545.0" y="157.0" class="sv-sub" text-anchor="middle">decidir y medir otra vez</text><path d="M670,77 C700,92 700,108 646,120" class="sv-l-pen" marker-end="url(#prh-pen)"/><path d="M605,168 V196 H50 V80" class="sv-l-vuelta" marker-end="url(#prh-pen)"/><text x="330" y="212" class="sv-sub" text-anchor="middle">nuevas preguntas</text><text x="10" y="16" class="sv-sub" text-anchor="start">Volver atrás es normal: limpiar descubre preguntas nuevas.</text></svg>
+<svg class="sv sv-v" viewBox="0 0 300 410" role="img" aria-labelledby="prv-t prv-d"><title id="prv-t">El análisis de datos en siete pasos</title><desc id="prv-d">Siete pasos del análisis de datos: preguntar (pregunta concreta e indicador), recoger (fuente, permiso y calidad), limpiar (copia, repetidos, huecos), analizar (agrupar, comparar, medir), visualizar (un gráfico por idea), contar (contexto, hallazgo y acción) y actuar (decidir y volver a medir). Del último se vuelve al primero con preguntas nuevas.</desc><defs><marker id="prv-pen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-pen"/></marker><marker id="prv-vuelta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-vuelta"/></marker><marker id="prv-ml" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-ml"/></marker><marker id="prv-tinta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-tinta"/></marker><marker id="prv-rojo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sv-punta-rojo"/></marker></defs><rect x="40" y="6" width="200" height="44" rx="8" class="sv-caja sv-caja-ok"/><text x="140.0" y="25.0" class="sv-tit" text-anchor="middle">1 Preguntar</text><text x="140.0" y="42.0" class="sv-sub" text-anchor="middle">pregunta SMART y KPI</text><path d="M140,51 V62" class="sv-l-pen" marker-end="url(#prv-pen)"/><rect x="40" y="64" width="200" height="44" rx="8" class="sv-caja"/><text x="140.0" y="83.0" class="sv-tit" text-anchor="middle">2 Recoger</text><text x="140.0" y="100.0" class="sv-sub" text-anchor="middle">fuente, permiso, calidad</text><path d="M140,109 V120" class="sv-l-pen" marker-end="url(#prv-pen)"/><rect x="40" y="122" width="200" height="44" rx="8" class="sv-caja"/><text x="140.0" y="141.0" class="sv-tit" text-anchor="middle">3 Limpiar</text><text x="140.0" y="158.0" class="sv-sub" text-anchor="middle">copia, repetidos, huecos</text><path d="M140,167 V178" class="sv-l-pen" marker-end="url(#prv-pen)"/><rect x="40" y="180" width="200" height="44" rx="8" class="sv-caja"/><text x="140.0" y="199.0" class="sv-tit" text-anchor="middle">4 Analizar</text><text x="140.0" y="216.0" class="sv-sub" text-anchor="middle">agrupar, comparar, medir</text><path d="M140,225 V236" class="sv-l-pen" marker-end="url(#prv-pen)"/><rect x="40" y="238" width="200" height="44" rx="8" class="sv-caja"/><text x="140.0" y="257.0" class="sv-tit" text-anchor="middle">5 Visualizar</text><text x="140.0" y="274.0" class="sv-sub" text-anchor="middle">un gráfico, una idea</text><path d="M140,283 V294" class="sv-l-pen" marker-end="url(#prv-pen)"/><rect x="40" y="296" width="200" height="44" rx="8" class="sv-caja"/><text x="140.0" y="315.0" class="sv-tit" text-anchor="middle">6 Contar</text><text x="140.0" y="332.0" class="sv-sub" text-anchor="middle">contexto, hallazgo, acción</text><path d="M140,341 V352" class="sv-l-pen" marker-end="url(#prv-pen)"/><rect x="40" y="354" width="200" height="44" rx="8" class="sv-caja sv-caja-ml"/><text x="140.0" y="373.0" class="sv-tit" text-anchor="middle">7 Actuar</text><text x="140.0" y="390.0" class="sv-sub" text-anchor="middle">decidir y medir otra vez</text><path d="M242,376 C292,376 292,28 244,28" class="sv-l-vuelta" marker-end="url(#prv-pen)"/><text x="270" y="210" class="sv-sub" text-anchor="middle">otra vez</text></svg>
+</div>
+<div class="ficha"><h5>La pregunta de cada paso</h5><dl class="vocab">
+<dt>Preguntar</dt><dd>¿Qué decisión depende de esto? ¿Con qué número sabré la respuesta?</dd><dt>Recoger</dt><dd>¿Quién creó estos datos, cómo y para qué? ¿Puedo usarlos?</dd><dt>Limpiar</dt><dd>¿Qué significa una fila? ¿Qué cambié y por qué?</dd><dt>Analizar</dt><dd>¿Comparado con qué? ¿Con cuántos datos?</dd><dt>Visualizar</dt><dd>¿Qué pregunta responde este gráfico en cinco segundos?</dd><dt>Contar</dt><dd>¿Qué debe hacer quien lo lea, y quién?</dd><dt>Actuar</dt><dd>¿Cómo sabré dentro de un mes si funcionó?</dd>
+</dl></div>
+<div class="ficha"><h5>Errores que se ven en cuanto se buscan</h5><ul class="semaforo">
+<li class="no"><b>«¿Cómo van las ventas?»</b><span class="marca">✗</span><span class="que">sin periodo, sin comparación, sin decisión</span></li><li class="no"><b>Limpiar el archivo original</b><span class="marca">✗</span><span class="que">trabajar siempre en una copia, con los pasos escritos</span></li><li class="no"><b>Un cambio del 80 % con 13 pedidos</b><span class="marca">✗</span><span class="que">un solo encargo grande lo explica todo: mirar antes de concluir</span></li><li class="medio"><b>Ordenar meses por valor</b><span class="marca">⚠</span><span class="que">el tiempo va en su orden; las categorías, sí por valor</span></li><li class="ok"><b>Título que dice el hallazgo</b><span class="marca">✓</span><span class="que">«Sin el encargo de la ANPA, marzo vendió más que enero»</span></li>
+</ul></div>
+</div></section>
+<!-- /hoja:proceso -->
+
+<table>
+<thead>
+<tr class="header">
+<th>Paso</th>
+<th>Qué se hace</th>
+<th>Herramientas</th>
+<th>Dónde está en esta página</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 · Preguntar</td>
+<td>Pasar de una petición vaga a una pregunta concreta y elegir el
+indicador que la responde</td>
+<td>Papel, conversación</td>
+<td><a
+href="#61-preguntar-de-la-petición-vaga-a-la-pregunta-que-se-puede-responder">6.1</a></td>
+</tr>
+<tr class="even">
+<td>2 · Recoger</td>
+<td>Encontrar los datos, comprobar quién los creó, si se pueden usar y
+su calidad</td>
+<td>CSV, SQL, API, formularios</td>
+<td><a href="#bloque-1--adquirir-y-manejar-datos">Bloque 1</a>, <a
+href="#62-recoger-de-dónde-salen-y-cuánto-valen-los-datos">6.2</a></td>
+</tr>
+<tr class="odd">
+<td>3 · Limpiar</td>
+<td>Copia de seguridad, repetidos, espacios, huecos, valores imposibles,
+todo anotado</td>
+<td>Hoja de cálculo, SQL, pandas</td>
+<td><a href="#bloque-3--limpiar-y-normalizar">Bloque 3</a>, <a
+href="#63-limpiar-la-misma-tarea-en-tres-herramientas">6.3</a></td>
+</tr>
+<tr class="even">
+<td>4 · Analizar</td>
+<td>Agrupar, comparar con algo, calcular indicadores y comprobar si el
+cambio es real</td>
+<td>Tablas dinámicas, <code>GROUP BY</code>, <code>groupby</code></td>
+<td><a href="#bloque-2--explorar-los-datos-eda">Bloque 2</a>, <a
+href="#64-analizar-indicadores-y-una-caída-que-no-era-tal">6.4</a>, <a
+href="#65-cinco-técnicas-para-preguntas-de-negocio">6.5</a></td>
+</tr>
+<tr class="odd">
+<td>5 · Visualizar</td>
+<td>Elegir el gráfico por la pregunta y titularlo con el hallazgo</td>
+<td>Matplotlib, Seaborn, hoja de cálculo</td>
+<td><a href="#22-elegir-el-gráfico-por-la-pregunta">2.2</a>, <a
+href="#66-visualizar-y-contar-del-gráfico-a-la-decisión">6.6</a></td>
+</tr>
+<tr class="even">
+<td>6 · Contar</td>
+<td>Contexto, hallazgo con número y acción, con sus límites</td>
+<td>Informe, presentación</td>
+<td><a
+href="#66-visualizar-y-contar-del-gráfico-a-la-decisión">6.6</a></td>
+</tr>
+<tr class="odd">
+<td>7 · Actuar</td>
+<td>Decidir, nombrar a quien se encarga y volver a medir</td>
+<td>Cuadro de mando, seguimiento</td>
+<td><a href="#66-visualizar-y-contar-del-gráfico-a-la-decisión">6.6</a>,
+<a href="#bloque-5--publicar-el-modelo">Bloque 5</a></td>
+</tr>
+</tbody>
+</table>
+<p>El modelado (bloque 4) es opcional: muchas preguntas se responden sin
+él, con una tabla bien hecha.</p>
 <p>Todos los ejemplos usan un mismo dataset inventado de <strong>pedidos
 de una tienda online</strong> que se genera con el propio código, así se
 pueden ejecutar en Colab sin descargar nada.</p>
@@ -900,7 +1039,7 @@ venderles un servicio; c) la temperatura diaria de MeteoGalicia para un
 proyecto de clase; d) las reseñas de un restaurante para analizar su
 sentimiento (UD4); e) todos los textos de una red social para entrenar
 un modelo de lenguaje.</p>
-<div class="sol-lock" data-label="Solución orientativa" data-iv="NlpZct+z1XF/Yn7c" data-ct="5a4bVddHGTshwwyUfrsThN+kua6gmWbk11I6ByDTy0uJdcIM1EdciggZL9AdYj2aluWI7nlck3vlMX5wWrGDcJP+UaGeqkFXWd2kJP94hwj+rDGQe2Ibc/3p67NZh6el8+MuBIwBt/O5ZizmQZ9o3ueOLUBlOVEgCLR0YKmAvUcw7zACCxBuX10M8xQLK+xy7H0PITfm6A71Itpk5FP9W4sVlrualC1LjqFzaeOQO3zREyC0q4j1VmCMXkMcpxtfCRrRMiXucQkpv7QKjALt3PeRl799AAS++wljH68n8FVv0ICiTOrJ8Spm3T6gMURL0DvAf6cEZXWuvLlg7V6FA++iT0lD7YzwUWl3yLhOF8r5hJcjRcNf9tyB3YX1HJukE0KxcqDaqXKdfGkN+3H7GBs15YdO+0/Af/ZlwurJxtNcP65AkaJhep9PRaYaP6k0xxkUJufVzgOs39JVZQiaRu2lgtVFcz2lV+8RdLbNXYqTHVnUJ/I36ZURBZlYd357sOFWnUwL9CC27DEF1+cFmyIQIdba/Q9Livae3tciOfChsdH2cIl4Kp96xM3o1qPriCNyTkNlX6+mpVT/e3EM05VrRG6EXqyCruAqGGDgioOnFzO/yWbhCA9s8pm9v8CbrVhxTtRaU4hS2NNSs6NLGgfLHy1vYSOdY53iDJeq7syJRcBH2xuJmtbC8Ll4ZgAtbwtvRXjnIqNXc8l44NewnhVp+YfhtoNp+UzWlrEVvYlSFqbIo3spB1KXOGMD8YQnEriK/prh3sdBc/mYmTMwM1OKEV+0brH20PhUNr4/nn1Ms8JDSpJzuSkm0Z9npUD5dpKgXXadHZsIVmhw6gqOMe5NrzyWOviNDC00uRMqW4UdeBnUmchikpgJcJoxDiXtG4Nfao18FliyiLKfNhrt5yjRw8Fj7r9FOcyNl4HEe7n4XGJi0v7JtxDVketP3WaAnjBDKj0WUvzq31hser2L1r4UF9s/b39/xxuabJwzHRDaRPocVAqFOYviFFqrZEbAfiJFN8dBft6VPrUc0SNgPyvSQn0034CYABg96x1IYZpqYsYHmXAQ1vaNHl8HsOvcBGvec7rUn1ysQFUkoyts/ASaibBGHfFlOjzP/U54Km2TWSEjVc3VqXz049MNHpcFMKS4Oi2cknKJJQMUP456g+JjyylGmahM8r0w7+k9qiWvo0kWAltln+eCS1knUfgwoFOUlONEPCqGgYkoB78xXJHACi4iBUMmoM/Jbb8iMn89RhMNrii2nxA1lamK1NoQ2Ul/tt6w7YKWLpNMRtvtnjJ5eTNInoAwpuxLBMmbtpa4wLrWgxl+0zb2h83oFU2ZZjYuYnpIwLeokmlvPIe3GrFL6EE+yBTXUhnDD/lt0cV9Ad1VQMmm/L/5EzltfSfSJg5EjbIlsXXRvChkku5KRv0fFDhRZrmtpYy25qITrE3WIW/lRYFEv1MJ42JAvWAU1/ts46dLGejQEcNJeitrjQOBtjnhqAxgyTgaYEnasrxEQh9srRMOJmiGQ6HxRQ6T5wS9VVarZYr/vgdSoe/rt9L7KITbHh4g9RRoIZzFbj54eGyTG0aCDmWfcToiguIvkUBlwJ3q8/G1rS9D8Pkw/KImLcJytNpEl0jL7fVvbAe/T17XJcvd+uEd/zJM5I23SSNzh1I="></div>
+<div class="sol-lock" data-label="Solución orientativa" data-iv="l48Kq/znfFx8HNsy" data-ct="WPOIvBdwxtVv7vgui4wq5VWomfHPFekHlLp2qkzK/PhoBESYScS4OKnknSu24SJsIko4/eQOEpxf1BLmjv6qNcvZ2YgUPN23KmUAvDAAvoFG1ZfIcV6m3aEvUxChRLy2LbqxLKV/8vDi5DUWlYlN8YlVldhqaNKbExSG2hFD21RhwXAsslHfKMZHaTGvpFMlzuoAA2scW2vUgp22h88uMoF+1tDZd+7wv4zwKBCT+5jjQaUUa2iZuFdFybyPr+jsuQKK7uq9DOQtvyhx7zzowUvVeMo5IMQsckr6tIasdltiaMUsRL+xjZ/2qLOzOpPNNJU9YT8tEIELQEE0BulQ7Ev5SZXaMxlcu2plGNcp8kK+f+rGOmZA8ZiSVGGJSuOg2oEU8lWBZWBJ0bilbp+K2Z8P2LQEKZZpzEB7DrQ1/0YO94hYO1i/NBmkJsdUoSnwHn8xbbyr0VAEbTaP38hGHl9vAHMMq4aPdgXVCfsp83wM9hBvsITASoTF+TpsQ7g3+dDw/asafR8+SPEhUpafULBTXErXGPOYce2YS9zdGPTsK9vebF9mNBIxDHKWtVIcqFuEcTHqDrZz415clLp7J5k36FU5zCgomL6YUtr1uuDptvR4s7pOFxxa98kRw+IO+OiZyGYSg9D0K93o3Y+b1E8s/SEulpN1rX52F1zv3xYWhOy2q25naTfHthYMf6f9BfzoO+hqI0g8qIolKPxEi3xFCoNfCR4On0GrCn99QA5x79X/hnGjyNCQoT2FHWhcs1NauJfuwABrbljWZ8NHlqpRD+RCw3xBTDg2vyls80kFeaNyk7a+1xph6+LJ7+xZrF5FwpRnEM+XWn4Q1aKv25wYbnjWRfYhHps9ieusi4q0bcCGkcmQtzmVRbLwAD/a7Uq+aPtYC1nlEmmvJkFfMZyRoqEWHFEFhOzuPHsSaNWze5vpFXPakljqkaNUdkzhBB95+oNCHDEYOrRpEkkmD/o8dyUaqFaUULpTfxnzh1zHqRF86Kc7hrV0Qcu0pv5V6EORmVlAeXZDto09oRM0eOczcivo/zZ7Cv93MrOF+qieTXR/mplmCxtjcpi4GGs5c1t7091XJ7VhTYNU4574DYxFADsktGojUysv3VIT6d3yPFMjhoL6AcC8Lrk8sUpkBKJGogZUApjoimOZoOXBTkRqNU7DlzgPgXP4GwzobET4K10uG71cKGeLFhyJQZR2YZktzmZdqENtukcrmMiuhf4fzm3h+2LAdTyJeQZgBNreYYLhU9x4Vkhhiti1NUMh+E5xTPqEG+zLp1XPf6mavgUZaeRcntxrBTSIkWoJcuU3C2H/NUH2VuJr0sNd7QNUfwcOzNXJYFLCdOHFzUWx2bcGvkSVANN2kkiBB0UF/RXfidjqwL1PxJRLYp60DwTA5gkLyVlZJtjp66+TfrcwV/DWOA4ajiSjp+uQUcqxJiZZ4o6rZFhJAbT47kFJ7ZmYdafhST62JpAZwVi832qMiJx1aYoZfnqQJLdBZEFMpiaUhD5LoGCSJPuvLtzI8Yz+WdJ32P/MWQsq80xfZeZM0kvXKvT0Ztzhxu7nXKV1G1B8U87l3chUcGCiTf56PvGmraaMfzudjr0G0xary5TB+WJS+qbnSywLa2cO3BDHxN+eOKRDK10/0zfYGrIV8DcAD7S9WrM="></div>
 
 <p><strong>D1.7 · Las reglas de un pedido</strong> 🔴 (CA5.2): escribe
 una clase <code>Pedido</code> de Pydantic para las filas de
@@ -919,7 +1058,7 @@ duplicados? ¿Por qué? <em>Pista</em>:
 regla que mira varios campos,
 <code>@model_validator(mode="after")</code>. Pandas guarda los huecos
 como <code>NaN</code>, no como <code>None</code>.</p>
-<div class="sol-lock" data-label="Solución" data-iv="ijjXHqiVoKoEhzEO" data-ct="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"></div>
+<div class="sol-lock" data-label="Solución" data-iv="0Of2FoAz6HuFVpc/" data-ct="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"></div>
 
 <p><strong>D1.8 · Mi propio conjunto de datos</strong> 🟡 (CA5.1,
 CA5.2): elige una pregunta que te interese (por ejemplo, «¿ha subido la
@@ -934,7 +1073,7 @@ por qué es mejor que un conjunto de Kaggle para tu pregunta.
 <em>Pista</em>: empieza por Google Dataset Search con palabras en
 gallego, castellano e inglés; mira siempre la pestaña o el apartado de
 licencia antes de descargar.</p>
-<div class="sol-lock" data-label="Criterios de corrección" data-iv="6O7jjLGY53xB654A" data-ct="2dDL3adyGJAzlchzJ2eCDADiB1Uf4m2zF/EBzuNNGSznzTaUYpxzkz/u/6zPu1qLi7iRHhHuLOKX1t4LcZGDvjxb444lvbRXoCH7H4sK1V5Zv/n/xfyezJboEaQB2yq4FMd4tfxGMogZQiv+cR1zI3uY16hFjfl5c3XNpDcK5kkislI26g9m3v0vrRRSwTWUqnW2TvPAQZZlNJbK9j/tbhrqW0eEvAL/1VuEA9F1TR36aDH1Cg0iXekXc+X5tCizfa7dkNHSOBaPVshWxcij9JwPP4zwLJdPIByvq/Re0DsiPXww2/JBGgWgAdnif7zs/RxtuwOOHthRAgF43kLi1y71xG6TNsbMeJpSWd9LBQdxJc2qcOSUOzh59GJgSCTKsdJ5SKFeOeUOow9nvfaext7npJqwIY3xTxXQLAkp45DPKx+WxZR6G3h/g7GXtcDIZ9kQtHf/8GTEyRHr+KgKi5N6JbEGZfkDy1RcHpsynSP61tw4O5GmTOg+gD1DtkeOUE813W0I74TLedSoqw4rbyAWn56iZv79lXddnMKjUtmnzKs4gbEyKdQijmiZwkq8J8C8xnrj7F05MfyrpmOMoP7yPDQQQWhm+u4aYBuN+FK28SenXGVT4mVCVjZaC2KqMb9xVFOrVvhppgTRIs1ca8qUk3++9XxeiPNeVPFOrPYyVvexu0pgS8iuzMUQzO41DxedUXVWC7wVIV1QPIv6Qh4kosK38O7y0GL5nKPPE2BOXrM6hlL5OAwMhqQqQkPRgd5dLcMVywdam1JxhEsCk8UxC4C4oBM6tDpe9IUhAxZ7eUGb/PWL6GQEvYFNzYTCMCdiCCYCccQTqNiZRo5zpKriWDJgmfyAinke9Rcheh5eEf7TgO9YrES5QRF/YAecBYBDHjAeJonNAJSehmhMs96pXuuKHNHa1tHMpOuqZDYGC3D+JBtmqhOdC0BXwT1P7G3sQ42vQnhltfGxavjbOm3WMrBg5/6xcpXGhL2y3NvjMgjy1TmgEI7SyVHqORVVee3/iSoIEVzICWtdwKOxLTEjou51q83aTrWkv6OShhLnjZwJTiBlT4DwKaHiAKPDcqqeK1c27IANW+15nDVCpCkAcMK0ODUE37ut7o6JlJFpET9NXfXNtXZBK5Hye1YvaDmmFEaLR+y3l2F0od+i9aZufGr9/hId3Vpn4EdR9GhIblyvakMbH8B7Dr7vE5WEyptqkyvEL7XR+sGO21aENXuIYCxRL5m4NqkaJCIAq/YkCTVn3kP7nCjevS1YxT7iY6VTK0ivf5RSIIV+HAwgUfhcDEXtNxWMHPRkcC7j3ipgGEr++tWwiOPM8M81doTQsoSe8VlBcbIH/mxf6juMiIiZP3SqrudDY/Z1Tqy8sVLP1C+G9JC0ATalo28SAJUXTmLJIXSfcb/xBZhEuiE5VbZmY8TPzW6Y8WuuMycztnk+wDQodQHFKbzeAEmHPp+Q3G/IU40VxzAebJjslQFPM8kUXwoJNCyWURIJqdn+p475AxspqmS7JF/KVqtTOAOHz4QCSRv6jcO4y1VZGpYS7ovIqEVvuQvVuThQJLIR4fbjSBFuVJ+QhKUqpIQ0NqQqO0ihrltSjb/zKOQnkMZhZ5r1/DLJVecshkgaZHAP9NBR2SrHpRZkbLHwXhwTJcJGNBUW+L15brJ2ZhpiUDavcc4xUTOCELruVtzBFUaAup7jl7HAjER4En7hIRc9B2jiGLN5r0gwVgRVSPoG8SPLuhkgoFpRRFj/w2LQFRH/mpyuGriiJlOGEG/IJdV7QdnIZ5z/8yoqKjCP9YLuuVG2zDnz7c5CwTsexenYybR+f0iIumo="></div>
+<div class="sol-lock" data-label="Criterios de corrección" data-iv="GHU6cd4zodOCY+bP" data-ct="Rog0VLyKujPzWuUrlQLG5tZYwWlyNrjZMi+HYVo9lWetot5walqadwh0idh2qNVe2MFaDeLaE7lyUiLUzsJzfypq/qfX7a2bNIVC1J3AC+c1uqP3a6/KwuWq5Nkro40osl1EJugn+tQCzjhPaINzRI6i67+nFBZzClbwfO/+SM+yxfYN96b/jjYmRaWFdlaSxGMLKV4qmtZgIHyxw15PhppwHBT6eDQjSGifov8Wau0rWCFNXCmVZlIer5iaJ3N094gQKok8gj8TMae3bQdBsK17L+4F0HFMQJY/s3iBSheG+LwvvxoQg5ZqTzadLlqiEApAOmPFci+aLNeCyEmmbp3XQ18P04vZdAKRGKl4cEgi6tnAyvcU2hG7l/zeh4hDsjub5/02YcveMuZZE8OKEcIj4nzUMyy1GEhLVFOH+dlDXSiIbyrZMwvOx/VqCNI+FhsGy40il9PYVBOVYkPO9e4kRU+bgYLvM+IYC5rhWO0SuiF2scUOuTgrlWzbnaNJZ+AuOsHKgVn0/nDREHyr0/B9oQ4Md63lqC5k6SGMrS0HoX1pBgr68gN95v6zLutxcoqb02TBLLteKRp6avuLQyl/XefJ63zrjHS1rtDXdVI0y5vMDPRHgZR/xBABnj1MQaWIAoPEFC7UkIL5zfQOONrhnAWH8QcCj/FXYFRojMbXyyaMw/hztgH9Vdq+8htNQb5VD81uC3mBSkdhKToS6KYrFRYkUX9EwTWF380KUOIH12Sal5Gm5WQN69DW72tfYPef+uAB55YASmJpn4BtWDh3dQtrri+KQaZlFH0heA2q+uSYvRYnXpvKmadrytUcwRMfHN8WdAtigncpyVEB9cuLsrdZEdkqrN5XSsyC0/H2c12x6ANtvOlzBd3PDfVP9bTH3DM+x1w+P8kjMSLzrp+/ZVe34Kr40E8LKv98EV8XWkbSuIgDG4Vq6uaR5CUbqke/PB0LoHdGIK8Oz6eyew4RM4VEP7AgiaGK3lLeeU74Y4/Y31pbDU+u8aW2EZ/Xcc5/FL0nT7Okt97gaeXcM0IVmQ0r2dO0wKIzIftXt57XWXi6ZwcK0Toy7sxoMR9/PR2ojXpzIFqxQn3h+PfVQTEyOyItKisxdh5fzXbHPUIhuiOrSKEJ4D0e0nAcf6Cgu2r4lbdSNCRKG4TBINk0obceYJ8Up5bJTaO/YrIz+f5Hze0J72tmv8EjmUb+yHNEi5KJaovIQa/CfhqzHW1bVQ6fTnBc5DK8JPRO1ROSkRHasqkBbElB9oaUT7Nf9kN5yrkAm5+LHvJPtVyUmwYOUDDb72DkKgXe1i+/o3TFdt4pZnlH/cZnjNuYUllqQnk48xI8x0FDOr4IP1yVN7AaBtjcdUpWddLblXlp0HfVpjAhViDWBUHyUn2TSFW3KaKmVfDMF//WynJpozR5VTCfYzEqgkRRfHdT5mYFMkaVuOPjfNwElMwRq93DRBu+z6PI025AjudoyUpU+gUiEK3XbFMiuBHtXjVAyj5bWMOgC5tmuTib0FwJUvb7tkLIwvdbldoLSNqwMcYQ5JAI+HWfwwwK52bwE9Nr1BetPsosXikoP+PbdvLgXHDM8RuaSro5vmgZJ9T0uKBkly9V0NUSihE+AgSGa6TW5DZW2fPuEUjJpRopu8TuSVPMiUsUNc0Rk91ulsJIOwmVyccnah5g9TQ4GlLmtd0pcVBVoff9D+8N4UIW0n7zH9tUcvR2fMS9UXSYktwgJI0vMocGdAPF6KA6te44g6gkQ8Xzi/Z4U0NvjLGp+88E/WkAZ7b0FGqekxCPNSV7yma836DXgW2gC0KB6JAA8wcZdBdVK8bamSotNwE="></div>
 
 <p><a href="https://mp5101-ad.vercel.app/docs/unidades/01/">Ampliar en
 el módulo AD: Unidad 1 →</a></p>
@@ -1551,7 +1690,7 @@ longitud y la latitud aproximadas en un mapa web). Calcula el área en
 km² proyectando a <code>EPSG:25829</code>, dibuja un mapa de coropletas
 de densidad con los puntos encima y escribe dos frases interpretando el
 mapa.</p>
-<div class="sol-lock" data-label="Criterios de corrección" data-iv="KcF1wzE1ULVjZgRj" data-ct="E0NPvNRJ6t+CVJNVfQjOO1fulQpY2z2MqwUsH/h8cBRLg8v+b7AgUsvuU64mUH8AuIMWvaQPuQmcz74cA2SpAIp4RBh2LTMTHiayzhK+5qKdXrFxFcaxY2uiUKxnfCKtTGz7ywxgp0DbNJvNRG+EgqLqh+cYQO7WG8kvomoOOrzh8ll9aWlH9YPj1b4SEs939ZIfv/eyF7tWOK8C61Q2ycLREMZI2Mcrp9vULn9b1juD3gHhFPQSJLDQRDMGrUGHFlE4liaiNWlCLxFaay/A7a0V0uPY7lcQ4OnYIaj9DJR9flfuSVsDXcIA38YV3iCJWyCK56q4Bm0tRX5PKIUDS5DvX90Ezj5Jdgt1hLvGykfifamHSNb6xcxi8bzD338E7aqtkj6Lo40990Dp7DxEw5c+QhRprUoIZdB12/8sZJD9Pj493WLTDNct5YpfnjN0Vs+MMvElBdnisVRQNhBglmOXjyIykAyaMpx3X/wPEeCTHmazhLnMc9jc8pdZERaOW48pt9G0YfUkwM5JqcK3f0VCx1XSo87dnX56XdjTRVQrqTkQu3XuwCqX4D2N1AdSCgIWK3F7RwWfwUrFEI/plA+Nw9t/M41KWZdovkGeFtRjY0nomD08bPiz7PwEwEfJajxaM1FWqQiKwsnjLmQ+0yXUPNjiw+35LI4AmIZN4+VIIy4DdXzuLLb+eIK+r3HuQx+BYZpxYkybPF29mMl/2ZrKmNAg5URTI4DMJtXuNOC2TT7qnQxihXO2VKSx21bZ9K4MuwgA6cR+wrbOwu+Pxv/oLx9yWYumgWT1PBMuTtAgGCKU9XAvY3Tsqxmwf3ciMI0CzOb9L/rx5892BH536+ua8oyOpKTP/blRu14T3P2rb8Mi2s8FXw4FiJmzeRzzY4Z7g+HfYGJ6Q2Vv4epHui3j+c+LJ9H9W7HxzIdEnQqGXJeqH6Mqmj0DP2M8V0pgYEcQo6Njec9l6ncrTI2dCaH4TiHPX0/OPTZSVrAJf+6p9ITCj3z2O5RYsV+/zeRTl6fyzlSpecJ6USJ7u6iL6JN+zPIfDKQaEE+I5Nq6nKjmKsjwr1S/d3Z65XRO36BPD5cqH8UEjlvtJANhASD3fcwjczI39aXtIp6HI1hkD2RMEUwcrk29yrvjR9Xxp7csitMOIMaiEpXo62WH8ZkkA6cnT8CH9Ldc8pOTlDkcxZBi7EfgHhhKpphoaDe/SajW0NRa+GjyZT5wWkwtJjOGZBpyEUyUBZgi1RUhYYjakb/ziIJbJ76Ca0/5oGdSZpS4DCXqotxj36McsKp0kalEZdn2Ldswec2Gsw94"></div>
+<div class="sol-lock" data-label="Criterios de corrección" data-iv="24JW+ZKCvLGaBhxu" data-ct="SYlihCOwayG1OPTH9JZDnYN9mxDAXdVebMeXEFw36GbL3w1LTKOP35LFvhBjCVJOpV1sitjtg1TjVu+2sFrKNVFRjDugHAnGvb2QUxzvLIVeu7wdwlC8s+bTt0+KOhVFlZS7jR4rV0yU8YfHD1xH/Z2c8oKg8yXr1RGSoBkwmbg1VNlFIo5YnPEb5Qe7HXiuQAH81cwTgxI9hX7ueqynhhChg1oIbVQ1HieHY1E7XQysPBgXpahrTkAcnlUPBXz0vA33Izt3KvSrAEhct6ELeZ8XqYr7jGaLAjPnCrFbN2X3QSFXRPWGYCMO25IbeWxMWJu7+lUmGi9lL9/3l3lq4AKgUFd3fJsGoaKiPXfJ+Ew+IJAU3rSD4s5adCu6iV7QBZxymtprXSZ5+BDoAqwqi2mHm7nonc4vwzhNPuAv9+cZYICvqu3X1g1wo9BwfpTGUJmhKRf6tXqFj/YxtOr2rdCsfLaISGDFnjf/lPZYpEFvcA62Yooud8TBkoYvtISEV0xhfg1cwjFxnbM6I/I4hZ4cpowmpp3/CA925d+KpOtOrSKsn4BxXl7jMzn6QIKNr1d9mPhZKxJ4ytO5cp+hZAROcJJNYbUK4Eqs44cvGYNFpPgF3k2wb2JbI83uDUabJmQt2loQg2kj1a11lKthUkMPIi5EOQq90y4Jnif01s9OCrlHSRCijz/qMOZ/qNa0RUQ/cl4eKjwWz9Th90hBF/WKIm/CZ9yulxSEsc3eeDzyivPh4X19hpw/PRtHS5+APm7WlR4TK8Ii87EZiQwM4Oif/YrYHz+YwRh53gd/bMKpgx85pFXkQsxcs7Vq3p60oYJ/J7TkeBK5oxuxiS7sPN1kifFh7n5eSGk4EHqUUkoHzh65pnr5Nz8MQQ+jv/ZHUApWTOjDubr38Z6C4u5+jBqBBlbI8DNJOH+ZH269S/Ok50D9WrP37afbeDb7IwMxAMgz+qi5i8wTj1y6Rtz5B4gcjtNPtqmqll5oEzeywT8kiQ2sP28xV5knpyVnLOrH0mkCpeg2AHrsHq7XK6coIvtq6y1EX82BxVAFpPVOamkCa7umHjyhvMuEFW3MYnuZ6as297IeJszY67xbU0GRjGgnLdr05TyI98PMCkrVp7NefcDWh3Xu7QcB85SqrhXPCBFnGiYKBsNq3HVkQG+17d67mHgI663BilVkN0gmANzqKKAe0i6vt5/edavCjKAgcu2XGnFeNSmiopCxEKaFK0PXwUMAIss92tjvCMUlH3GorS6VMuRth4CFa3b2LbFwNL0o5MyMi02sTFMVLYXAfJevqLfVMtPREuKB"></div>
 
 <p><strong>D2.7 · Revisión crítica: los puntos del borde</strong> 🟡: en
 un cuaderno publicado en redes, los lugares son
@@ -1566,7 +1705,7 @@ a) ¿en qué zona cae cada lugar con <code>predicate="within"</code>? b)
 ¿Y con <code>predicate="intersects"</code>? c) ¿Qué le pasa a la zona
 West? d) ¿Qué cambiarías en los datos para que el ejemplo enseñe bien la
 unión espacial?</p>
-<div class="sol-lock" data-label="Solución" data-iv="IVbWC9yZQBGIrkBx" data-ct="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"></div>
+<div class="sol-lock" data-label="Solución" data-iv="X/KPajz0QQZ4WpLn" data-ct="HSd+fqpYRDdTABzkR/2RCXSBwVMqGPZFPPk35IZ/4dVmVC38IeTO7M+K0xKnJ3sEZpG6UNph70Y8IPJDmqZKl3uXpkqiD6hspi/j6VH3ledDdN2L1ZUJauWM730HGt+czgIxYBnSjAl3+FdXEbC8SNMPfEItRsgx/siFdPJs16zhhJjEqI/R8kgapXnqJLLloZvfT3QAo/EisKiOX8hWhdtfjQHMUVeQdPAHAT9Yq2dCej0SVqE7RcKwvg/X4cgu1kGIPyyJkjzXzrcF9lWO7q3FiUEFpc/x+YKzXjAs4OPloijN82vCfPDukfCDxaT18oVxNFkKO8TqlGLuKpooE0ZUn16EY1B9PJSCFkjt6/2st3wM3DEdBx+cJb2/5M+BXe+EvFs7L0e4nJUppZj8bZiCK3a6BdBtfwxEdsqu6K48UX9a9oBoIIM1WBPU+ZSU0QTkaz3bhkUhUJieCZgRmlgt7X9lVIKHISOKKzy7tYaYgfI4A23Zl4hEbS6pZNcnqeWnLbM1LX6RD5SL4C8hcd2C+2TDuw+Ll1qeQZSMiyTUZ3nIBtY5GyTuRzAEE7yVqHiW44ntSb18Y5iUTLOSj+TlBvg0hqYktm2mKULerVjuWOGl+0nm+1e1yRnjriruoorI9bh2Ny01USkhHAnIOuefTfUV9vpsGaZj7fi9eHpl6LnwPsWEXrBAFUZD0ASScAwed6ubf2FPs7qRVW+GFGO+QPgku7vNpfvY9h0BoJrfgkpQTqkQBU2qoFTNyiGbDT8UY4jixEW/wemtxi36jowQWwDVjuvzO4JnuPUOi6ULsp3OOb4W6j4jU/9bJliwN8+B9JhmSqHZ/V3prK/Ag7wpFWlcthKHUVvk/Z4DP6uGBhznBW73y0vxj80JPcvtjB3lXqxamT+tAFPfg2MbKlhvdF7MCv6iaDRExaCHTlfvNNFpMRi/P+Tf/H63GLURaaNL2/5gk5v7Wj0Z6u7MY2OznqGgQr2YpZ05f7QABHWixdojALJc1sdYUL3gz01Z0QehHwFOTv9GtIdOtRDFH43+aXf9mX7hs1HJZQ/e1LZaXjAeTmnKI2HNn0KEZkaHB1D7weY2Y8EcNWSt2yJKnDRP9DA0J1k3DLpA2OQy1s8blU+4Hx7M40uC8i7+fTskRfD8sVj0fa1TF73GG8PZRCxuExefWHK2C3uTOsKqrG+EqDhFZc8/RwdJCx/jPdYoyn8xRYJMkHg8rMS2bFwggZuyRohwRZN+epfyOhB+Band4hIHI1PMdpWdCY7JbJrtVwySdheAfwApLOSb00RpT+wfRuKAbXFZmp7ME0nRtPDLuQp+AXtQ9f5M/M/Mei7AH7mTGwIi+CWbYHSoPWx9TLOZOZaQPuXUdjjzt6txzvmSShV8pABec7mMH1fk6X8TouC1/rRNLhiryl3woGBWtZ5nq5zH1W7IxDbgxeK4rB5ivKIhsWvMgCwcmgGMNmqocBn9qPgw/eEef5dBsKw0ozBykENY1HMDlSQ08SipL2MCBcSUxeKMa9B8bMfGMA7LqtLQwIO8gID7Y7lMC7trx5XzjIDmP0JxdFzixZOcHZARtojP4YZQM0XHp3FtSE7i1oJ89wRBtdbDTsALkaNGjINSdq4mPlp+zvj+wno0jxBxMcF40ZjsvgWDZc857HGaKRZ/QKfuJLpdMX+R3c5MxAcCLfN/G7/jrT3jMHCc30gyiQFOgzOInfOKUbp1LeuzexHTJItJVRYIRJTxilhQYebeIfKDcAjCFfcXm3o9GkLYE6/Jt5NQ9pGTKB5qIzWJwk0gXV4kCgEOnXR4arl463hF4zRusD+MFpDwK+MryExzU+ttcLwaXo7LvVHeB7zgY1UAh1lzwD17Z3U/WKoKTlbUqyQNOgPvK2scC5rHUhaymnDd9XSYl5oGS50V6r8u+E6xibC+rg75KzXHEPeSJgIpf2Xeoa0fLLOK8B9NtnC5lH6TyxDqg7SLm1FSvsY2eR9vLnT/i2Gw/h8EE5Lf1y2zFpsVrbafIfqeXc/CSpDfzcZUjhyq53zgloiTDz6yDCzQRfxpwd08RxvKuxfpr5VWm9OtIREj/71Hmcfpd4mr7k7sBCVrpxmkyl/kirjtx6zg/hpRRCPis0TKW8IieYgsI/YHEIDkZ0W+qgBXxP70BOj7wF4S6Gis8MaephcBow0c6Py5GGCHHgK6f7uEtRZd8jkqCmqgMFedguw0BrcmmcTL2NW6EZE4CBUapZTpFXQGrz+z9F2jWyHf432RqM53XCHH9z2sPhwZESJmAz6XNmfMUbja1grP3SIZcc7TpdQbXB55u4ZP/MaNTH72NB85X0KD9i6SXg=="></div>
 
 <p><strong>D2.8 · Grados no son metros</strong> 🔴: con las zonas de
 D2.7, alguien escribe <code>zonas.area</code> y obtiene
@@ -1576,7 +1715,7 @@ incorrect»</em>. Explica qué significa ese 0.0016, por qué no sirve y
 cómo se arregla. ¿Qué área real tiene cada zona, aproximadamente?
 <em>Pista</em>: las coordenadas están cerca de la longitud 75.8° E; esa
 zona UTM es la 43N (<code>EPSG:32643</code>).</p>
-<div class="sol-lock" data-label="Solución" data-iv="jjmQp2qsd7al08eh" data-ct="l21fG3RQ66tGiT6tsH3rc8EO7tx2D5ukAl8C0BWZHW3Z1sT8gqnHplQBB+TSFKz4LH/0wcyiSZJD+WWrNNcV0IVIIGxq5lbY0DmzeP5/JfLNAmpBz9S0t9tmUCv8Igc5o5762SnX8Oy+e+IV9lVfq3JGbEH+SSsfYauAG+rFNrbV1pyqjeYYOt5Mg9tIT6/G+bgc7qoWlA8BMaFBwXfpafdYTcUEK18GKH9ggD10URK6TYk9NDGhz/2pEKwM5RvQhUnGhbYjo+zjV+6hntz+OnJ/K+QC5DE8djOfZSDEsBNZhfsOFMZQjxxVL9l8v+yd6OvjVjzua6pWCxGKoYFXRBBUaQphMbZJgICQyHAHNiGcr1Sk0sn4noNhgq22daN+gmB+eUrw+aqGEzmKy6f7KYJbZVRNCB50CuslDsfAC1iwAnnF9XDfcpXZbXEIGjCHik6ltU4Lk+YZirjTzO7f55R4B1AV/xj4PvAFQ4NepgfuBpjObLEtd7S8Jn9XssoYyFFbicqWX9YK/BrMtFYKzlToIwRESyUoeo3FbjaBlPBDJFybjGgjMnmIxMO1GX6OeV1zgnzobqQKvSLnp84xz19FmTsy9R4dXDNhTAmL8uaj+bVwHdmFqzV4cLapqUVK6CnkGjsAEoUKnjzHewlgg0R0Pl7cPQuIj0Nur2JzcsF00JwQDli2JEsZtvZwPtyO3nulj4aH04Dh09fjjDg4SynB6dhGp1tALbIryQHOkm7yCnvUH84ayd8TxXIb6gs1d2C6o1PUTZe59pw8RRE0O/0gwyVoQW+L8FtQJS4SWjvLKsoo4tOxSm+aLfvyuW6HeLAc7sHYsTq5vh+6i659nC2XPFKuANtdLp6KbgSD2WiPhcNgz3KE7/hAL7Sc38yD0Nf2M4qPchtKwfzwel326AJYAr3wMxwCemPB4lP9HnUnRqYwky962G7Ae/BRrDi0U4CWV2pgADQY"></div>
+<div class="sol-lock" data-label="Solución" data-iv="+EGYqKrNXW7y4RmF" data-ct="CGyola+K4qXqF700jRd0MiuvL/meY0eyix7f/c+4e3DyzdFuSk6dmiU7t0QZWnDTPej4gq0stOzDQntAZmLDDro8NV3GAZHjwSPcENzDWQ2Dhu5iwJBYV1caSGuBB5WFPZD9Ij5MwUEv6bAyiSr5Yyube2IoqYPby0fUqt/O7N6eecrvpBH67xUwzHmXLo++f6i1uYxAvu/7B+cAO6RiZw7alCmC1+e28BY94fEFKbngBFBpXVuqvzsOURgzdNpa5Buat+v3di0/Hyo2+x4Ok0f7l7XWGyePUqjkGDSeJNELATLZp5cnNuHbBfYluEWq1HEexo05pV5T2PntL2Xc4Z+Z1ZQOfKDL9fJm/Ma3iqRNmSHTMnPomeEiNrlcfSggN8QotQ1tSd9aBVcbziwSqKjB8m4S1h6nEmQASFokOnxT9yoIf7nWsv8mKuwNpre3a23Rrba3KIJGOxXcc8Msn+YiCRno9PZPYnbQV+PrXP8VzDvHl2m8Ga6qcpnS+7dyjKjkkIUFDTiN9ntSgZl1kZJC6iQG7ovjAThbqBLhtY022fcp0U+22Iu9JP2LX3JER0badHQNJ8NZpBuNKTX/bXDE0AfD+SzoKBoNLKLEga/EaKy8WkmTH/arHbkPDn5wl8XXn63IbonVVky56JbP7h8EVovhl/MYUTuAYD7QTFUxvIsvL3Vu2mE0gscnZpyuwiUF3QvIJx0NGqSVpbtaO+Cz2g9AczxPLMQEcyHyedneljNl9b8ro0c3pttmQEgQYYDbpTGyjqp/YFkq1SggpLyLhpVLQQ9ZUW64VCwuhZjknmprYN8MoTPLNMSlQ43IES6jBJX3qCENcC7EfBnbM71tI1wD+dZeU+ZEIo6JKwR4/rj/pSk6d05CbyLNDM44t7h0I+EswMCFPsV5971tSMSXpmvea4GuDeMbB5G2weJBwl6km4URAh4g73sRh/ozEE8FLXELRGii"></div>
 
 <p><strong>D2.9 · Préstamos con SQL</strong> 🟡 (CA5.1, CA5.7): con la
 tabla <code>prestamos</code> de 2.4, escribe tres consultas: a) los dos
@@ -1587,7 +1726,7 @@ porcentaje de libros de cada curso sobre el total. ¿Qué pasa con Sara en
 el apartado b)? <em>Pista</em>: <code>DENSE_RANK</code>,
 <code>LAG(...) OVER (PARTITION BY alumno ORDER BY mes)</code> y, para el
 total de todos los grupos, <code>SUM(SUM(libros)) OVER ()</code>.</p>
-<div class="sol-lock" data-label="Solución" data-iv="E5zEae4pP/nrH+9I" data-ct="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"></div>
+<div class="sol-lock" data-label="Solución" data-iv="CjP6EYsDXjUgxanV" data-ct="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"></div>
 
 <p><a href="https://mp5101-ad.vercel.app/docs/unidades/02/">Ampliar en
 el módulo AD: Unidad 2 →</a></p>
@@ -2179,6 +2318,557 @@ href="teoria.html#137-del-notebook-a-la-app-desplegar-un-modelo">Ampliar:
 guía <em>ML Model Deployment Handbook</em> (de nivel profesional) →
 resumida en la teoría 13.7</a></p>
 <hr />
+<h2 id="bloque-6--un-análisis-de-principio-a-fin">Bloque 6 · Un análisis
+de principio a fin</h2>
+<p>Este bloque recorre los siete pasos del <a
+href="#el-proceso-del-análisis-en-siete-pasos">proceso del análisis</a>
+con un caso <strong>inventado</strong> y pequeño, para que se pueda
+comprobar todo a mano: <a
+href="descargas/tienda_solidaria.csv">tienda_solidaria.csv</a>, 14 filas
+con las ventas de la tienda solidaria de un instituto ficticio
+(camisetas, tazas, libretas y sudaderas) entre enero y marzo de 2026, en
+tres puntos de venta: la biblioteca, la conserjería y la feria del
+instituto. El archivo trae los fallos de siempre: un pedido repetido,
+nombres de punto con espacios y minúsculas, y una cantidad vacía.</p>
+<p>La petición llega así: «<em>Las ventas bajaron mucho en marzo. ¿Qué
+pasó?</em>».</p>
+<h3
+id="61-preguntar-de-la-petición-vaga-a-la-pregunta-que-se-puede-responder">6.1
+Preguntar: de la petición vaga a la pregunta que se puede responder</h3>
+<p>Una pregunta clara ahorra días de trabajo. Antes de abrir el archivo,
+se reescribe la petición como una pregunta <strong>SMART</strong>:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Letra</th>
+<th>Significa</th>
+<th>En el ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S · específica</td>
+<td>Un solo tema</td>
+<td>Los ingresos de la tienda solidaria</td>
+</tr>
+<tr class="even">
+<td>M · medible</td>
+<td>Se responde con un número</td>
+<td>Ingresos en euros por mes y por punto de venta</td>
+</tr>
+<tr class="odd">
+<td>A · orientada a la acción</td>
+<td>La respuesta cambia una decisión</td>
+<td>Decidir si hay que cambiar algo en marzo y abril</td>
+</tr>
+<tr class="even">
+<td>R · relevante</td>
+<td>Importa para el objetivo</td>
+<td>El dinero recaudado es el objetivo de la tienda</td>
+</tr>
+<tr class="odd">
+<td>T · con plazo</td>
+<td>Un periodo fijo</td>
+<td>Enero, febrero y marzo de 2026</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Pregunta SMART:</strong> «¿Cuánto cambiaron los ingresos de
+marzo respecto a febrero y a enero, en cada punto de venta, y a qué se
+debe el cambio?».</p>
+<p>En los objetivos de empresa, la A de SMART suele significar
+«alcanzable»; en análisis de datos se usa «orientada a la acción». Lo
+importante es lo mismo: que la respuesta sirva para decidir algo.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Petición vaga</th>
+<th>Pregunta que se puede responder</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>«¿Cómo van las ventas?»</td>
+<td>¿Cuánto cambiaron los ingresos de febrero a marzo de 2026, por punto
+de venta?</td>
+</tr>
+<tr class="even">
+<td>«¿Vuelven los compradores?»</td>
+<td>¿Qué parte de quienes compraron en enero volvió a comprar antes del
+31 de marzo?</td>
+</tr>
+<tr class="odd">
+<td>«¿Funcionó el cartel?»</td>
+<td>¿Subieron los pedidos semanales en las 4 semanas después de poner el
+cartel, comparado con las 4 anteriores?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>El indicador (KPI).</strong> Es el número que responde a la
+pregunta. Un buen indicador tiene una fórmula escrita, un periodo, un
+objetivo, alguien que se encarga de él, y cambia una decisión. Los
+indicadores de vanidad crecen sin cambiar nada: «me gusta» del cartel,
+número de filas recogidas, horas dedicadas al informe. Cuidado también
+con la ley de Goodhart (en <a
+href="#24-resumir-con-sql-cte-case-y-funciones-de-ventana">2.4</a>): si
+el indicador se convierte en el objetivo, la gente aprende a mover el
+número.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Indicador</th>
+<th>Fórmula</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ingresos</td>
+<td>Suma de cantidad × precio</td>
+<td>Cuánto se recauda</td>
+</tr>
+<tr class="even">
+<td>Pedidos</td>
+<td>Número de pedidos distintos</td>
+<td>Cuánta actividad hay</td>
+</tr>
+<tr class="odd">
+<td>Ticket medio</td>
+<td>Ingresos ÷ pedidos</td>
+<td>Cuánto se gasta cada vez (mirar también la mediana)</td>
+</tr>
+<tr class="even">
+<td>Tasa de repetición</td>
+<td>Compradores con 2 o más pedidos ÷ compradores</td>
+<td>Si la gente vuelve</td>
+</tr>
+<tr class="odd">
+<td>Cambio mensual</td>
+<td>(mes − mes anterior) ÷ mes anterior</td>
+<td>Si se crece o se cae</td>
+</tr>
+<tr class="even">
+<td>Peso de un punto</td>
+<td>Ingresos del punto ÷ ingresos totales</td>
+<td>Dónde se vende</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-recoger-de-dónde-salen-y-cuánto-valen-los-datos">6.2 Recoger:
+de dónde salen y cuánto valen los datos</h3>
+<p>Los tipos de datos (numéricos, categóricos, fechas) y sus estructuras
+(tablas, JSON, texto libre) están en la <a
+href="teoria.html#6️⃣-conceptos-estadísticos-básicos">teoría, sección
+6</a> y en el <a href="#bloque-1--adquirir-y-manejar-datos">bloque
+1</a>. Antes de usar un archivo se hacen cuatro preguntas: <strong>quién
+lo creó y cómo</strong>, <strong>qué significa una fila</strong>,
+<strong>qué periodo cubre</strong> y <strong>qué falta</strong>. Aquí,
+cada fila es un pedido apuntado a mano por quien atiende cada punto de
+venta.</p>
+<p>La <strong>calidad</strong> se revisa con seis preguntas. Cada fallo
+del archivo de ejemplo encaja en una:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Dimensión</th>
+<th>Pregunta</th>
+<th>Fallo en la tienda</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Exactitud</td>
+<td>¿El valor es correcto?</td>
+<td>Un precio de 2,5 € en vez de 25 € (no pasa aquí, pero es el
+típico)</td>
+</tr>
+<tr class="even">
+<td>Completitud</td>
+<td>¿Falta algo?</td>
+<td>La cantidad del pedido 11 está vacía</td>
+</tr>
+<tr class="odd">
+<td>Coherencia</td>
+<td>¿Se escribe igual en todas partes?</td>
+<td>«Conserxería», « conserxería», «biblioteca»</td>
+</tr>
+<tr class="even">
+<td>Unicidad</td>
+<td>¿Hay registros repetidos?</td>
+<td>El pedido 5 está dos veces</td>
+</tr>
+<tr class="odd">
+<td>Validez</td>
+<td>¿Respeta las reglas?</td>
+<td>Una cantidad negativa o un 31 de febrero (no pasa aquí)</td>
+</tr>
+<tr class="even">
+<td>Actualidad</td>
+<td>¿Está al día?</td>
+<td>Un informe hecho con el archivo del mes pasado</td>
+</tr>
+</tbody>
+</table>
+<h3 id="63-limpiar-la-misma-tarea-en-tres-herramientas">6.3 Limpiar: la
+misma tarea en tres herramientas</h3>
+<p>Lista de comprobación, en este orden: 1) guardar una
+<strong>copia</strong> del archivo original y no tocarlo nunca; 2) mirar
+filas, columnas y tipos; 3) quitar repetidos exactos; 4) quitar espacios
+y unificar mayúsculas; 5) decidir qué hacer con cada hueco (rellenar,
+marcar o quitar) <strong>y anotar por qué</strong>; 6) arreglar valores
+imposibles; 7) comprobar que los totales cuadran con la fuente.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Tarea</th>
+<th>Hoja de cálculo (LibreOffice Calc o Excel, en castellano)</th>
+<th>SQL</th>
+<th>pandas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Repetidos</td>
+<td>Datos ▸ Más filtros ▸ Filtro estándar ▸ Opciones ▸ Sin duplicados
+(Calc); Datos ▸ Quitar duplicados (Excel)</td>
+<td><code>SELECT DISTINCT</code></td>
+<td><code>drop_duplicates()</code></td>
+</tr>
+<tr class="even">
+<td>Espacios</td>
+<td><code>=ESPACIOS(A2)</code></td>
+<td><code>TRIM(punto)</code></td>
+<td><code>str.strip()</code></td>
+</tr>
+<tr class="odd">
+<td>Mayúsculas</td>
+<td><code>=NOMPROPIO(A2)</code></td>
+<td><code>UPPER(punto)</code></td>
+<td><code>str.title()</code></td>
+</tr>
+<tr class="even">
+<td>Huecos</td>
+<td>Buscar y reemplazar, o <code>=SI(ESBLANCO(F2);1;F2)</code></td>
+<td><code>COALESCE(cantidad, 1)</code></td>
+<td><code>fillna(1)</code></td>
+</tr>
+<tr class="odd">
+<td>Tipos</td>
+<td>Formato de celda, o <code>=VALOR(A2)</code></td>
+<td><code>CAST(cantidad AS INTEGER)</code></td>
+<td><code>astype(int)</code></td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>crudo <span class="op">=</span> pd.read_csv(<span class="st">&quot;tienda_solidaria.csv&quot;</span>, parse_dates<span class="op">=</span>[<span class="st">&quot;fecha&quot;</span>])</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(crudo.shape, crudo[<span class="st">&quot;cantidad&quot;</span>].isna().<span class="bu">sum</span>(), crudo.duplicated().<span class="bu">sum</span>())   <span class="co"># (14, 7) 1 1</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> crudo.drop_duplicates().copy()                    <span class="co"># el pedido 5 estaba dos veces</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>df[<span class="st">&quot;punto&quot;</span>] <span class="op">=</span> df[<span class="st">&quot;punto&quot;</span>].<span class="bu">str</span>.strip().<span class="bu">str</span>.title()      <span class="co"># « conserxería», «biblioteca»</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>df[<span class="st">&quot;cantidad&quot;</span>] <span class="op">=</span> df[<span class="st">&quot;cantidad&quot;</span>].fillna(<span class="dv">1</span>).astype(<span class="bu">int</span>)  <span class="co"># confirmado con quien atendió el pedido 11</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>df[<span class="st">&quot;importe&quot;</span>] <span class="op">=</span> df[<span class="st">&quot;cantidad&quot;</span>] <span class="op">*</span> df[<span class="st">&quot;precio&quot;</span>]</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>df[<span class="st">&quot;mes&quot;</span>] <span class="op">=</span> df[<span class="st">&quot;fecha&quot;</span>].dt.to_period(<span class="st">&quot;M&quot;</span>)</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.shape, <span class="bu">sorted</span>(df[<span class="st">&quot;punto&quot;</span>].unique()))          <span class="co"># (13, 9) [&#39;Biblioteca&#39;, &#39;Conserxería&#39;, &#39;Feira&#39;]</span></span></code></pre></div>
+<p>La misma limpieza en SQL, sobre la tabla sin tocar:</p>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sqlite3</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>con <span class="op">=</span> sqlite3.<span class="ex">connect</span>(<span class="st">&quot;:memory:&quot;</span>)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>pd.read_csv(<span class="st">&quot;tienda_solidaria.csv&quot;</span>).to_sql(<span class="st">&quot;crudo&quot;</span>, con, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(con.execute(<span class="st">&quot;&quot;&quot;</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="st">WITH limpio AS (</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="st">  SELECT DISTINCT id, fecha, comprador, UPPER(TRIM(punto)) AS punto, producto,</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="st">         CAST(COALESCE(cantidad, 1) AS INTEGER) AS cantidad, precio</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a><span class="st">  FROM crudo)</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT punto, COUNT(*) AS pedidos, SUM(cantidad * precio) AS ingresos</span></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="st">FROM limpio GROUP BY punto ORDER BY ingresos DESC&quot;&quot;&quot;</span>).fetchall())</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a><span class="co"># [(&#39;CONSERXERíA&#39;, 3, 542), (&#39;BIBLIOTECA&#39;, 6, 91), (&#39;FEIRA&#39;, 4, 88)]</span></span></code></pre></div>
+<p>Fíjate en <code>'CONSERXERíA'</code>: en SQLite, <code>UPPER</code>
+solo cambia las letras sin tilde. Para agrupar no importa (todas las
+filas quedan igual), pero si el texto va a un informe hay que arreglarlo
+en Python o en la hoja de cálculo. El hueco de la cantidad se rellenó
+con 1 <strong>después de preguntarlo</strong> a quien atendió la venta;
+si nadie lo sabe, es mejor marcar la fila que inventar un valor.</p>
+<h3 id="64-analizar-indicadores-y-una-caída-que-no-era-tal">6.4
+Analizar: indicadores y una caída que no era tal</h3>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>ingresos, pedidos <span class="op">=</span> df[<span class="st">&quot;importe&quot;</span>].<span class="bu">sum</span>(), <span class="bu">len</span>(df)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>compras <span class="op">=</span> df[<span class="st">&quot;comprador&quot;</span>].value_counts()</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ingresos, pedidos, <span class="bu">round</span>(ingresos <span class="op">/</span> pedidos, <span class="dv">2</span>), df[<span class="st">&quot;importe&quot;</span>].median())   <span class="co"># 721 13 55.46 18.0</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;repiten </span><span class="sc">{</span>(compras <span class="op">&gt;</span> <span class="dv">1</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> de </span><span class="sc">{</span><span class="bu">len</span>(compras)<span class="sc">}</span><span class="ss">&quot;</span>)                        <span class="co"># repiten 5 de 7</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>por_mes <span class="op">=</span> df.groupby(<span class="st">&quot;mes&quot;</span>)[<span class="st">&quot;importe&quot;</span>].<span class="bu">sum</span>()</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(por_mes.tolist(), (por_mes.pct_change() <span class="op">*</span> <span class="dv">100</span>).<span class="bu">round</span>(<span class="dv">1</span>).tolist())          <span class="co"># [82, 536, 103] [nan, 553.7, -80.8]</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.pivot_table(index<span class="op">=</span><span class="st">&quot;punto&quot;</span>, columns<span class="op">=</span><span class="st">&quot;mes&quot;</span>, values<span class="op">=</span><span class="st">&quot;importe&quot;</span>,</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>                     aggfunc<span class="op">=</span><span class="st">&quot;sum&quot;</span>, fill_value<span class="op">=</span><span class="dv">0</span>, margins<span class="op">=</span><span class="va">True</span>, margins_name<span class="op">=</span><span class="st">&quot;Total&quot;</span>))</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="co"># mes          2026-01  2026-02  2026-03  Total</span></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Biblioteca        49       24       18     91</span></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Conserxería       18      500       24    542</span></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Feira             15       12       61     88</span></span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Total             82      536      103    721</span></span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>sin_encargo <span class="op">=</span> df[df[<span class="st">&quot;comprador&quot;</span>] <span class="op">!=</span> <span class="st">&quot;ANPA&quot;</span>].groupby(<span class="st">&quot;mes&quot;</span>)[<span class="st">&quot;importe&quot;</span>].<span class="bu">sum</span>()</span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sin_encargo.tolist(), (sin_encargo.pct_change() <span class="op">*</span> <span class="dv">100</span>).<span class="bu">round</span>(<span class="dv">1</span>).tolist())  <span class="co"># [82, 36, 103] [nan, -56.1, 186.1]</span></span></code></pre></div>
+<p><strong>Lo que dicen los números.</strong> Marzo cae un 80,8 %
+respecto a febrero. Pero la tabla dinámica señala la causa enseguida:
+los 500 € de la conserjería en febrero son <strong>un solo
+pedido</strong>, un encargo de 20 sudaderas de la ANPA. Sin él, marzo es
+el mejor mes de los tres (103 € frente a 82 y 36). No hubo una caída:
+hubo un febrero excepcional. Por la misma razón, el ticket medio (55,46
+€) no describe un pedido típico; la mediana (18 €), sí.</p>
+<p><strong>Antes de concluir, dos comprobaciones.</strong> 1)
+<strong>¿Con cuántos datos?</strong> Son 13 pedidos y 7 compradores:
+«repiten 5 de 7» (71 %) suena bien, pero con 7 personas cada una mueve
+el porcentaje 14 puntos. 2) <strong>¿Comparado con qué?</strong> Un mes
+contra otro es poco; lo ideal es el mismo mes del curso anterior, o
+varios meses seguidos.</p>
+<p><strong>Lo mismo en la hoja de cálculo.</strong> Con los datos
+limpios en la hoja <code>Pedidos</code> (columna D, punto; E, producto;
+H, importe), estas fórmulas dan los mismos resultados. Comprobadas en
+LibreOffice 24.2; los nombres son los de Calc y Excel en castellano, con
+<code>;</code> como separador:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Fórmula</th>
+<th>Qué calcula</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>=SUMAR.SI.CONJUNTO(H2:H14;D2:D14;"Biblioteca")</code></td>
+<td>Ingresos de la biblioteca</td>
+<td>91</td>
+</tr>
+<tr class="even">
+<td><code>=CONTAR.SI.CONJUNTO(D2:D14;"Feira";H2:H14;"&gt;20")</code></td>
+<td>Pedidos de más de 20 € en la feria</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td><code>=PROMEDIO.SI.CONJUNTO(H2:H14;E2:E14;"Sudadera")</code></td>
+<td>Importe medio de las sudaderas</td>
+<td>183,33 (el encargo de 500 € tira de la media)</td>
+</tr>
+<tr class="even">
+<td><code>=MEDIANA(H2:H14)</code> y <code>=PROMEDIO(H2:H14)</code></td>
+<td>Pedido típico y media</td>
+<td>18 y 55,46</td>
+</tr>
+<tr class="odd">
+<td><code>=SI.ERROR(INDICE(C2:C14;COINCIDIR(9;A2:A14;0));"no existe")</code></td>
+<td>Comprador del pedido 9</td>
+<td>Brais</td>
+</tr>
+<tr class="even">
+<td><code>=BUSCARX(9;A2:A14;C2:C14;"no existe")</code></td>
+<td>Lo mismo, más corto</td>
+<td>Brais en Excel 2021 o 365; en LibreOffice, desde la 24.8</td>
+</tr>
+</tbody>
+</table>
+<p><code>BUSCARX</code> es la búsqueda moderna, pero en LibreOffice 24.2
+da <code>#¿NOMBRE?</code>: la función existe en LibreOffice desde la
+versión 24.8, y en Excel no existe en las versiones 2016 y 2019.
+<code>INDICE</code> con <code>COINCIDIR</code> funciona en todas. La
+<strong>tabla dinámica</strong> (Datos ▸ Tabla dinámica, con el punto en
+filas, el mes en columnas y la suma del importe en datos) da la misma
+tabla que <code>pivot_table</code>.</p>
+<h3 id="65-cinco-técnicas-para-preguntas-de-negocio">6.5 Cinco técnicas
+para preguntas de negocio</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Técnica</th>
+<th>Pregunta que responde</th>
+<th>En la tienda</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tendencia (cambio mensual e interanual)</td>
+<td>¿Crecemos?</td>
+<td>Marzo frente a febrero, y frente a marzo del curso pasado</td>
+</tr>
+<tr class="even">
+<td>Pareto (80/20)</td>
+<td>¿Qué pocos elementos pesan más?</td>
+<td>Productos que suman la mayor parte de los ingresos</td>
+</tr>
+<tr class="odd">
+<td>Embudo</td>
+<td>¿Dónde se pierde la gente?</td>
+<td>De ver la web a comprar</td>
+</tr>
+<tr class="even">
+<td>Cohortes</td>
+<td>¿Vuelve quien empezó en un mes?</td>
+<td>Quien compró por primera vez en enero</td>
+</tr>
+<tr class="odd">
+<td>Prueba A/B</td>
+<td>¿El cambio ayudó de verdad?</td>
+<td>Dos carteles distintos</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> stats</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Pareto: % acumulado de ingresos por producto</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>prod <span class="op">=</span> df.groupby(<span class="st">&quot;producto&quot;</span>)[<span class="st">&quot;importe&quot;</span>].<span class="bu">sum</span>().sort_values(ascending<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((prod.cumsum() <span class="op">/</span> prod.<span class="bu">sum</span>() <span class="op">*</span> <span class="dv">100</span>).<span class="bu">round</span>(<span class="dv">1</span>).to_dict())</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="co"># {&#39;Sudadera&#39;: 76.3, &#39;Camiseta&#39;: 89.6, &#39;Taza&#39;: 96.3, &#39;Libreta&#39;: 100.0}</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Embudo de la tienda en línea (cifras inventadas)</span></span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>etapas <span class="op">=</span> pd.Series({<span class="st">&quot;Visitan la web&quot;</span>: <span class="dv">800</span>, <span class="st">&quot;Ven un producto&quot;</span>: <span class="dv">320</span>, <span class="st">&quot;Lo añaden a la cesta&quot;</span>: <span class="dv">96</span>,</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>                    <span class="st">&quot;Empiezan el pago&quot;</span>: <span class="dv">60</span>, <span class="st">&quot;Compran&quot;</span>: <span class="dv">48</span>})</span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((etapas <span class="op">/</span> etapas.shift() <span class="op">*</span> <span class="dv">100</span>).<span class="bu">round</span>(<span class="dv">1</span>).tolist())   <span class="co"># [nan, 40.0, 30.0, 62.5, 80.0]</span></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;conversión total: </span><span class="sc">{</span>etapas<span class="sc">.</span>iloc[<span class="op">-</span><span class="dv">1</span>] <span class="op">/</span> etapas<span class="sc">.</span>iloc[<span class="dv">0</span>]<span class="sc">:.1%}</span><span class="ss">&quot;</span>)   <span class="co"># 6.0%</span></span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Prueba A/B de dos proporciones: cartel A frente a cartel B</span></span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dos_proporciones(x1, n1, x2, n2):</span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> (x1 <span class="op">+</span> x2) <span class="op">/</span> (n1 <span class="op">+</span> n2)</span>
+<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> (x2 <span class="op">/</span> n2 <span class="op">-</span> x1 <span class="op">/</span> n1) <span class="op">/</span> np.sqrt(p <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p) <span class="op">*</span> (<span class="dv">1</span> <span class="op">/</span> n1 <span class="op">+</span> <span class="dv">1</span> <span class="op">/</span> n2))</span>
+<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">round</span>(z, <span class="dv">2</span>), <span class="bu">round</span>(<span class="dv">2</span> <span class="op">*</span> stats.norm.sf(<span class="bu">abs</span>(z)), <span class="dv">3</span>)</span>
+<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(dos_proporciones(<span class="dv">30</span>, <span class="dv">400</span>, <span class="dv">42</span>, <span class="dv">400</span>))      <span class="co"># (1.48, 0.138): 7,5 % frente a 10,5 %, no concluyente</span></span>
+<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(dos_proporciones(<span class="dv">300</span>, <span class="dv">4000</span>, <span class="dv">420</span>, <span class="dv">4000</span>))  <span class="co"># (4.69, 0.0): los mismos porcentajes con 10 veces más gente</span></span></code></pre></div>
+<ul>
+<li><strong>Pareto.</strong> Las sudaderas suman el 76 % de los
+ingresos, pero casi todo es el encargo de la ANPA: un Pareto también se
+mira <strong>sin</strong> los casos excepcionales.</li>
+<li><strong>Embudo.</strong> El peor paso es de ver un producto a
+añadirlo a la cesta (30 %). Es ahí donde conviene mirar primero: precio,
+fotos o tallas.</li>
+<li><strong>Cohortes.</strong> Se agrupa a los compradores por el mes de
+su primera compra y se cuenta cuántos vuelven 1, 2… meses después. Ojo
+con dos trampas: las cohortes recientes <strong>no han tenido
+tiempo</strong> de volver (quien empezó en febrero no tiene todavía
+«segundo mes» en estos datos: es un hueco, no un 0 %), y con 3 o 4
+personas por cohorte los porcentajes saltan de 0 a 100.</li>
+<li><strong>Prueba A/B.</strong> El cartel B consigue un 10,5 % de
+compras frente al 7,5 % del A. Con 400 personas por cartel, la
+diferencia <strong>puede ser casualidad</strong> (p = 0,14). Con 4000
+por cartel, la misma diferencia sería clarísima. Para detectar ese salto
+con una probabilidad del 80 % harían falta unas 1430 personas por
+cartel. La prueba de permutaciones de la <a
+href="teoria.html#6️⃣-conceptos-estadísticos-básicos">teoría 6.6</a> y la
+prueba A/B de la <a
+href="ud5-ml.html#11-el-ml-en-el-mundo-real-ampliación">UD5, sección
+11</a> explican la idea.</li>
+</ul>
+<h3 id="66-visualizar-y-contar-del-gráfico-a-la-decisión">6.6 Visualizar
+y contar: del gráfico a la decisión</h3>
+<p><strong>Un gráfico, una idea.</strong> El gráfico se elige por la
+pregunta (<a href="#22-elegir-el-gráfico-por-la-pregunta">2.2</a>), y la
+librería, por dónde se va a ver (<a
+href="teoria.html#más-allá-de-matplotlib-y-seaborn-qué-librería-según-dónde-se-vea-el-gráfico">teoría
+12.3</a>). Cinco reglas que se cumplen casi siempre:</p>
+<ol type="1">
+<li>El <strong>título dice el hallazgo</strong>: «Sin el encargo de la
+ANPA, marzo vendió más que enero», no «Ingresos por mes».</li>
+<li>Las barras <strong>empiezan en cero</strong>; si no, una diferencia
+pequeña parece enorme.</li>
+<li>Las categorías (productos, puntos de venta) se ordenan por valor;
+<strong>el tiempo, nunca</strong>: los meses van en su orden.</li>
+<li>Un solo color de realce y el resto en gris; unidades en el eje (€,
+%).</li>
+<li>Nada de 3D, tartas con muchas porciones, ni dos ejes Y que se pueden
+estirar a conveniencia.</li>
+</ol>
+<p><strong>Contar: contexto, hallazgo y acción.</strong> A quien decide
+no le sirven los números sueltos, sino qué significan y qué hacer. Cada
+hallazgo lleva su número y sus límites:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Débil</th>
+<th>Fuerte</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>«Las ventas bajaron en marzo»</td>
+<td>«Marzo ingresó 103 €, un 81 % menos que febrero, pero febrero
+incluye un encargo único de 500 €. Sin él, marzo es el mejor mes (103 €
+frente a 82 y 36)»</td>
+</tr>
+<tr class="even">
+<td>«La gente repite»</td>
+<td>«5 de los 7 compradores repitieron en el trimestre; con tan pocas
+personas, el dato es orientativo»</td>
+</tr>
+<tr class="odd">
+<td>«Las sudaderas se venden mucho»</td>
+<td>«Las sudaderas son el 76 % de los ingresos, pero solo por el
+encargo; en pedidos sueltos, la camiseta vende más (96 € frente a 50
+€)»</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Un informe de una página</strong>, en este orden: título con
+el hallazgo principal; resumen de tres frases para quien solo lea eso;
+los indicadores con su comparación (mes anterior, objetivo); un gráfico
+por hallazgo, titulado con el hallazgo; recomendaciones con
+<strong>quién</strong> y <strong>para cuándo</strong>; y un apéndice con
+la fuente, los pasos de limpieza y lo que no se sabe. Al presentarlo:
+empezar por la respuesta, usar las palabras de quien escucha (no las de
+la herramienta) y decir con claridad lo que no es seguro.</p>
+<p><strong>Actuar y volver a medir.</strong> Una recomendación sin
+seguimiento no es una decisión. En el ejemplo: «Preguntar a la ANPA y a
+los departamentos si quieren encargos para el próximo trimestre
+(responsable: tesorería del club, antes del 15 de abril) y revisar los
+ingresos sin encargos cada mes». El mes siguiente, el análisis empieza
+otra vez por el paso 1 con una pregunta nueva. Un <strong>cuadro de
+mando</strong> que se actualiza solo es la forma de vigilar los
+indicadores sin rehacer el trabajo: en <a
+href="ampliacion.html#8-cuadros-de-mando-modelo-en-estrella-y-medidas">Ampliación</a>
+se explica cómo se organiza por dentro.</p>
+<h3 id="67-lo-que-se-entrega-en-un-proyecto-de-análisis">6.7 Lo que se
+entrega en un proyecto de análisis</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Entregable</th>
+<th>Qué debe tener</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pregunta y plan</td>
+<td>La pregunta SMART, los indicadores con su fórmula y la fuente de
+datos</td>
+</tr>
+<tr class="even">
+<td>Datos</td>
+<td>El archivo original sin tocar y el limpio, por separado</td>
+</tr>
+<tr class="odd">
+<td>Cuaderno o script</td>
+<td>Limpieza y análisis comentados, que se ejecutan de arriba abajo</td>
+</tr>
+<tr class="even">
+<td>Consultas SQL o fórmulas</td>
+<td>Si se usan, en un archivo aparte o en una hoja con nombre</td>
+</tr>
+<tr class="odd">
+<td>Informe de una página</td>
+<td>Hallazgos con número, gráficos titulados con el hallazgo,
+recomendaciones con responsable y fecha</td>
+</tr>
+<tr class="even">
+<td>Límites</td>
+<td>Qué datos faltan, cuántas filas, qué se supuso</td>
+</tr>
+</tbody>
+</table>
+<p>Lo practican los ejercicios <a href="ejercicios.html">E179–E180</a> y
+la rúbrica de abajo. Para presentar varios proyectos como portafolio,
+ver el <a href="itinerario.html">itinerario</a>.</p>
+<hr />
 <h2 id="rúbrica-de-las-prácticas-de-este-itinerario">Rúbrica de las
 prácticas de este itinerario</h2>
 <table>
@@ -2245,7 +2935,7 @@ href="https://www.kaggle.com/datasets">Kaggle Datasets</a>. Lista
 completa y criterios para elegir en <a
 href="#16-dónde-encontrar-datos-más-allá-de-kaggle">1.6</a>.</li>
 <li>En esta web: <a href="teoria.html">Teoría</a> · <a
-href="ejercicios.html">Ejercicios E1–E178</a> · <a
+href="ejercicios.html">Ejercicios E1–E180</a> · <a
 href="ud5-ml.html">UD5 Aprendizaje automático</a> · <a
 href="mapa.html">Mapa de librerías</a>.</li>
 </ul>

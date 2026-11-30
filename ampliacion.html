@@ -89,6 +89,9 @@ lo básico</a></li>
 <li><a href="#7-estadística-para-modelos-lineales-vif-y-box-cox"
 id="toc-7-estadística-para-modelos-lineales-vif-y-box-cox">7.
 Estadística para modelos lineales: VIF y Box-Cox</a></li>
+<li><a href="#8-cuadros-de-mando-modelo-en-estrella-y-medidas"
+id="toc-8-cuadros-de-mando-modelo-en-estrella-y-medidas">8. Cuadros de
+mando: modelo en estrella y medidas</a></li>
 <li><a href="#para-seguir" id="toc-para-seguir">Para seguir</a></li>
 </ul></li>
 </ul>
@@ -211,6 +214,19 @@ universitaria</td>
 <td>Regresión y correlación (<a
 href="datos.html#42-modelos-de-regresión">datos, bloque 4</a>)</td>
 <td>«Statistics for Machine Learning», @aditechnova18 (nov. 2026)</td>
+</tr>
+<tr class="even">
+<td><a href="#8-cuadros-de-mando-modelo-en-estrella-y-medidas">Cuadros
+de mando: modelo en estrella y medidas</a></td>
+<td>Herramientas de inteligencia de negocio (Power BI, Looker Studio)
+que no están en el currículo</td>
+<td>SQL con <code>JOIN</code> (<a
+href="datos.html#24-resumir-con-sql-cte-case-y-funciones-de-ventana">datos
+2.4</a>) y el proceso del análisis (<a
+href="datos.html#bloque-6--un-análisis-de-principio-a-fin">datos, bloque
+6</a>)</td>
+<td>«Data Analyst End-to-End Guide Book», @codewithayansh (nov.
+2026)</td>
 </tr>
 </tbody>
 </table>
@@ -919,6 +935,97 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a h
 <span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(stats.skew(x), <span class="dv">2</span>), <span class="bu">round</span>(lam, <span class="dv">2</span>), <span class="bu">round</span>(stats.skew(xt), <span class="dv">2</span>))   <span class="co"># 6.4 -0.01 -0.0</span></span></code></pre></div>
 <p>Aquí Box-Cox elige λ ≈ 0, es decir, casi el logaritmo: con datos de
 este tipo, <code>np.log</code> ya basta.</p>
+<h2 id="8-cuadros-de-mando-modelo-en-estrella-y-medidas">8. Cuadros de
+mando: modelo en estrella y medidas</h2>
+<p>Un <strong>cuadro de mando</strong> (<em>dashboard</em>) es una
+página con los indicadores más importantes que se actualiza sola cuando
+llegan datos nuevos: tarjetas con los números clave, un gráfico de la
+evolución, otro por categorías y filtros para elegir periodo o lugar.
+Las herramientas de inteligencia de negocio (Power BI, Looker Studio,
+Tableau, Metabase) siguen casi siempre los mismos pasos: conectar los
+datos, limpiarlos, <strong>relacionar tablas</strong>, definir
+<strong>medidas</strong> y dibujar.</p>
+<p><strong>El modelo en estrella.</strong> En vez de una tabla enorme
+con todo repetido (la <a
+href="#5-bases-de-datos-índices-y-normalización">normalización de la
+sección 5</a>), se separa:</p>
+<ul>
+<li>una <strong>tabla de hechos</strong>, con una fila por suceso (cada
+pedido: fecha, comprador, punto, producto, cantidad);</li>
+<li>varias <strong>tablas de dimensiones</strong>, que describen cada
+cosa una sola vez (el producto con su categoría y su precio, el punto de
+venta con su edificio, el calendario con mes y trimestre).</li>
+</ul>
+<p>Las dimensiones rodean a los hechos como las puntas de una estrella.
+Así, para añadir una categoría o corregir un precio se cambia una fila,
+no cientos.</p>
+<p><strong>Medidas.</strong> Una medida es un cálculo que se rehace
+según los filtros que elija quien mira el cuadro: los ingresos de «Ropa
+en marzo» o de «todo el trimestre» salen de la misma fórmula. Con los
+datos de la <a
+href="datos.html#bloque-6--un-análisis-de-principio-a-fin">tienda
+solidaria</a>, en SQL:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sqlite3</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>con <span class="op">=</span> sqlite3.<span class="ex">connect</span>(<span class="st">&quot;:memory:&quot;</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>con.executescript(<span class="st">&quot;&quot;&quot;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE dim_producto (producto TEXT PRIMARY KEY, categoria TEXT, precio REAL);</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="st">INSERT INTO dim_producto VALUES (&#39;Camiseta&#39;,&#39;Ropa&#39;,12), (&#39;Sudadera&#39;,&#39;Ropa&#39;,25),</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="st">                                (&#39;Taza&#39;,&#39;Hogar&#39;,6), (&#39;Libreta&#39;,&#39;Papelería&#39;,3);</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE dim_punto (punto TEXT PRIMARY KEY, edificio TEXT);</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="st">INSERT INTO dim_punto VALUES (&#39;Biblioteca&#39;,&#39;Principal&#39;), (&#39;Conserxería&#39;,&#39;Principal&#39;), (&#39;Feira&#39;,&#39;Patio&#39;);</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE hechos_pedidos (id INTEGER, fecha TEXT, comprador TEXT, punto TEXT, producto TEXT, cantidad INTEGER);</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="st">INSERT INTO hechos_pedidos VALUES</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="st"> (1,&#39;2026-01-09&#39;,&#39;Uxía&#39;,&#39;Biblioteca&#39;,&#39;Camiseta&#39;,2), (2,&#39;2026-01-16&#39;,&#39;Brais&#39;,&#39;Conserxería&#39;,&#39;Taza&#39;,3),</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="st"> (3,&#39;2026-01-23&#39;,&#39;Noa&#39;,&#39;Feira&#39;,&#39;Libreta&#39;,5), (4,&#39;2026-01-30&#39;,&#39;Iago&#39;,&#39;Biblioteca&#39;,&#39;Sudadera&#39;,1),</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="st"> (5,&#39;2026-02-06&#39;,&#39;ANPA&#39;,&#39;Conserxería&#39;,&#39;Sudadera&#39;,20), (6,&#39;2026-02-13&#39;,&#39;Antía&#39;,&#39;Feira&#39;,&#39;Taza&#39;,2),</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="st"> (7,&#39;2026-02-20&#39;,&#39;Uxía&#39;,&#39;Biblioteca&#39;,&#39;Libreta&#39;,4), (8,&#39;2026-02-27&#39;,&#39;Sara&#39;,&#39;Biblioteca&#39;,&#39;Camiseta&#39;,1),</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="st"> (9,&#39;2026-03-06&#39;,&#39;Brais&#39;,&#39;Conserxería&#39;,&#39;Camiseta&#39;,2), (10,&#39;2026-03-13&#39;,&#39;Noa&#39;,&#39;Feira&#39;,&#39;Sudadera&#39;,1),</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="st"> (11,&#39;2026-03-20&#39;,&#39;Iago&#39;,&#39;Biblioteca&#39;,&#39;Taza&#39;,1), (12,&#39;2026-03-27&#39;,&#39;Antía&#39;,&#39;Feira&#39;,&#39;Camiseta&#39;,3),</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a><span class="st"> (13,&#39;2026-03-27&#39;,&#39;Uxía&#39;,&#39;Biblioteca&#39;,&#39;Taza&#39;,2);</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;&quot;&quot;</span>)</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>medidas <span class="op">=</span> <span class="st">&quot;&quot;&quot;</span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT p.categoria,</span></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a><span class="st">       SUM(h.cantidad * p.precio)                          AS ingresos,</span></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a><span class="st">       COUNT(*)                                            AS pedidos,</span></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a><span class="st">       ROUND(SUM(h.cantidad * p.precio) / COUNT(*), 2)     AS ticket_medio,</span></span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a><span class="st">       COUNT(DISTINCT h.comprador)                         AS compradores,</span></span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a><span class="st">       ROUND(100.0 * SUM(h.cantidad * p.precio)</span></span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a><span class="st">             / (SELECT SUM(h2.cantidad * p2.precio) FROM hechos_pedidos h2</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a><span class="st">                JOIN dim_producto p2 USING (producto)), 1) AS pct_total</span></span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a><span class="st">FROM hechos_pedidos h JOIN dim_producto p USING (producto)</span></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a><span class="st">GROUP BY p.categoria ORDER BY ingresos DESC&quot;&quot;&quot;</span></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> fila <span class="kw">in</span> con.execute(medidas): <span class="bu">print</span>(fila)</span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(con.execute(<span class="st">&quot;&quot;&quot;SELECT d.edificio, SUM(h.cantidad * p.precio) FROM hechos_pedidos h</span></span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a><span class="st">  JOIN dim_producto p USING (producto) JOIN dim_punto d USING (punto)</span></span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a><span class="st">  WHERE h.comprador &lt;&gt; &#39;ANPA&#39; GROUP BY d.edificio&quot;&quot;&quot;</span>).fetchall())</span>
+<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a><span class="co"># (&#39;Ropa&#39;, 646.0, 7, 92.29, 7, 89.6)</span></span>
+<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a><span class="co"># (&#39;Hogar&#39;, 48.0, 4, 12.0, 4, 6.7)</span></span>
+<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a><span class="co"># (&#39;Papelería&#39;, 27.0, 2, 13.5, 2, 3.7)</span></span>
+<span id="cb14-37"><a href="#cb14-37" aria-hidden="true" tabindex="-1"></a><span class="co"># [(&#39;Patio&#39;, 88.0), (&#39;Principal&#39;, 133.0)]</span></span></code></pre></div>
+<p>En Power BI, las mismas medidas se escriben en el lenguaje
+<strong>DAX</strong> (no ejecutado aquí):</p>
+<pre><code>Ingresos     = SUMX(hechos_pedidos, hechos_pedidos[cantidad] * RELATED(dim_producto[precio]))
+Pedidos      = COUNTROWS(hechos_pedidos)
+Ticket medio = DIVIDE([Ingresos], [Pedidos])
+Compradores  = DISTINCTCOUNT(hechos_pedidos[comprador])
+% del total  = DIVIDE([Ingresos], CALCULATE([Ingresos], ALL(dim_producto)))</code></pre>
+<p><code>DIVIDE</code> evita el error de dividir entre cero, y
+<code>CALCULATE</code> con <code>ALL</code> quita el filtro de producto
+para calcular el total con el que se compara.</p>
+<p><strong>Qué herramienta.</strong> Power BI Desktop es gratuito, pero
+solo funciona en Windows; para compartir informes con otras personas
+hace falta una licencia de pago. Looker Studio (Google) funciona en el
+navegador y es gratuito. En clase, un cuadro de mando con
+<strong>Streamlit</strong> (<a
+href="teoria.html#137-del-notebook-a-la-app-desplegar-un-modelo">teoría
+13.7</a>) usa lo que ya se sabe de Python y no depende de cuentas de
+empresa.</p>
+<p><strong>Diseño de un cuadro de mando.</strong> Arriba, tres o cuatro
+tarjetas con los indicadores y su comparación (mes anterior u objetivo);
+en medio, la evolución en el tiempo; abajo, el detalle por categoría o
+por punto y una tabla. Pocos filtros y bien visibles. Si un indicador no
+lleva a ninguna decisión, sobra.</p>
 <h2 id="para-seguir">Para seguir</h2>
 <ul>
 <li><a href="https://git-scm.com/book/es/v2"><em>Pro Git</em></a> y la

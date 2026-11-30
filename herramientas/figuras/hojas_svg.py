@@ -2145,6 +2145,75 @@ def hoja_unir():
     return "\n".join(h)
 
 
+# ---------- El proceso de análisis de datos ----------
+PASOS_PROCESO = [
+    ("1 Preguntar", "pregunta SMART y KPI"), ("2 Recoger", "fuente, permiso, calidad"),
+    ("3 Limpiar", "copia, repetidos, huecos"), ("4 Analizar", "agrupar, comparar, medir"),
+    ("5 Visualizar", "un gráfico, una idea"), ("6 Contar", "contexto, hallazgo, acción"),
+    ("7 Actuar", "decidir y medir otra vez"),
+]
+
+
+def proceso_svg(vertical=False):
+    p = "prv" if vertical else "prh"
+    b = ""
+    if not vertical:
+        for i, (t, sub) in enumerate(PASOS_PROCESO):
+            fila, col = divmod(i, 4)
+            x = 10 + col * 182 if fila == 0 else 101 + col * 182
+            y = 30 + fila * 90
+            cls = "sv-caja sv-caja-ok" if i == 0 else ("sv-caja sv-caja-ml" if i == 6 else "sv-caja")
+            b += caja(x, y, 160, 46, t, sub, cls)
+            if i in (0, 1, 2, 4, 5):
+                b += linea(f"M{x + 162},{y + 23} H{x + 180}", p)
+        b += linea("M670,77 C700,92 700,108 646,120", p)
+        b += linea("M605,168 V196 H50 V80", p, cls="sv-l-vuelta")
+        b += texto(330, 212, "nuevas preguntas", "sv-sub", "middle")
+        b += texto(10, 16, "Volver atrás es normal: limpiar descubre preguntas nuevas.", "sv-sub", "start")
+        vb = "0 0 740 222"
+    else:
+        for i, (t, sub) in enumerate(PASOS_PROCESO):
+            y = 6 + i * 58
+            cls = "sv-caja sv-caja-ok" if i == 0 else ("sv-caja sv-caja-ml" if i == 6 else "sv-caja")
+            b += caja(40, y, 200, 44, t, sub, cls)
+            if i < 6:
+                b += linea(f"M140,{y + 45} V{y + 56}", p)
+        b += linea("M242,376 C292,376 292,28 244,28", p, cls="sv-l-vuelta")
+        b += texto(270, 210, "otra vez", "sv-sub", "middle")
+        vb = "0 0 300 410"
+    desc = ("Siete pasos del análisis de datos: preguntar (pregunta concreta e indicador), recoger (fuente, permiso y calidad), "
+            "limpiar (copia, repetidos, huecos), analizar (agrupar, comparar, medir), visualizar (un gráfico por idea), "
+            "contar (contexto, hallazgo y acción) y actuar (decidir y volver a medir). Del último se vuelve al primero con preguntas nuevas.")
+    return svg(p, vb, "El análisis de datos en siete pasos", desc, b, "sv-v" if vertical else "sv-h")
+
+
+def hoja_proceso():
+    preguntas = [("Preguntar", "¿Qué decisión depende de esto? ¿Con qué número sabré la respuesta?"),
+                 ("Recoger", "¿Quién creó estos datos, cómo y para qué? ¿Puedo usarlos?"),
+                 ("Limpiar", "¿Qué significa una fila? ¿Qué cambié y por qué?"),
+                 ("Analizar", "¿Comparado con qué? ¿Con cuántos datos?"),
+                 ("Visualizar", "¿Qué pregunta responde este gráfico en cinco segundos?"),
+                 ("Contar", "¿Qué debe hacer quien lo lea, y quién?"),
+                 ("Actuar", "¿Cómo sabré dentro de un mes si funcionó?")]
+    errores = [("no", "✗", "«¿Cómo van las ventas?»", "sin periodo, sin comparación, sin decisión"),
+               ("no", "✗", "Limpiar el archivo original", "trabajar siempre en una copia, con los pasos escritos"),
+               ("no", "✗", "Un cambio del 80 % con 13 pedidos", "un solo encargo grande lo explica todo: mirar antes de concluir"),
+               ("medio", "⚠", "Ordenar meses por valor", "el tiempo va en su orden; las categorías, sí por valor"),
+               ("ok", "✓", "Título que dice el hallazgo", "«Sin el encargo de la ANPA, marzo vendió más que enero»")]
+    sem = "".join(f'<li class="{c}"><b>{escape(o)}</b><span class="marca">{m}</span><span class="que">{escape(q)}</span></li>'
+                  for c, m, o, q in errores)
+    h = ['<section class="hoja" aria-labelledby="hoja-pro-t">',
+         '<p class="hoja-titulo" id="hoja-pro-t">El análisis de datos en una hoja</p>',
+         '<p class="hoja-nota">El mismo recorrido sirve para una hoja de cálculo de 13 filas o para una base de datos de millones. Cambian las herramientas, no los pasos.</p>',
+         '<div class="hoja-grid">',
+         '<div class="ficha ancha"><h5>Siete pasos, con vuelta atrás</h5>', proceso_svg(False), proceso_svg(True), '</div>',
+         '<div class="ficha"><h5>La pregunta de cada paso</h5><dl class="vocab">',
+         "".join(f"<dt>{escape(a)}</dt><dd>{escape(d)}</dd>" for a, d in preguntas), '</dl></div>',
+         '<div class="ficha"><h5>Errores que se ven en cuanto se buscan</h5><ul class="semaforo">', sem, '</ul></div>',
+         '</div></section>']
+    return "\n".join(h)
+
+
 def insertar(texto_md, nombre, bloque):
     a, z = f"<!-- hoja:{nombre} -->", f"<!-- /hoja:{nombre} -->"
     assert texto_md.count(a) == 1 and texto_md.count(z) == 1, nombre
@@ -2181,7 +2250,7 @@ if __name__ == "__main__":
     DATOS = RAIZ / "contenidos" / "datos.md"
     if DATOS.exists():
         u = DATOS.read_text(encoding="utf-8")
-        DATOS.write_text(insertar(u, "eda", hoja_eda()), encoding="utf-8")
+        DATOS.write_text(insertar(insertar(u, "eda", hoja_eda()), "proceso", hoja_proceso()), encoding="utf-8")
     UD3 = RAIZ / "contenidos" / "ud3-vision.md"
     if UD3.exists():
         u = UD3.read_text(encoding="utf-8")

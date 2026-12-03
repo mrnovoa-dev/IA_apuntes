@@ -2278,6 +2278,57 @@ def hoja_orquestar():
     return "\n".join(h)
 
 
+# ---------- Por qué falta un dato ----------
+HUECOS = [("Al azar (MCAR)", 5.90, 5.91), ("Dado lo demás (MAR)", 6.49, 6.01), ("No al azar (MNAR)", 6.76, 6.37)]
+
+
+def faltan_svg():
+    p = "hue"
+    x0, x1, v0, v1 = 128, 278, 5.8, 6.9
+    X = lambda v: x0 + (v - v0) / (v1 - v0) * (x1 - x0)
+    b = texto(10, 16, "Media de 1000 notas inventadas", "sv-sub", "start")
+    xr = X(5.95)
+    b += linea(f"M{xr:.1f},40 V160", p, punta=False, cls="sv-l-tenue")
+    b += texto(xr, 34, "real 5,95", "sv-sub", "middle")
+    b += texto(288, 34, "huecos · relleno", "sv-sub", "start")
+    for i, (nom, hueco, grupo) in enumerate(HUECOS):
+        y = 62 + i * 40
+        b += texto(10, y + 4, nom.split(" (")[0], "sv-et", "start")
+        b += texto(10, y + 18, "(" + nom.split(" (")[1], "sv-sub", "start")
+        b += linea(f"M{x0},{y} H{x1}", p, punta=False, cls="sv-l-tenue")
+        b += f'<circle cx="{X(hueco):.1f}" cy="{y}" r="6" class="sv-barra-mala"/>'
+        b += f'<rect x="{X(grupo) - 5:.1f}" y="{y - 5}" width="10" height="10" class="sv-barra-1"/>'
+        b += texto(288, y + 4, f"{hueco:.2f} · {grupo:.2f}".replace(".", ","), "sv-et", "start")
+    b += f'<circle cx="16" cy="186" r="6" class="sv-barra-mala"/>' + texto(28, 190, "ignorando los huecos", "sv-sub", "start")
+    b += f'<rect x="166" y="181" width="10" height="10" class="sv-barra-1"/>' + texto(182, 190, "rellenando por horas de estudio", "sv-sub", "start")
+    desc = ("Media de las notas con tres tipos de hueco. Real: 5,95. Al azar: 5,90 ignorando los huecos y 5,91 rellenando por grupos. "
+            "Dependiendo de otra columna: 6,49 y 6,01. Dependiendo del propio valor: 6,76 y 6,37, que el relleno no corrige.")
+    return svg(p, "0 0 370 200", "Cuánto se equivoca la media según por qué faltan los datos", desc, b)
+
+
+def hoja_huecos():
+    pasos = [("Preguntar por qué falta", "a quien recogió los datos, antes de tocar nada"),
+             ("Guardar la marca", "columna nota_falta = isna(), antes de rellenar"),
+             ("Mirar con qué se relaciona", "¿faltan más en un grupo, un curso, un día?"),
+             ("Rellenar por grupos", "si depende de otra columna; con la mediana si hay atípicos"),
+             ("Contarlo", "cuántos faltaban, qué se hizo y qué no se puede arreglar")]
+    sem = [("ok", "✓", "Huecos al azar y pocos", "quitar filas o rellenar da casi lo mismo"),
+           ("medio", "⚠", "Rellenar con la media de todo", "sesga si faltan más en un grupo: mejor por grupos"),
+           ("no", "✗", "No contesta quien suspende", "ningún relleno lo arregla: se dice como límite"),
+           ("no", "✗", "Rellenar antes de separar entrenamiento y prueba", "fuga de datos: el relleno ve el examen")]
+    s = "".join(f'<li class="{c}"><b>{escape(o)}</b><span class="marca">{m}</span><span class="que">{escape(q)}</span></li>' for c, m, o, q in sem)
+    h = ['<section class="hoja" aria-labelledby="hoja-hue-t">',
+         '<p class="hoja-titulo" id="hoja-hue-t">Un hueco no es un cero: por qué falta el dato</p>',
+         '<p class="hoja-nota">La misma regla de relleno funciona o engaña según la razón por la que falta el dato.</p>',
+         '<div class="hoja-grid">',
+         '<div class="ficha"><h5>La media según el tipo de hueco</h5>', faltan_svg(), '</div>',
+         '<div class="ficha"><h5>Cinco pasos antes de rellenar</h5><dl class="vocab">',
+         "".join(f"<dt>{escape(a)}</dt><dd>{escape(d)}</dd>" for a, d in pasos), '</dl></div>',
+         '<div class="ficha ancha"><h5>Decisiones frecuentes</h5><ul class="semaforo">', s, '</ul></div>',
+         '</div></section>']
+    return "\n".join(h)
+
+
 def insertar(texto_md, nombre, bloque):
     a, z = f"<!-- hoja:{nombre} -->", f"<!-- /hoja:{nombre} -->"
     assert texto_md.count(a) == 1 and texto_md.count(z) == 1, nombre
@@ -2315,7 +2366,7 @@ if __name__ == "__main__":
     DATOS = RAIZ / "contenidos" / "datos.md"
     if DATOS.exists():
         u = DATOS.read_text(encoding="utf-8")
-        DATOS.write_text(insertar(insertar(u, "eda", hoja_eda()), "proceso", hoja_proceso()), encoding="utf-8")
+        DATOS.write_text(insertar(insertar(insertar(u, "eda", hoja_eda()), "proceso", hoja_proceso()), "huecos", hoja_huecos()), encoding="utf-8")
     UD3 = RAIZ / "contenidos" / "ud3-vision.md"
     if UD3.exists():
         u = UD3.read_text(encoding="utf-8")

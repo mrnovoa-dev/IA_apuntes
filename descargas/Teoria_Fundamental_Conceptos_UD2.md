@@ -2977,6 +2977,80 @@ print(tabla.unstack(fill_value=0))                    # el segundo nivel pasa a 
 | `rolling(7)` creyendo que son 7 días | Son 7 **filas**; si faltan días, mezcla semanas | Con índice de fechas: `rolling("7D")` |
 | `pedidos.join(clientes)` | Une por el **índice**, no por `id_cliente`: empareja filas que no tocan | `merge(..., on="id_cliente")` o `set_index` antes |
 | `resample("M")`, `freq="Y"` | En pandas 3, `ValueError: Invalid frequency` | `"ME"` (fin de mes), `"MS"` (inicio), `"YE"` |
+| `df["col"].fillna(x).isna().sum()` para «comprobar» | Sale 0, pero `df` sigue con el hueco: `fillna` devuelve una copia y no se ha guardado | `df["col"] = df["col"].fillna(x)` y contar sobre `df` |
+| `df["col"].fillna(x, inplace=True)` | En pandas 3 no cambia nada (aviso de asignación encadenada) | Asignar el resultado |
+| `groupby(df["fecha"].dt.month)` con datos de varios años | Enero de 2025 y enero de 2026 se suman juntos | `df["fecha"].dt.to_period("M")` |
+| `df.size` o `df.count` con una columna que se llama así | Son del propio DataFrame: `df.size` da el número de celdas (16), no la columna | Corchetes: `df["size"]` |
+| `df.loc[df["x"].idxmax(), "nombre"]` con empates | `idxmax` devuelve solo la **primera** fila con el máximo | `df.loc[df["x"] == df["x"].max(), "nombre"]` |
+
+**Una rutina de veinte minutos al día.** Los carruseles de «aprende pandas en una semana» comparten un método que funciona: cada día, **5 minutos leyendo, 10 tecleando** (sin copiar y pegar) y **5 aplicándolo a otros datos**. Esta versión usa [tienda_solidaria.csv](descargas/tienda_solidaria.csv), 14 filas inventadas con un pedido repetido, nombres de punto mal escritos y una cantidad vacía. Es tan pequeña que cada resultado se puede comprobar a mano. Cambia el orden de los carruseles en un punto: **limpiar va antes de filtrar y agrupar**, porque con el texto sin limpiar `punto == "Biblioteca"` cuenta 5 pedidos y son 6.
+
+| Día | Tema | Comandos | Tarea con otros datos |
+|-----|------|----------|-----------------------|
+| 1 | Cargar y mirar | `read_csv(parse_dates=...)`, `shape`, `columns`, `describe` | Carga un CSV con licencia clara ([datos 1.6](datos.html#16-dónde-encontrar-datos-más-allá-de-kaggle)) y escribe tres cosas que notes |
+| 2 | Limpiar | `duplicated`, `drop_duplicates`, `str.strip().str.title()`, `isna` | Para cada hueco, pregúntate por qué falta ([datos 3.1](datos.html#31-análisis-preliminar-y-limpieza-básica)) |
+| 3 | Seleccionar y filtrar | `loc`, `&` y `\|` con paréntesis, `== max()` | Escribe cinco filtros combinados |
+| 4 | Agrupar y contar | `groupby`, `value_counts`, `agg(["sum", "count"])` | ¿Qué categoría pesa más y por cuánto? |
+| 5 | Unir y combinar | `merge(validate=..., indicator=True)`, `concat(ignore_index=True)` | Une dos tablas y demuestra que no se ha perdido ninguna fila |
+| 6 | Fechas y tabla dinámica | `dt.to_period("M")`, `pivot_table` | Haz una tabla mes × categoría |
+| 7 | Mini proyecto | `assign`, `idxmax`, `value_counts` | Responde cinco preguntas, cada una con su métrica escrita, y súbelo a GitHub sin datos personales |
+
+```python
+import pandas as pd
+
+# Día 1 · Cargar y mirar
+crudo = pd.read_csv("tienda_solidaria.csv", parse_dates=["fecha"])
+print(crudo.shape)                                           # (14, 7)
+print(crudo.columns.tolist()[:4])                            # ['id', 'fecha', 'comprador', 'punto']
+print(crudo["cantidad"].describe()[["count", "mean"]].round(2).tolist())   # [13.0, 5.08]
+
+# Día 2 · Limpiar (antes de filtrar o agrupar)
+print(crudo.duplicated().sum(), crudo["cantidad"].isna().sum())           # 1 1
+df = crudo.drop_duplicates().copy()
+df["punto"] = df["punto"].str.strip().str.title()
+df["falta_cantidad"] = df["cantidad"].isna()                 # guardar la marca antes de rellenar
+df["cantidad"] = df["cantidad"].fillna(1)                    # confirmado con quien atendió el pedido 11
+print(df.shape, df["cantidad"].isna().sum(), df["comprador"].nunique())   # (13, 8) 0 7
+
+# Día 3 · Seleccionar y filtrar
+print((df["punto"] == "Biblioteca").sum(), (crudo["punto"] == "Biblioteca").sum())   # 6 5
+print(df.loc[(df["cantidad"] > 2) & (df["punto"] != "Feira"), "comprador"].tolist())   # ['Brais', 'ANPA', 'Uxía']
+print(df.loc[df["cantidad"] == df["cantidad"].max(), "comprador"].tolist())          # ['ANPA']
+
+# Día 4 · Agrupar y contar
+print(df.groupby("punto")["cantidad"].sum().to_dict())       # {'Biblioteca': 11.0, 'Conserxería': 25.0, 'Feira': 11.0}
+print(df["producto"].value_counts().to_dict())               # {'Camiseta': 4, 'Taza': 4, 'Sudadera': 3, 'Libreta': 2}
+print(df.groupby("producto")["cantidad"].agg(["sum", "count"]).loc["Sudadera"].tolist())   # [22.0, 3.0]
+
+# Día 5 · Unir y combinar
+menu = pd.DataFrame({"producto": ["Camiseta", "Taza", "Libreta", "Sudadera"], "coste": [7, 2, 1, 15]})
+unido = df.merge(menu, on="producto", how="left", validate="many_to_one", indicator=True)
+print(unido.shape, (unido["_merge"] != "both").sum(), len(unido) == len(df))   # (13, 10) 0 True
+print(pd.concat([df.head(2), df.tail(2)], ignore_index=True).index.tolist())   # [0, 1, 2, 3]
+
+# Día 6 · Fechas y tabla dinámica
+df["mes"] = df["fecha"].dt.to_period("M")
+print(df.groupby("mes")["cantidad"].sum().to_dict())         # {2026-01: 11.0, 2026-02: 27.0, 2026-03: 9.0}
+print(df.pivot_table(index="punto", columns="producto", values="cantidad",
+                     aggfunc="sum", fill_value=0).loc["Feira"].to_dict())   # Camiseta 3, Libreta 5, Sudadera 1, Taza 2
+
+# Día 7 · Mini proyecto: cada pregunta, con su métrica escrita
+df["importe"] = df["cantidad"] * df["precio"]
+print(df.groupby("punto")["importe"].sum().idxmax())         # Conserxería: más ingresos
+print((df["comprador"].value_counts() > 1).sum())            # 5 compradores repiten
+print(df.groupby("producto")["cantidad"].sum().idxmax(), df["producto"].value_counts().idxmax())   # Sudadera Camiseta
+```
+
+Qué enseñan los resultados:
+
+- **Día 2.** La marca `falta_cantidad` se guarda **antes** de rellenar. Rellenar con la mediana y comprobar que `isna().sum()` da 0 no demuestra nada: ese 0 sale aunque el cambio no se haya guardado (ver la tabla de errores).
+- **Día 3.** El máximo lo tiene un solo pedido, pero con un empate `idxmax` devolvería solo el primero. Filtrar por `== max()` los devuelve todos.
+- **Día 4.** `count` junto a `sum` dice con cuántos pedidos se ha calculado cada cifra.
+- **Día 5.** `validate` falla si la unión multiplicaría filas e `indicator` marca las que no han encontrado pareja. Comparar `len` antes y después es la comprobación más simple.
+- **Día 6.** `to_period("M")` separa enero de 2025 de enero de 2026; `dt.month` los sumaría juntos.
+- **Día 7.** «El más vendido» depende de la métrica: por unidades es la sudadera (por el encargo de 20 de la ANPA) y por pedidos es la camiseta. Hay que escribir cuál se usa.
+
+Una rutina así funciona con cualquier tabla, pero con 12 o 13 filas ninguna media significa nada: sirve para aprender las órdenes, no para sacar conclusiones.
 
 Los ejercicios E53–E58 de la página de [ejercicios](ejercicios.html#bloque-j--pandas-a-fondo-e53e58-y-e133e134) practican todo esto.
 
@@ -7751,6 +7825,7 @@ Con un candado (`candado = threading.Lock()` y `with candado:` alrededor de leer
 | Carrusel «Data Analyst End-to-End Guide Book», @codewithayansh (19 láminas de Instagram) | El proceso completo del análisis de datos en siete pasos (preguntar, recoger, limpiar, analizar, visualizar, contar y actuar), con hoja propia y un caso inventado de principio a fin: preguntas SMART e indicadores, seis dimensiones de calidad, la misma limpieza en hoja de cálculo, SQL y pandas, fórmulas de Calc comprobadas en LibreOffice, Pareto, embudo, cohortes y prueba A/B, informe de una página. Ruta del analista de datos en el itinerario; cuadros de mando y modelo en estrella en Ampliación. Matices de la guía en E179 | Análisis de datos, bloque 6; E179–E180; [Ampliación 8](ampliacion.html#8-cuadros-de-mando-modelo-en-estrella-y-medidas) |
 | Infografía «20 AI Agent Concepts You Must Know», @theagenticaiengineer (Instagram) | Casi todo ya estaba en 14.19. Añadido: mapa «Veinte conceptos de agentes y dónde están» y la subsección «Orquestar varios modelos: enrutar, escalar y ahorrar» (cascada simulada 1,80 € → 0,19 €, exceso de confianza, alternativa entre proveedores, caché por parecido y su umbral, RouteLLM) con hoja «Orquestar modelos sin perder el control» (figuras propias). Matices de la infografía (RAG, MCP, AutoGen en mantenimiento, memoria y privacidad, IAG) en E181 | Teoría 14.19; E181–E182 |
 | «Exploratory Data Analysis (EDA)», guía de 16 págs. con el Titanic (sin autor) | Casi todo ya estaba en Análisis de datos (2.5, 3.1, 3.2). Añadido en datos: «¿Por qué falta el dato?» (al azar, al azar dado lo demás y no al azar, con simulación ejecutada), columna que marca el hueco, «Filas iguales no siempre son repetidas», no silenciar los avisos, y la paradoja de Simpson con datos inventados; hoja «Un hueco no es un cero» (figura propia). Fallos de la guía (fuga al rellenar, duplicados sin identificador, `resample('M')` en pandas 3, z > 3 imposible con 10 datos) en E183 | Análisis de datos 2.2 y 3.1; E183–E184 |
+| Carrusel «Data Science, with receipts» (@thedataguy16, láminas 2 a 9 de 10; capturas de Instagram que no se publican) | Plan de siete días con pandas sobre una tabla de 12 filas. Todo estaba ya en 7.3, 14.3 y datos 3.1–3.4. Añadido en 7.3: «Una rutina de veinte minutos al día» (datos inventados, código ejecutado, limpiando antes de filtrar) y cinco filas en la tabla de errores: `fillna` sin asignar que «comprueba» 0 huecos, `inplace` en pandas 3, `dt.month` que junta años, columnas con nombre de método e `idxmax` con empates | 7.3 |
 | «Comparativa de librerías de visualización en Python: Pygal vs. Matplotlib y alternativas» (respuesta de Gemini, en Markdown) | Subsección «Más allá de Matplotlib y Seaborn» en 12.3: tabla con Plotly, Altair, Pygal y Bokeh, el mismo gráfico en cinco librerías con los tamaños medidos (Plotly, Altair y Pygal instaladas desde su código en GitHub), qué necesita internet y la hoja visual «Gráficos en una hoja». Errores y omisiones usados en E139 | 12.3; ejercicios E139–E140 |
 | «Generative AI for Everyone» (SingleStore, e-book gratuito de 62 págs., material promocional de 2023-2024) | Casi todo ya estaba en 14.8 y 14.19. Se añaden «Modelos pequeños y locales» (memoria, destilación, cuantización por bloques, poda, Ollama y LM Studio, estado a noviembre de 2026) con su hoja visual, tres tipos de alucinación y el límite del ajuste fino para enseñar datos, y cinco formas de trocear con la hoja «El mismo texto, troceado de tres formas». Errores usados en E137 | 14.8 y 14.19 «RAG mejorado»; ejercicios E137–E138 |
 | «LLMs Explained in 18 Concepts» (@mentalhotfix, carrusel de 20 láminas que la propia publicación marca como «Contenido generado con IA») | Correcto en lo esencial. Se añaden en la UD4 el posentrenamiento (SFT y preferencias), entrenamiento frente a inferencia, de logits a probabilidades con temperatura y top-p, prefill y decode con la caché KV (y su diferencia con la caché de respuestas) y la hoja visual «Un LLM en una hoja» | UD4 secciones 8 y 10.10; ejercicios E135–E136 |

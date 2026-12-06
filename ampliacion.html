@@ -92,6 +92,26 @@ Estadística para modelos lineales: VIF y Box-Cox</a></li>
 <li><a href="#8-cuadros-de-mando-modelo-en-estrella-y-medidas"
 id="toc-8-cuadros-de-mando-modelo-en-estrella-y-medidas">8. Cuadros de
 mando: modelo en estrella y medidas</a></li>
+<li><a href="#9-fastapi-más-allá-de-lo-básico"
+id="toc-9-fastapi-más-allá-de-lo-básico">9. FastAPI más allá de lo
+básico</a>
+<ul>
+<li><a href="#lo-que-se-puede-comprobar-en-20-líneas"
+id="toc-lo-que-se-puede-comprobar-en-20-líneas">Lo que se puede
+comprobar en 20 líneas</a></li>
+<li><a href="#def-o-async-def-la-prueba-que-desmiente-un-mito"
+id="toc-def-o-async-def-la-prueba-que-desmiente-un-mito"><code>def</code>
+o <code>async def</code>: la prueba que desmiente un mito</a></li>
+<li><a
+href="#un-ejemplo-completo-préstamos-de-la-biblioteca-con-usuario-y-token"
+id="toc-un-ejemplo-completo-préstamos-de-la-biblioteca-con-usuario-y-token">Un
+ejemplo completo: préstamos de la biblioteca con usuario y
+token</a></li>
+<li><a href="#despliegue" id="toc-despliegue">Despliegue</a></li>
+<li><a href="#qué-decían-las-guías-y-qué-se-encontró"
+id="toc-qué-decían-las-guías-y-qué-se-encontró">Qué decían las guías y
+qué se encontró</a></li>
+</ul></li>
 <li><a href="#para-seguir" id="toc-para-seguir">Para seguir</a></li>
 </ul></li>
 </ul>
@@ -227,6 +247,17 @@ href="datos.html#bloque-6--un-análisis-de-principio-a-fin">datos, bloque
 6</a>)</td>
 <td>«Data Analyst End-to-End Guide Book», @codewithayansh (nov.
 2026)</td>
+</tr>
+<tr class="odd">
+<td><a href="#9-fastapi-más-allá-de-lo-básico">FastAPI más allá de lo
+básico: usuarios con JWT, <code>async</code>, pruebas y
+despliegue</a></td>
+<td>Hacer una API con usuarios y desplegarla es de programación web, no
+de IA</td>
+<td>FastAPI en <a
+href="teoria.html#137-del-notebook-a-la-app-desplegar-un-modelo">teoría
+13.7</a> y funciones con decoradores (14.14)</td>
+<td>«FastAPI Interview Masterbook», @abhi_techhub (dic. 2026)</td>
 </tr>
 </tbody>
 </table>
@@ -1026,6 +1057,318 @@ tarjetas con los indicadores y su comparación (mes anterior u objetivo);
 en medio, la evolución en el tiempo; abajo, el detalle por categoría o
 por punto y una tabla. Pocos filtros y bien visibles. Si un indicador no
 lleva a ninguna decisión, sobra.</p>
+<h2 id="9-fastapi-más-allá-de-lo-básico">9. FastAPI más allá de lo
+básico</h2>
+<p>La <a
+href="teoria.html#137-del-notebook-a-la-app-desplegar-un-modelo">teoría
+13.7</a> enseña lo necesario para servir un modelo: una ruta, un modelo
+de Pydantic y <code>uvicorn</code>. Esta sección reúne lo que hace falta
+para una API de verdad (usuarios, avisos, pruebas, despliegue) y que las
+guías de entrevista preguntan mucho. Todo el código se ejecutó con
+FastAPI 0.165, Starlette 1.7, Pydantic 2.13 y PyJWT 2.15 (estado en
+diciembre de 2026).</p>
+<h3 id="lo-que-se-puede-comprobar-en-20-líneas">Lo que se puede
+comprobar en 20 líneas</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Idea</th>
+<th>Qué se vio al ejecutarlo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Orden de las rutas</td>
+<td>Gana la <strong>primera</strong> que coincide:
+<code>/usuarios/yo</code> debe declararse antes que
+<code>/usuarios/{id}</code></td>
+</tr>
+<tr class="even">
+<td>Validación</td>
+<td>Un dato de tipo equivocado devuelve <strong>422</strong> con la ruta
+del fallo: <code>['body', 'age']</code>, <code>int_parsing</code></td>
+</tr>
+<tr class="odd">
+<td><code>response_model</code></td>
+<td>Filtra lo que sale: la contraseña no viaja aunque el objeto la
+tenga</td>
+</tr>
+<tr class="even">
+<td><code>Depends</code> con <code>yield</code></td>
+<td>Orden: abre → endpoint → cierra. Con
+<code>dependency_overrides</code> se cambia la dependencia en las
+pruebas</td>
+</tr>
+<tr class="odd">
+<td><code>BackgroundTasks</code></td>
+<td>Se ejecutan <strong>después</strong> de enviar la respuesta</td>
+</tr>
+<tr class="even">
+<td><em>Lifespan</em></td>
+<td>Código de arranque y de parada de la aplicación, en un solo
+sitio</td>
+</tr>
+<tr class="odd">
+<td>CORS</td>
+<td>Con <code>CORSMiddleware</code>, el navegador recibe la cabecera
+<code>access-control-allow-origin</code> solo para los orígenes
+permitidos</td>
+</tr>
+<tr class="even">
+<td>WebSocket</td>
+<td><code>TestClient</code> abre un <code>websocket_connect</code> y se
+envían y reciben mensajes</td>
+</tr>
+</tbody>
+</table>
+<h3
+id="def-o-async-def-la-prueba-que-desmiente-un-mito"><code>def</code> o
+<code>async def</code>: la prueba que desmiente un mito</h3>
+<p>Una afirmación frecuente en las guías es que <code>def</code> es
+«para trabajo de CPU o sencillo» y <code>async def</code> «para todo lo
+que espere». Es una confusión. FastAPI ejecuta las funciones
+<code>def</code> en un <strong>grupo de hilos</strong> y las
+<code>async def</code> en el <strong>bucle de eventos</strong>, que es
+un único hilo: si una <code>async def</code> hace algo que
+<strong>bloquea</strong> (<code>time.sleep</code>, una consulta con un
+cliente síncrono, <code>requests.get</code>), no atiende a nadie más
+mientras tanto. Medido con tres peticiones simultáneas que esperan 0,3 s
+cada una, dentro de un único bucle de eventos (como en un servidor):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Función</th>
+<th>Qué hace dentro</th>
+<th>Tiempo total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>def</code></td>
+<td><code>time.sleep(0.3)</code> (bloquea, pero en un hilo aparte)</td>
+<td><strong>0,3 s</strong></td>
+</tr>
+<tr class="even">
+<td><code>async def</code></td>
+<td><code>time.sleep(0.3)</code> (bloquea el bucle)</td>
+<td><strong>0,9 s</strong></td>
+</tr>
+<tr class="odd">
+<td><code>async def</code></td>
+<td><code>await asyncio.sleep(0.3)</code> (espera sin bloquear)</td>
+<td>0,3 s</td>
+</tr>
+</tbody>
+</table>
+<p>Regla práctica: <code>async def</code> solo si todo lo que se espera
+dentro lleva <code>await</code> (bibliotecas asíncronas); si se usa una
+biblioteca síncrona, se escribe <code>def</code>. Y el <strong>trabajo
+de CPU</strong> (entrenar, procesar imágenes) no lo arregla ninguna de
+las dos: va a otro proceso o a una cola de tareas.</p>
+<h3
+id="un-ejemplo-completo-préstamos-de-la-biblioteca-con-usuario-y-token">Un
+ejemplo completo: préstamos de la biblioteca con usuario y token</h3>
+<p>Un usuario entra con su contraseña, recibe un <strong>token
+JWT</strong> (tres partes en base64: cabecera, datos y firma) y lo manda
+en cada petición. El servidor comprueba la firma sin guardar nada de la
+sesión. La contraseña nunca se guarda: se guarda un <em>hash</em> con
+sal. Aquí se usa <code>hashlib.scrypt</code> de la biblioteca estándar
+para poder ejecutarlo sin instalar nada; en un proyecto se usa
+<code>pwdlib</code> (Argon2), que es lo que usa hoy el tutorial oficial
+de FastAPI.</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> hashlib, hmac, os, jwt                      <span class="co"># jwt = PyJWT</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datetime <span class="im">import</span> datetime, timedelta, timezone</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> typing <span class="im">import</span> Annotated</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fastapi <span class="im">import</span> BackgroundTasks, Depends, FastAPI, HTTPException, status</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fastapi.security <span class="im">import</span> OAuth2PasswordBearer, OAuth2PasswordRequestForm</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fastapi.testclient <span class="im">import</span> TestClient</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pydantic <span class="im">import</span> BaseModel</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>CLAVE <span class="op">=</span> <span class="st">&quot;solo-para-clase-cambiala-en-un-proyecto-real-0123456789&quot;</span>   <span class="co"># en real: variable de entorno</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> FastAPI()</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>esquema <span class="op">=</span> OAuth2PasswordBearer(tokenUrl<span class="op">=</span><span class="st">&quot;entrar&quot;</span>)</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> hashear(clave: <span class="bu">str</span>, sal: <span class="bu">bytes</span> <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span>) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>    sal <span class="op">=</span> sal <span class="kw">or</span> os.urandom(<span class="dv">16</span>)</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> hashlib.scrypt(clave.encode(), salt<span class="op">=</span>sal, n<span class="op">=</span><span class="dv">2</span><span class="op">**</span><span class="dv">14</span>, r<span class="op">=</span><span class="dv">8</span>, p<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> sal.<span class="bu">hex</span>() <span class="op">+</span> <span class="st">&quot;:&quot;</span> <span class="op">+</span> h.<span class="bu">hex</span>()</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> comprobar(clave: <span class="bu">str</span>, guardado: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    sal, h <span class="op">=</span> guardado.split(<span class="st">&quot;:&quot;</span>)</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    nuevo <span class="op">=</span> hashlib.scrypt(clave.encode(), salt<span class="op">=</span><span class="bu">bytes</span>.fromhex(sal), n<span class="op">=</span><span class="dv">2</span><span class="op">**</span><span class="dv">14</span>, r<span class="op">=</span><span class="dv">8</span>, p<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> hmac.compare_digest(nuevo.<span class="bu">hex</span>(), h)       <span class="co"># comparación en tiempo constante</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>USUARIOS <span class="op">=</span> {<span class="st">&quot;uxia&quot;</span>: hashear(<span class="st">&quot;galicia2027&quot;</span>)}            <span class="co"># «base de datos» de mentira</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Prestamo(BaseModel):</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>    libro: <span class="bu">str</span></span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>    dias: <span class="bu">int</span> <span class="op">=</span> <span class="dv">15</span></span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>AVISOS: <span class="bu">list</span>[<span class="bu">str</span>] <span class="op">=</span> []</span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> crear_token(usuario: <span class="bu">str</span>, minutos: <span class="bu">int</span> <span class="op">=</span> <span class="dv">30</span>) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a>    caduca <span class="op">=</span> datetime.now(timezone.utc) <span class="op">+</span> timedelta(minutes<span class="op">=</span>minutos)</span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> jwt.encode({<span class="st">&quot;sub&quot;</span>: usuario, <span class="st">&quot;exp&quot;</span>: caduca}, CLAVE, algorithm<span class="op">=</span><span class="st">&quot;HS256&quot;</span>)</span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> usuario_actual(token: Annotated[<span class="bu">str</span>, Depends(esquema)]) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> jwt.decode(token, CLAVE, algorithms<span class="op">=</span>[<span class="st">&quot;HS256&quot;</span>])[<span class="st">&quot;sub&quot;</span>]</span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> jwt.InvalidTokenError:                       <span class="co"># firma falsa o caducado</span></span>
+<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> HTTPException(status.HTTP_401_UNAUTHORIZED, <span class="st">&quot;Token no válido o caducado&quot;</span>,</span>
+<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a>                            headers<span class="op">=</span>{<span class="st">&quot;WWW-Authenticate&quot;</span>: <span class="st">&quot;Bearer&quot;</span>})</span>
+<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-39"><a href="#cb16-39" aria-hidden="true" tabindex="-1"></a><span class="at">@app.post</span>(<span class="st">&quot;/entrar&quot;</span>)</span>
+<span id="cb16-40"><a href="#cb16-40" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> entrar(f: Annotated[OAuth2PasswordRequestForm, Depends()]):</span>
+<span id="cb16-41"><a href="#cb16-41" aria-hidden="true" tabindex="-1"></a>    guardado <span class="op">=</span> USUARIOS.get(f.username)</span>
+<span id="cb16-42"><a href="#cb16-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> guardado <span class="kw">or</span> <span class="kw">not</span> comprobar(f.password, guardado):</span>
+<span id="cb16-43"><a href="#cb16-43" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> HTTPException(<span class="dv">400</span>, <span class="st">&quot;Usuario o contraseña incorrectos&quot;</span>)</span>
+<span id="cb16-44"><a href="#cb16-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">&quot;access_token&quot;</span>: crear_token(f.username), <span class="st">&quot;token_type&quot;</span>: <span class="st">&quot;bearer&quot;</span>}</span>
+<span id="cb16-45"><a href="#cb16-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-46"><a href="#cb16-46" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> avisar(usuario: <span class="bu">str</span>, libro: <span class="bu">str</span>): AVISOS.append(<span class="ss">f&quot;aviso a </span><span class="sc">{</span>usuario<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>libro<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb16-47"><a href="#cb16-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-48"><a href="#cb16-48" aria-hidden="true" tabindex="-1"></a><span class="at">@app.post</span>(<span class="st">&quot;/prestamos&quot;</span>, status_code<span class="op">=</span><span class="dv">201</span>)</span>
+<span id="cb16-49"><a href="#cb16-49" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> prestar(p: Prestamo, quien: Annotated[<span class="bu">str</span>, Depends(usuario_actual)], fondo: BackgroundTasks):</span>
+<span id="cb16-50"><a href="#cb16-50" aria-hidden="true" tabindex="-1"></a>    fondo.add_task(avisar, quien, p.libro)</span>
+<span id="cb16-51"><a href="#cb16-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">&quot;usuario&quot;</span>: quien, <span class="op">**</span>p.model_dump()}</span>
+<span id="cb16-52"><a href="#cb16-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-53"><a href="#cb16-53" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Pruebas con TestClient (no hace falta arrancar el servidor)</span></span>
+<span id="cb16-54"><a href="#cb16-54" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> TestClient(app)</span>
+<span id="cb16-55"><a href="#cb16-55" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">1</span>, c.post(<span class="st">&quot;/prestamos&quot;</span>, json<span class="op">=</span>{<span class="st">&quot;libro&quot;</span>: <span class="st">&quot;Dom Quixote&quot;</span>}).status_code)            <span class="co"># sin token</span></span>
+<span id="cb16-56"><a href="#cb16-56" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">2</span>, c.post(<span class="st">&quot;/entrar&quot;</span>, data<span class="op">=</span>{<span class="st">&quot;username&quot;</span>: <span class="st">&quot;uxia&quot;</span>, <span class="st">&quot;password&quot;</span>: <span class="st">&quot;mal&quot;</span>}).json())</span>
+<span id="cb16-57"><a href="#cb16-57" aria-hidden="true" tabindex="-1"></a>tok <span class="op">=</span> c.post(<span class="st">&quot;/entrar&quot;</span>, data<span class="op">=</span>{<span class="st">&quot;username&quot;</span>: <span class="st">&quot;uxia&quot;</span>, <span class="st">&quot;password&quot;</span>: <span class="st">&quot;galicia2027&quot;</span>}).json()[<span class="st">&quot;access_token&quot;</span>]</span>
+<span id="cb16-58"><a href="#cb16-58" aria-hidden="true" tabindex="-1"></a>cab <span class="op">=</span> {<span class="st">&quot;Authorization&quot;</span>: <span class="ss">f&quot;Bearer </span><span class="sc">{</span>tok<span class="sc">}</span><span class="ss">&quot;</span>}</span>
+<span id="cb16-59"><a href="#cb16-59" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> c.post(<span class="st">&quot;/prestamos&quot;</span>, json<span class="op">=</span>{<span class="st">&quot;libro&quot;</span>: <span class="st">&quot;Dom Quixote&quot;</span>}, headers<span class="op">=</span>cab)<span class="op">;</span> <span class="bu">print</span>(<span class="dv">3</span>, r.status_code, r.json(), AVISOS)</span>
+<span id="cb16-60"><a href="#cb16-60" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> c.post(<span class="st">&quot;/prestamos&quot;</span>, json<span class="op">=</span>{<span class="st">&quot;libro&quot;</span>: <span class="st">&quot;X&quot;</span>, <span class="st">&quot;dias&quot;</span>: <span class="st">&quot;muchos&quot;</span>}, headers<span class="op">=</span>cab)<span class="op">;</span> <span class="bu">print</span>(<span class="dv">4</span>, r.status_code, r.json()[<span class="st">&quot;detail&quot;</span>][<span class="dv">0</span>][<span class="st">&quot;loc&quot;</span>])</span>
+<span id="cb16-61"><a href="#cb16-61" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> c.post(<span class="st">&quot;/prestamos&quot;</span>, json<span class="op">=</span>{<span class="st">&quot;libro&quot;</span>: <span class="st">&quot;X&quot;</span>}, headers<span class="op">=</span>{<span class="st">&quot;Authorization&quot;</span>: <span class="st">&quot;Bearer &quot;</span> <span class="op">+</span> tok[:<span class="op">-</span><span class="dv">3</span>] <span class="op">+</span> <span class="st">&quot;abc&quot;</span>})<span class="op">;</span> <span class="bu">print</span>(<span class="dv">5</span>, r.status_code, r.json())</span>
+<span id="cb16-62"><a href="#cb16-62" aria-hidden="true" tabindex="-1"></a>app.dependency_overrides[usuario_actual] <span class="op">=</span> <span class="kw">lambda</span>: <span class="st">&quot;profe&quot;</span>      <span class="co"># en las pruebas, sin token</span></span>
+<span id="cb16-63"><a href="#cb16-63" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">6</span>, c.post(<span class="st">&quot;/prestamos&quot;</span>, json<span class="op">=</span>{<span class="st">&quot;libro&quot;</span>: <span class="st">&quot;Y&quot;</span>}).json())</span>
+<span id="cb16-64"><a href="#cb16-64" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">7</span>, hashear(<span class="st">&quot;a&quot;</span>) <span class="op">!=</span> hashear(<span class="st">&quot;a&quot;</span>), comprobar(<span class="st">&quot;a&quot;</span>, hashear(<span class="st">&quot;a&quot;</span>)), comprobar(<span class="st">&quot;b&quot;</span>, hashear(<span class="st">&quot;a&quot;</span>)))</span>
+<span id="cb16-65"><a href="#cb16-65" aria-hidden="true" tabindex="-1"></a><span class="co"># 1 401</span></span>
+<span id="cb16-66"><a href="#cb16-66" aria-hidden="true" tabindex="-1"></a><span class="co"># 2 {&#39;detail&#39;: &#39;Usuario o contraseña incorrectos&#39;}</span></span>
+<span id="cb16-67"><a href="#cb16-67" aria-hidden="true" tabindex="-1"></a><span class="co"># 3 201 {&#39;usuario&#39;: &#39;uxia&#39;, &#39;libro&#39;: &#39;Dom Quixote&#39;, &#39;dias&#39;: 15} [&#39;aviso a uxia: Dom Quixote&#39;]</span></span>
+<span id="cb16-68"><a href="#cb16-68" aria-hidden="true" tabindex="-1"></a><span class="co"># 4 422 [&#39;body&#39;, &#39;dias&#39;]</span></span>
+<span id="cb16-69"><a href="#cb16-69" aria-hidden="true" tabindex="-1"></a><span class="co"># 5 401 {&#39;detail&#39;: &#39;Token no válido o caducado&#39;}</span></span>
+<span id="cb16-70"><a href="#cb16-70" aria-hidden="true" tabindex="-1"></a><span class="co"># 6 {&#39;usuario&#39;: &#39;profe&#39;, &#39;libro&#39;: &#39;Y&#39;, &#39;dias&#39;: 15}</span></span>
+<span id="cb16-71"><a href="#cb16-71" aria-hidden="true" tabindex="-1"></a><span class="co"># 7 True True False</span></span></code></pre></div>
+<p>Puntos que se comprobaron con PyJWT: un token manipulado lanza
+<code>InvalidSignatureError</code>; uno caducado,
+<code>ExpiredSignatureError</code> (las dos son subclases de
+<code>InvalidTokenError</code>); y <strong>los datos del token se leen
+sin la clave</strong>, porque solo están codificados, no cifrados. Por
+eso no se guarda ahí nada secreto. Siempre se pasa
+<code>algorithms=[...]</code> al decodificar, para que nadie elija el
+algoritmo.</p>
+<h3 id="despliegue">Despliegue</h3>
+<ul>
+<li><code>fastapi dev</code> es para programar (recarga sola); en
+producción se usa <code>fastapi run</code>. Con varios núcleos,
+<code>fastapi run --workers 4 main.py</code>.</li>
+<li>Gunicorn con <code>UvicornWorker</code> sigue siendo válido en una
+máquina sola (vigila y reinicia procesos), pero ya no es
+obligatorio.</li>
+<li>En contenedores con Kubernetes se suele poner <strong>un solo
+proceso por contenedor</strong> y dejar que la plataforma replique.</li>
+<li>Antes de nada: HTTPS (lo pone el proxy o la plataforma), la clave y
+la base de datos en variables de entorno, y CORS solo para los orígenes
+que se usan.</li>
+</ul>
+<h3 id="qué-decían-las-guías-y-qué-se-encontró">Qué decían las guías y
+qué se encontró</h3>
+<p>Dos PDF de preguntas de entrevista (FastAPI y Python) se revisaron
+frase a frase y se probó cada afirmación. Sirve como ejercicio de
+revisión crítica: antes de leer la columna central, decide si cada frase
+de la izquierda es correcta, incompleta o peligrosa.</p>
+<table>
+<thead>
+<tr class="header">
+<th>La guía decía…</th>
+<th>Estado en dic. 2026</th>
+<th>Valoración</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Para JWT, <code>python-jose</code>; para contraseñas,
+<code>passlib[bcrypt]</code></td>
+<td>El tutorial oficial pasó a <strong>PyJWT</strong> y a
+<strong>pwdlib</strong>; <code>passlib</code> se recomienda solo para
+leer <em>hashes</em> antiguos</td>
+<td>Desfasada</td>
+</tr>
+<tr class="even">
+<td><code>datetime.utcnow()</code> para la caducidad del token</td>
+<td>Obsoleto desde Python 3.12 (aviso al ejecutarlo) y devuelve una
+fecha <em>sin</em> zona. Se usa
+<code>datetime.now(timezone.utc)</code></td>
+<td>Desfasada</td>
+</tr>
+<tr class="odd">
+<td>Poner la cabecera <code>X-XSS-Protection: 1; mode=block</code></td>
+<td>MDN la marca como obsoleta y recomienda
+<code>Content-Security-Policy</code>; Mozilla aconseja <code>0</code> si
+se usa</td>
+<td>Peligrosa (puede crear fallos)</td>
+</tr>
+<tr class="even">
+<td><code>sessionmaker(autocommit=True)</code></td>
+<td>En SQLAlchemy 2 da
+<code>ArgumentError: autocommit=True is no longer supported</code>; el
+estilo actual es <code>with Session(...)</code> y
+<code>commit()</code></td>
+<td>Falla</td>
+</tr>
+<tr class="odd">
+<td><code>ORJSONResponse</code> para ir más rápido</td>
+<td>Desde FastAPI 0.131 (feb. 2026) está <strong>obsoleta</strong>: con
+un tipo de retorno o <code>response_model</code>, Pydantic serializa
+directamente</td>
+<td>Desfasada</td>
+</tr>
+<tr class="even">
+<td><code>def</code> es para «trabajo de CPU o sencillo»</td>
+<td>Falso: <code>def</code> va a un grupo de hilos y es la opción
+correcta con código bloqueante (medido arriba). La CPU no se arregla con
+ninguna</td>
+<td>Errónea</td>
+</tr>
+<tr class="odd">
+<td><code>class Config:</code> dentro de los ajustes con
+<code>pydantic_settings</code></td>
+<td>En Pydantic 2 se usa
+<code>model_config = SettingsConfigDict(...)</code> (probado con
+<code>env_prefix</code>)</td>
+<td>Desfasada</td>
+</tr>
+<tr class="even">
+<td>Datos secretos dentro del token JWT</td>
+<td>Se leen sin la clave; solo se garantiza que no se han
+<strong>modificado</strong></td>
+<td>Peligrosa</td>
+</tr>
+<tr class="odd">
+<td><code>x = x or []</code> para evitar el argumento mutable</td>
+<td>Una lista <strong>vacía</strong> que te pasan es falsa: se descarta
+y quien llamó no ve los cambios (<code>r is mi</code> da
+<code>False</code>). Se escribe <code>if x is None: x = []</code></td>
+<td>Incompleta</td>
+</tr>
+<tr class="even">
+<td><code>0.1 + 0.2 == 0.3</code> da <code>True</code> en Python</td>
+<td>Da <code>False</code>; se compara con
+<code>abs(a - b) &lt; 1e-9</code> o con <code>math.isclose</code></td>
+<td>Errónea</td>
+</tr>
+</tbody>
+</table>
+<p>Sobre agentes, otro PDF de 200 preguntas coincidía casi siempre con
+lo que ya explica la <a
+href="teoria.html#1419-de-prototipo-a-aplicación-herramientas-de-ingeniería-de-ia">teoría
+14.19</a>. Lo que había cambiado: <code>AgentExecutor</code> y las
+cadenas antiguas de LangChain están ahora en
+<code>langchain-classic</code>; para agentes nuevos se usa
+<code>create_agent</code>. Y MCP lo gestiona la Agentic AI Foundation
+(Linux Foundation) desde diciembre de 2025.</p>
+<p><strong>No se ejecutó aquí:</strong> la conexión real de FastAPI con
+una base de datos (se probó SQLAlchemy 2 por separado, con SQLite en
+memoria), <code>pwdlib</code>, Gunicorn y Docker.</p>
 <h2 id="para-seguir">Para seguir</h2>
 <ul>
 <li><a href="https://git-scm.com/book/es/v2"><em>Pro Git</em></a> y la
@@ -1042,6 +1385,9 @@ castellano. Acepta soluciones en C, C++ y Java, no en Python.</li>
 <li><a href="https://cs50.harvard.edu/x/">CS50x</a>, el curso de
 introducción a la informática de Harvard, gratuito y a tu ritmo. Se
 programa en C, Python, SQL y JavaScript.</li>
+<li><a href="https://fastapi.tiangolo.com/es/">Documentación de
+FastAPI</a>, con un tutorial en castellano (la traducción puede ir por
+detrás del original en inglés).</li>
 <li><em>Introduction to Algorithms</em>, de Cormen, Leiserson, Rivest y
 Stein (MIT Press, 4.ª edición, 2022), el manual de referencia
 universitario. Es de pago.</li>

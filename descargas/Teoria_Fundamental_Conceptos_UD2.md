@@ -1265,7 +1265,7 @@ saludar("Ana")              # Usa defecto: "¡Hola, Ana!"
 saludar("Ana", "inglés")    # "Hello, Ana!"
 ```
 
-> **Ojo:** el valor por defecto se crea **una sola vez**, al definir la función. Si es una lista o un diccionario (`def engadir(nota, lista=[])`), todas las llamadas comparten el mismo objeto y se va llenando. Se usa `None` y se crea dentro: `if lista is None: lista = []` (ver [14.18](#1418-preguntas-de-repaso-de-python-tipo-entrevista)).
+> **Ojo:** el valor por defecto se crea **una sola vez**, al definir la función. Si es una lista o un diccionario (`def engadir(nota, lista=[])`), todas las llamadas comparten el mismo objeto y se va llenando. Se usa `None` y se crea dentro: `if lista is None: lista = []`. No vale la abreviatura `lista = lista or []`: una lista vacía que te pasan es «falsa», así que se tira y se crea otra, y quien llamó no ve los cambios en la suya (ver [14.18](#1418-preguntas-de-repaso-de-python-tipo-entrevista)).
 
 ### 4.5 Docstrings
 
@@ -1940,6 +1940,34 @@ Counter("abracadabra").most_common(2)                    # [('a', 5), ('b', 2)]
 | `from math import sqrt` | `sqrt(2)` | Una o dos funciones que se usan mucho |
 | `import numpy as np` | `np.array(...)` | Alias que usa todo el mundo: `np`, `pd`, `plt` |
 | `from math import *` | — | **Evitar**: no se sabe qué nombres entran y pueden tapar otros |
+
+**Fechas y horas con `datetime`.** Casi todos los datos reales traen fechas, y casi todos los errores con fechas vienen de tres cosas: el formato, las zonas horarias y comparar fechas «con zona» y «sin zona».
+
+```python
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+d = datetime(2026, 12, 6, 20, 38)
+d.strftime("%d/%m/%Y %H:%M")                        # '06/12/2026 20:38'  (objeto → texto)
+datetime.strptime("23/06/2027", "%d/%m/%Y").date()  # datetime.date(2027, 6, 23)  (texto → objeto)
+(date(2027, 6, 23) - date(2026, 12, 6)).days        # 199  (restar fechas da un timedelta)
+d + timedelta(days=30)                              # 2027-01-05 20:38:00
+d.isoformat()                                       # '2026-12-06T20:38:00'  (el formato de las APIs y del JSON)
+
+madrid = datetime(2026, 12, 6, 20, 38, tzinfo=ZoneInfo("Europe/Madrid"))
+madrid.astimezone(timezone.utc).isoformat()         # '2026-12-06T19:38:00+00:00'
+# d < madrid  →  TypeError: can't compare offset-naive and offset-aware datetimes
+```
+
+| Concepto | Qué hay que saber |
+|----------|-------------------|
+| `strftime` / `strptime` | Mismos códigos en los dos sentidos: `%d` día, `%m` mes, `%Y` año de 4 cifras, `%H` hora (0–23), `%M` minutos. Con `%m` y `%M` se confunden mucho |
+| *Naive* y *aware* | Una fecha **sin zona** (*naive*) y otra **con zona** (*aware*) no se pueden comparar ni restar: da `TypeError`. Se decide una norma (por ejemplo, guardar siempre en UTC) y se convierte al mostrar |
+| `datetime.utcnow()` | **Obsoleto** desde Python 3.12 (da `DeprecationWarning`) y devuelve una fecha *sin* zona. Se usa `datetime.now(timezone.utc)` |
+| Horario de verano | Con `ZoneInfo`, sumar un día a las 12:00 del 27-mar-2027 en Madrid cambia el desfase de +1 h a +2 h: la hora «de pared» se mantiene y el UTC no |
+| JSON | `json.dumps({"f": d})` falla (`Object of type datetime is not JSON serializable`). Se guarda `d.isoformat()` y se recupera con `datetime.fromisoformat(...)` |
+
+En Pandas, `pd.to_datetime(col, format="%d/%m/%Y")` hace lo mismo que `strptime` para toda una columna (ver [7.3](#73-pandas-a-fondo)).
 
 Un **módulo** es un archivo `.py`; un **paquete** es una carpeta de módulos; una **librería** como NumPy o Pandas (sección 7) es un paquete que se instala con `pip` (en Colab ya vienen casi todas). `random.seed()` es la misma idea que `random_state=42` en scikit-learn (UD5): fijar la semilla para que otra persona obtenga los mismos resultados.
 
@@ -7860,6 +7888,9 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | [arpit-omprakash/100ProjectsOfCode](https://github.com/arpit-omprakash/100ProjectsOfCode) | Una **lista de 100 enunciados** de proyectos para cualquier lenguaje, sin soluciones | ✅ Buen banco de retos para quien termina antes; sin soluciones, obliga a pensar |
 | [larymak/Python-project-Scripts](https://github.com/larymak/Python-project-Scripts) | Scripts de proyectos de todos los niveles, aportados por la comunidad | 🟡 Útil, pero la calidad varía mucho: revisar el código antes de usarlo |
 | «Learn By Doing» y «Data Science Projects» | La lista no da el enlace y hay **varios repositorios** con esos nombres | ❌ No se puede recomendar sin saber cuál es: un nombre genérico sin enlace no es una fuente |
+| *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
+| *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
+| *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
 
 La lista no menciona ningún repositorio en castellano ni en gallego, y casi ninguno trata de **ciencia** con datos reales, aunque el título lo prometa. Para proyectos con datos de aquí, las fuentes de [Análisis de datos 1.6](datos.html#16-dónde-encontrar-datos-más-allá-de-kaggle) y los cuadernos del libro de la asignatura ([github.com/FranPuentes/iTI2025](https://github.com/FranPuentes/iTI2025)) encajan mejor. Los mismos criterios de 12.4 (actividad, versión, calidad, procedencia) sirven para elegir repositorios.
 
@@ -8811,7 +8842,7 @@ La búsqueda normal devuelve tres versiones de «los préstamos duran 15 días»
 | **Map-reduce** | Se pregunta a cada trozo por separado (en paralelo) y luego se combinan las respuestas | n + 1 | Muchos documentos; como el MapReduce de la sección 11.7 |
 | **Refinar** (*refine*) | Se responde con el primer trozo y se va mejorando la respuesta con cada uno de los siguientes | n, una detrás de otra | Cuando el orden importa; es la más lenta |
 
-**Con un framework: LangChain y LlamaIndex.** Todo lo de esta sección se puede programar a mano (y así se entiende). Las librerías **LangChain** y **LlamaIndex** traen piezas ya hechas: cargadores de PDF, CSV o webs, divisores de texto, conexiones con modelos y con bases vectoriales. Ahorran trabajo, pero sus funciones **cambian muy deprisa**: buena parte de los tutoriales y chuletas que circulan usan órdenes que ya no existen o están obsoletas. Con las versiones 1.x (no ejecutado aquí; necesita `pip install langchain-community langchain-text-splitters langchain-huggingface faiss-cpu pypdf`):
+**Con un framework: LangChain y LlamaIndex.** Todo lo de esta sección se puede programar a mano (y así se entiende). Las librerías **LangChain** y **LlamaIndex** traen piezas ya hechas: cargadores de PDF, CSV o webs, divisores de texto, conexiones con modelos y con bases vectoriales. Ahorran trabajo, pero sus funciones **cambian muy deprisa**: buena parte de los tutoriales y chuletas que circulan usan órdenes que ya no existen o están obsoletas. Un caso claro (estado en diciembre de 2026): desde LangChain 1.0 la forma estándar de crear un agente es `create_agent` (`from langchain.agents import create_agent`), que se apoya en LangGraph; `create_react_agent` de LangGraph quedó obsoleta, y las cadenas y agentes antiguos (`LLMChain`, `AgentExecutor`…) pasaron al paquete `langchain-classic`. Con las versiones 1.x (no ejecutado aquí; necesita `pip install langchain-community langchain-text-splitters langchain-huggingface faiss-cpu pypdf`):
 
 ```python
 from langchain_community.document_loaders import PyPDFLoader

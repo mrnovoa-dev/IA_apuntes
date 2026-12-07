@@ -4760,6 +4760,21 @@ print("Validación cruzada (5 particiones):", cross_val_score(modelo, X, y, cv=5
 | **MAE / RMSE** | ¿Cuánto me equivoco de media? (en las unidades de la variable) | Regresión |
 | **R²** | ¿Qué parte de la variación explica el modelo? (1 = perfecto) | Regresión |
 
+**Lo que la salida de un programa corto no cuenta.** Hay colecciones de «100 programas de ML» con su salida (se ejecutaron los 100 de una, con scikit-learn 1.9 y los mismos números). Todo sale igual, pero seis salidas piden cuidado porque, tal cual, enseñan una conclusión que no es cierta:
+
+| Si ves… | Lo que pasa de verdad (datos de scikit-learn, comprobado) |
+|---------|--------------------------------------------------------|
+| `modelo.score(X, y)` con los mismos datos del `fit` (0,973 en iris con un *pipeline*) | Es nota de entrenamiento. Con 5 particiones, el mismo *pipeline* saca 0,960; `AdaBoost`, de 0,980 a 0,953; el voto de tres modelos, de 0,980 a 0,973 |
+| `KNeighborsClassifier(5)` en iris con puntuación 1,0 | Es el mejor reparto, no el normal. Con 20 repartos distintos va de 0,895 a 1,0, media 0,961 y desviación 0,032 |
+| Probar `max_depth` = 2, 4 y `None` en un árbol y quedarse con el que da más en **test** | Elegir con el test lo vuelve parte del entrenamiento. En cáncer de mama el test elige profundidad 2 (0,937); la validación cruzada **solo con entrenamiento** elige 3 (0,911), que en test también da 0,937 |
+| `PCA(2)` en iris: «la primera componente explica el 92,5 %» | Sin escalar, manda la columna de mayor varianza (la longitud del pétalo, 3,1 frente a 0,19 del ancho del sépalo). Escalando antes, el reparto es 73,0 % y 22,9 % |
+| `Ridge(alpha=1)` sobre la recta exacta y = 2x da pendiente 1,333 | No es un fallo: es el castigo. Con alpha 0,001 sale 1,999; con 0,1, 1,905; con 1, 1,333; con 10, 0,333. Con `Lasso` en *diabetes* (sin escalar) quedan 10, 7, 3 y 0 columnas con alpha 0,01, 0,1, 1 y 10: «cuántas columnas sobran» depende del alpha |
+| `IsolationForest(contamination=0.17)` marca solo el 95 entre `[10, 11, 12, 10, 11, 95]` | 0,17 ≈ 1/6: se le dice cuántos atípicos hay. Con el valor por defecto (`"auto"`) marca **también el 12** |
+
+Dos más, de texto. `TfidfVectorizer` y `CountVectorizer` usan por defecto el patrón `\b\w\w+\b`, que **descarta las palabras de una sola letra**: el «I» inglés y, en gallego y castellano, «a», «e», «o» o «y» (`CountVectorizer().fit(["A biblioteca abre de luns a venres e o comedor pecha"])` guarda 7 palabras y pierde `a`, `e` y `o`). Se cambia con `token_pattern=r"(?u)\b\w+\b"`. Y como no hay raíz de palabra, «refunds» y «refund» son palabras distintas: en el recuperador de cuatro frases de un tutorial, la pregunta «how do I get a refund» da similitud 0 con todas, y «how do refunds work» da 0,38 y 0,37 (casi un empate) porque solo coincide una palabra. Con `analyzer="char_wb", ngram_range=(3, 4)`, la pregunta «refund» sí encuentra ambos documentos (0,41 y 0,37), que es la idea de los n-gramas de letras de 14.19.
+
+Y una al revés: un **perceptrón** aprende la función AND en 10 pasadas, pero en XOR, tras 1000 pasadas, sigue dando `[1, 1, 0, 0]` en vez de `[0, 1, 1, 0]`: una sola recta no separa XOR (14.7). En *diabetes*, `LinearRegression` supera a `RandomForestRegressor` en 10 de 10 repartos (R² medio 0,466 frente a 0,380) y en validación cruzada (0,482 frente a 0,423): con pocas columnas ruidosas, el modelo más complejo no gana por serlo.
+
 ---
 
 ### 14.5 Catálogo de gráficos de Seaborn para EDA
@@ -5792,7 +5807,7 @@ prompt = ("Responde SÓ coa información do contexto. Se non está, di «non o s
 print(prompt)       # esto es lo que recibiría el LLM
 ```
 
-TF-IDF solo encuentra **palabras iguales** («préstamos» con «préstamos»); un modelo de *embeddings* encuentra también **significados parecidos** («cuánto puedo tener un libro» con «préstamos de 15 días»). Las bases de datos vectoriales (FAISS, Chroma, Qdrant, Milvus, Weaviate, pgvector…) hacen esta búsqueda rápida con millones de fragmentos y guardan **metadatos** (fuente, fecha) para filtrar y citar.
+TF-IDF solo encuentra **palabras iguales** («préstamos» con «préstamos», pero no con «préstamo»), y por defecto ignora las de una letra («a», «e», «o»: 14.4); un modelo de *embeddings* encuentra también **significados parecidos** («cuánto puedo tener un libro» con «préstamos de 15 días»). Las bases de datos vectoriales (FAISS, Chroma, Qdrant, Milvus, Weaviate, pgvector…) hacen esta búsqueda rápida con millones de fragmentos y guardan **metadatos** (fuente, fecha) para filtrar y citar.
 
 **Lo que RAG no arregla:** si la recuperación trae el fragmento equivocado, el modelo responderá con seguridad a partir de él; y el modelo puede ignorar el contexto. Por eso se evalúa por separado **si recupera bien** y **si responde bien**, y se pide que cite el fragmento usado.
 
@@ -7909,6 +7924,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
 | *100 Python programs for data analyst work* (PDF de 18 págs.; 100 programas cortos con su salida) | Contrastados ejecutándolos: casi todo ya estaba. Añadidos el método del cuartil en el IQR, `calendar.monthrange` y dos trampas con datos que faltan. El patrón de correo del PDF rechaza direcciones válidas (`ana@mail.co.uk`, `a-b@mail.com`): ya lo avisa el «Con cuidado» de las expresiones regulares | secciones 5 y 6 |
+| *100 Python programs for Machine Learning and AI* (PDF de 12 págs.; 100 programas con su salida, de NumPy a RAG de juguete) | Los 100 ejecutados: todas las salidas coinciden. Casi todo ya estaba en la UD5 y la UD4. Añadido en 14.4 el apartado «Lo que la salida de un programa corto no cuenta» (nota de entrenamiento, reparto afortunado, elegir con el test, PCA sin escalar, alpha, `contamination`, palabras de una letra en TF-IDF, XOR) y avisos en el RAG de 14.19. Las explicaciones del PDF son mínimas: ninguna comenta estos límites | 14.4 y 14.19 |
 
 La lista no menciona ningún repositorio en castellano ni en gallego, y casi ninguno trata de **ciencia** con datos reales, aunque el título lo prometa. Para proyectos con datos de aquí, las fuentes de [Análisis de datos 1.6](datos.html#16-dónde-encontrar-datos-más-allá-de-kaggle) y los cuadernos del libro de la asignatura ([github.com/FranPuentes/iTI2025](https://github.com/FranPuentes/iTI2025)) encajan mejor. Los mismos criterios de 12.4 (actividad, versión, calidad, procedencia) sirven para elegir repositorios.
 

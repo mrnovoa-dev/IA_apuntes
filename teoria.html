@@ -8450,6 +8450,86 @@ importante)</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Lo que la salida de un programa corto no cuenta.</strong> Hay
+colecciones de «100 programas de ML» con su salida (se ejecutaron los
+100 de una, con scikit-learn 1.9 y los mismos números). Todo sale igual,
+pero seis salidas piden cuidado porque, tal cual, enseñan una conclusión
+que no es cierta:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Si ves…</th>
+<th>Lo que pasa de verdad (datos de scikit-learn, comprobado)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>modelo.score(X, y)</code> con los mismos datos del
+<code>fit</code> (0,973 en iris con un <em>pipeline</em>)</td>
+<td>Es nota de entrenamiento. Con 5 particiones, el mismo
+<em>pipeline</em> saca 0,960; <code>AdaBoost</code>, de 0,980 a 0,953;
+el voto de tres modelos, de 0,980 a 0,973</td>
+</tr>
+<tr class="even">
+<td><code>KNeighborsClassifier(5)</code> en iris con puntuación 1,0</td>
+<td>Es el mejor reparto, no el normal. Con 20 repartos distintos va de
+0,895 a 1,0, media 0,961 y desviación 0,032</td>
+</tr>
+<tr class="odd">
+<td>Probar <code>max_depth</code> = 2, 4 y <code>None</code> en un árbol
+y quedarse con el que da más en <strong>test</strong></td>
+<td>Elegir con el test lo vuelve parte del entrenamiento. En cáncer de
+mama el test elige profundidad 2 (0,937); la validación cruzada
+<strong>solo con entrenamiento</strong> elige 3 (0,911), que en test
+también da 0,937</td>
+</tr>
+<tr class="even">
+<td><code>PCA(2)</code> en iris: «la primera componente explica el 92,5
+%»</td>
+<td>Sin escalar, manda la columna de mayor varianza (la longitud del
+pétalo, 3,1 frente a 0,19 del ancho del sépalo). Escalando antes, el
+reparto es 73,0 % y 22,9 %</td>
+</tr>
+<tr class="odd">
+<td><code>Ridge(alpha=1)</code> sobre la recta exacta y = 2x da
+pendiente 1,333</td>
+<td>No es un fallo: es el castigo. Con alpha 0,001 sale 1,999; con 0,1,
+1,905; con 1, 1,333; con 10, 0,333. Con <code>Lasso</code> en
+<em>diabetes</em> (sin escalar) quedan 10, 7, 3 y 0 columnas con alpha
+0,01, 0,1, 1 y 10: «cuántas columnas sobran» depende del alpha</td>
+</tr>
+<tr class="even">
+<td><code>IsolationForest(contamination=0.17)</code> marca solo el 95
+entre <code>[10, 11, 12, 10, 11, 95]</code></td>
+<td>0,17 ≈ 1/6: se le dice cuántos atípicos hay. Con el valor por
+defecto (<code>"auto"</code>) marca <strong>también el 12</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Dos más, de texto. <code>TfidfVectorizer</code> y
+<code>CountVectorizer</code> usan por defecto el patrón
+<code>\b\w\w+\b</code>, que <strong>descarta las palabras de una sola
+letra</strong>: el «I» inglés y, en gallego y castellano, «a», «e», «o»
+o «y»
+(<code>CountVectorizer().fit(["A biblioteca abre de luns a venres e o comedor pecha"])</code>
+guarda 7 palabras y pierde <code>a</code>, <code>e</code> y
+<code>o</code>). Se cambia con
+<code>token_pattern=r"(?u)\b\w+\b"</code>. Y como no hay raíz de
+palabra, «refunds» y «refund» son palabras distintas: en el recuperador
+de cuatro frases de un tutorial, la pregunta «how do I get a refund» da
+similitud 0 con todas, y «how do refunds work» da 0,38 y 0,37 (casi un
+empate) porque solo coincide una palabra. Con
+<code>analyzer="char_wb", ngram_range=(3, 4)</code>, la pregunta
+«refund» sí encuentra ambos documentos (0,41 y 0,37), que es la idea de
+los n-gramas de letras de 14.19.</p>
+<p>Y una al revés: un <strong>perceptrón</strong> aprende la función AND
+en 10 pasadas, pero en XOR, tras 1000 pasadas, sigue dando
+<code>[1, 1, 0, 0]</code> en vez de <code>[0, 1, 1, 0]</code>: una sola
+recta no separa XOR (14.7). En <em>diabetes</em>,
+<code>LinearRegression</code> supera a
+<code>RandomForestRegressor</code> en 10 de 10 repartos (R² medio 0,466
+frente a 0,380) y en validación cruzada (0,482 frente a 0,423): con
+pocas columnas ruidosas, el modelo más complejo no gana por serlo.</p>
 <hr />
 <h3 id="145-catálogo-de-gráficos-de-seaborn-para-eda">14.5 Catálogo de
 gráficos de Seaborn para EDA<span class="ud-tags"><a class="ud-tag" data-ud="UD2" href="asignatura.html#las-cinco-unidades" title="Ir a la UD2">UD2</a></span></h3>
@@ -10391,12 +10471,13 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb241-1"><a 
 <span id="cb241-25"><a href="#cb241-25" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f&quot;</span><span class="ch">\n</span><span class="ss">Pregunta: </span><span class="sc">{</span>pregunta<span class="sc">}</span><span class="ss">&quot;</span>)</span>
 <span id="cb241-26"><a href="#cb241-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(prompt)       <span class="co"># esto es lo que recibiría el LLM</span></span></code></pre></div>
 <p>TF-IDF solo encuentra <strong>palabras iguales</strong> («préstamos»
-con «préstamos»); un modelo de <em>embeddings</em> encuentra también
-<strong>significados parecidos</strong> («cuánto puedo tener un libro»
-con «préstamos de 15 días»). Las bases de datos vectoriales (FAISS,
-Chroma, Qdrant, Milvus, Weaviate, pgvector…) hacen esta búsqueda rápida
-con millones de fragmentos y guardan <strong>metadatos</strong> (fuente,
-fecha) para filtrar y citar.</p>
+con «préstamos», pero no con «préstamo»), y por defecto ignora las de
+una letra («a», «e», «o»: 14.4); un modelo de <em>embeddings</em>
+encuentra también <strong>significados parecidos</strong> («cuánto puedo
+tener un libro» con «préstamos de 15 días»). Las bases de datos
+vectoriales (FAISS, Chroma, Qdrant, Milvus, Weaviate, pgvector…) hacen
+esta búsqueda rápida con millones de fragmentos y guardan
+<strong>metadatos</strong> (fuente, fecha) para filtrar y citar.</p>
 <p><strong>Lo que RAG no arregla:</strong> si la recuperación trae el
 fragmento equivocado, el modelo responderá con seguridad a partir de él;
 y el modelo puede ignorar el contexto. Por eso se evalúa por separado
@@ -14488,6 +14569,17 @@ con datos que faltan. El patrón de correo del PDF rechaza direcciones
 válidas (<code>ana@mail.co.uk</code>, <code>a-b@mail.com</code>): ya lo
 avisa el «Con cuidado» de las expresiones regulares</td>
 <td>secciones 5 y 6</td>
+</tr>
+<tr class="even">
+<td><em>100 Python programs for Machine Learning and AI</em> (PDF de 12
+págs.; 100 programas con su salida, de NumPy a RAG de juguete)</td>
+<td>Los 100 ejecutados: todas las salidas coinciden. Casi todo ya estaba
+en la UD5 y la UD4. Añadido en 14.4 el apartado «Lo que la salida de un
+programa corto no cuenta» (nota de entrenamiento, reparto afortunado,
+elegir con el test, PCA sin escalar, alpha, <code>contamination</code>,
+palabras de una letra en TF-IDF, XOR) y avisos en el RAG de 14.19. Las
+explicaciones del PDF son mínimas: ninguna comenta estos límites</td>
+<td>14.4 y 14.19</td>
 </tr>
 </tbody>
 </table>

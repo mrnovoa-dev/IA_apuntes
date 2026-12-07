@@ -1964,6 +1964,7 @@ madrid.astimezone(timezone.utc).isoformat()         # '2026-12-06T19:38:00+00:00
 | `strftime` / `strptime` | Mismos códigos en los dos sentidos: `%d` día, `%m` mes, `%Y` año de 4 cifras, `%H` hora (0–23), `%M` minutos. Con `%m` y `%M` se confunden mucho |
 | *Naive* y *aware* | Una fecha **sin zona** (*naive*) y otra **con zona** (*aware*) no se pueden comparar ni restar: da `TypeError`. Se decide una norma (por ejemplo, guardar siempre en UTC) y se convierte al mostrar |
 | `datetime.utcnow()` | **Obsoleto** desde Python 3.12 (da `DeprecationWarning`) y devuelve una fecha *sin* zona. Se usa `datetime.now(timezone.utc)` |
+| Fin de mes y día de la semana | `calendar.monthrange(2028, 2)` da `(1, 29)`: el 1 de febrero de 2028 fue martes (0 = lunes) y el mes tiene 29 días. Para saber si una fecha cae en fin de semana: `d.weekday() >= 5` |
 | Horario de verano | Con `ZoneInfo`, sumar un día a las 12:00 del 27-mar-2027 en Madrid cambia el desfase de +1 h a +2 h: la hora «de pared» se mantiene y el UTC no |
 | JSON | `json.dumps({"f": d})` falla (`Object of type datetime is not JSON serializable`). Se guarda `d.isoformat()` y se recupera con `datetime.fromisoformat(...)` |
 
@@ -2070,6 +2071,8 @@ Para comparar decimales se usa `math.isclose(a, b)` en lugar de `==`; para diner
 |--------|----------|---------------|
 | Sumar columnas de un CSV | Se juntan textos: `'30' + '20'` = `'3020'` | `int()` / `float()` al leer |
 | `except:` sin tipo | Esconde errores de programación | `except ValueError:` |
+| `except ValueError: pass` al limpiar una columna | Descarta en silencio los textos que no son números (`""`, `"n/a"`): la suma sale, pero no sabes cuántos datos faltan | Contarlos (`faltan += 1`) y mostrarlo junto al resultado |
+| `d.get("sueldo", 0)` | Inventa un 0 donde no había dato y baja la media | Usar `None` y excluirlo del cálculo |
 | `0.1 + 0.2 == 0.3` | `False` | `math.isclose()` |
 | `round()` con dinero | 2.675 → 2.67 | `Decimal("2.675")` o céntimos |
 | `print` en lugar de `return` | La función devuelve `None` | Devolver el resultado; imprimir fuera |
@@ -2167,6 +2170,20 @@ np.mean(tiempos), np.median(tiempos)                  # 16.7 y 14.0
 ```
 
 El **rango intercuartílico** (IQR = Q3 − Q1) mide la dispersión del 50 % central, y la regla de 1,5·IQR es la que dibuja los puntos sueltos de un diagrama de caja. Un solo día de 41 minutos sube la media a 16,7 pero apenas mueve la mediana (14): con valores atípicos, la mediana describe mejor el caso típico. Qué hacer con un atípico (¿error o dato real?) se decide en el [EDA](#146-checklist-de-análisis-exploratorio-de-datos-eda).
+
+**Ojo: «el cuartil» tiene más de una definición.** Con pocos datos, el Q1 y el Q3 cambian según el método, y con ellos el límite de los atípicos. `statistics.quantiles` usa por defecto el método `"exclusive"`; NumPy y Pandas usan el equivalente a `"inclusive"`:
+
+```python
+import statistics as st
+retrasos = [12, 15, 15, 18, 22, 95]                      # minutos de retraso del autobús (inventado)
+for metodo in ("exclusive", "inclusive"):
+    q1, _, q3 = st.quantiles(retrasos, n=4, method=metodo)
+    print(metodo, q1, q3, "límite:", q3 + 1.5 * (q3 - q1))
+# exclusive 14.25 40.25 límite: 79.25
+# inclusive 15.0 21.0 límite: 30.0        ← el mismo que da np.quantile; en los dos casos, solo el 95 es atípico
+```
+
+Por eso, al contar atípicos con pocos datos, hay que decir qué método se ha usado.
 
 ### 6.7 Estandarizar: la puntuación z
 
@@ -7891,6 +7908,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
+| *100 Python programs for data analyst work* (PDF de 18 págs.; 100 programas cortos con su salida) | Contrastados ejecutándolos: casi todo ya estaba. Añadidos el método del cuartil en el IQR, `calendar.monthrange` y dos trampas con datos que faltan. El patrón de correo del PDF rechaza direcciones válidas (`ana@mail.co.uk`, `a-b@mail.com`): ya lo avisa el «Con cuidado» de las expresiones regulares | secciones 5 y 6 |
 
 La lista no menciona ningún repositorio en castellano ni en gallego, y casi ninguno trata de **ciencia** con datos reales, aunque el título lo prometa. Para proyectos con datos de aquí, las fuentes de [Análisis de datos 1.6](datos.html#16-dónde-encontrar-datos-más-allá-de-kaggle) y los cuadernos del libro de la asignatura ([github.com/FranPuentes/iTI2025](https://github.com/FranPuentes/iTI2025)) encajan mejor. Los mismos criterios de 12.4 (actividad, versión, calidad, procedencia) sirven para elegir repositorios.
 

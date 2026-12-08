@@ -2630,6 +2630,23 @@ print(grande.nbytes // 1_000_000, "MB en disco, no en memoria")   # 4 MB
 | Formas que no encajan | `ValueError: operands could not be broadcast together` | Mirar `.shape` y usar `reshape` o `keepdims=True` |
 | `np.dot` con 3 o más dimensiones | No hace lo mismo que `@` (forma `(2, 3, 2, 5)` en vez de `(2, 3, 5)`) | Para matrices, `@` o `np.matmul` |
 | `rng.choice(..., replace=False)` pidiendo más de los que hay | `ValueError` | `size` como mucho el número de elementos |
+| `np.round(2.5)` esperando 3 | Da `2.0`: NumPy redondea las mitades **al par más cercano** (`[0.5, 1.5, 2.5, 3.5]` → `[0, 2, 2, 4]`). Unos apuntes mostraban `[1. 3. 4.]` para `[1.2, 2.5, 3.7]`; sale `[1. 2. 4.]` | Para que las mitades suban: `np.floor(x + 0.5)` (`np.floor(2.5 + 0.5)` da `3.0`) |
+| `np.linalg.det([[1, 2], [3, 4]])` esperando `-2.0` | Sale `-2.0000000000000004`: es el error de los decimales (14.21), no un fallo | `np.round(d, 6)`; para comparar, `np.isclose(d, -2)`, nunca `== -2` |
+
+**Cuatro funciones más que salen en los apuntes.** `np.isnan` dice qué casillas son hueco, `np.clip` recorta a un rango, `np.unique` da los valores sin repetir (y cuántas veces sale cada uno) y `np.floor`/`np.ceil` redondean siempre hacia abajo o hacia arriba.
+
+```python
+import numpy as np
+notas = np.array([4.5, 7.0, 9.5, 7.0, np.nan, 12.0, 4.5, 7.0])   # un hueco y un 12 (error al teclear)
+print(np.isnan(notas).sum())                       # 1
+buenas = notas[~np.isnan(notas)]                   # se quita el hueco
+print(np.clip(buenas, 0, 10))                      # [ 4.5  7.   9.5  7.  10.   4.5  7. ]
+valores, veces = np.unique(buenas, return_counts=True)
+print(valores, veces)                              # [ 4.5  7.   9.5 12. ] [2 3 1 1]
+print(np.floor(buenas[0]), np.ceil(buenas[0]))     # 4.0 5.0
+```
+
+`clip` no arregla el 12 («¿era un 1,2 o un 10?»): solo lo esconde. Antes de recortar, mira de dónde viene.
 
 ### 7.2 Pandas (Manipulación de Datos)
 
@@ -3024,9 +3041,12 @@ print(tabla.unstack(fill_value=0))                    # el segundo nivel pasa a 
 | `resample("M")`, `freq="Y"` | En pandas 3, `ValueError: Invalid frequency` | `"ME"` (fin de mes), `"MS"` (inicio), `"YE"` |
 | `df["col"].fillna(x).isna().sum()` para «comprobar» | Sale 0, pero `df` sigue con el hueco: `fillna` devuelve una copia y no se ha guardado | `df["col"] = df["col"].fillna(x)` y contar sobre `df` |
 | `df["col"].fillna(x, inplace=True)` | En pandas 3 no cambia nada (aviso de asignación encadenada) | Asignar el resultado |
+| `df.fillna(method="ffill")` (sale en muchos apuntes) | En pandas 3: `TypeError: ... got an unexpected keyword argument 'method'`; se retiró | `df.ffill()` y `df.bfill()` |
 | `groupby(df["fecha"].dt.month)` con datos de varios años | Enero de 2025 y enero de 2026 se suman juntos | `df["fecha"].dt.to_period("M")` |
 | `df.size` o `df.count` con una columna que se llama así | Son del propio DataFrame: `df.size` da el número de celdas (16), no la columna | Corchetes: `df["size"]` |
 | `df.loc[df["x"].idxmax(), "nombre"]` con empates | `idxmax` devuelve solo la **primera** fila con el máximo | `df.loc[df["x"] == df["x"].max(), "nombre"]` |
+
+**Columna nueva sin tocar la tabla: `assign`.** `t.assign(media=lambda d: (d.mates + d.fisica) / 2)` devuelve una tabla **nueva** con la columna `media` y deja `t` como estaba, así que se puede encadenar con otros pasos. Para leer **una** casilla por posición (como un `iloc`, pero para un solo valor) están `df.iat[fila, columna]` y, por etiqueta, `df.at[fila, "columna"]`. Con una tabla de tres alumnos inventada (Uxía, Brais y Noa), `t.assign(...)` da las medias 7,5, 4,5 y 9,0, y `t2.iat[2, 3]` y `t2.at[2, "media"]` dan los dos 9,0.
 
 **Una rutina de veinte minutos al día.** Los carruseles de «aprende pandas en una semana» comparten un método que funciona: cada día, **5 minutos leyendo, 10 tecleando** (sin copiar y pegar) y **5 aplicándolo a otros datos**. Esta versión usa [tienda_solidaria.csv](descargas/tienda_solidaria.csv), 14 filas inventadas con un pedido repetido, nombres de punto mal escritos y una cantidad vacía. Es tan pequeña que cada resultado se puede comprobar a mano. Cambia el orden de los carruseles en un punto: **limpiar va antes de filtrar y agrupar**, porque con el texto sin limpiar `punto == "Biblioteca"` cuenta 5 pedidos y son 6.
 
@@ -4774,6 +4794,19 @@ print("Validación cruzada (5 particiones):", cross_val_score(modelo, X, y, cv=5
 Dos más, de texto. `TfidfVectorizer` y `CountVectorizer` usan por defecto el patrón `\b\w\w+\b`, que **descarta las palabras de una sola letra**: el «I» inglés y, en gallego y castellano, «a», «e», «o» o «y» (`CountVectorizer().fit(["A biblioteca abre de luns a venres e o comedor pecha"])` guarda 7 palabras y pierde `a`, `e` y `o`). Se cambia con `token_pattern=r"(?u)\b\w+\b"`. Y como no hay raíz de palabra, «refunds» y «refund» son palabras distintas: en el recuperador de cuatro frases de un tutorial, la pregunta «how do I get a refund» da similitud 0 con todas, y «how do refunds work» da 0,38 y 0,37 (casi un empate) porque solo coincide una palabra. Con `analyzer="char_wb", ngram_range=(3, 4)`, la pregunta «refund» sí encuentra ambos documentos (0,41 y 0,37), que es la idea de los n-gramas de letras de 14.19.
 
 Y una al revés: un **perceptrón** aprende la función AND en 10 pasadas, pero en XOR, tras 1000 pasadas, sigue dando `[1, 1, 0, 0]` en vez de `[0, 1, 1, 0]`: una sola recta no separa XOR (14.7). En *diabetes*, `LinearRegression` supera a `RandomForestRegressor` en 10 de 10 repartos (R² medio 0,466 frente a 0,380) y en validación cruzada (0,482 frente a 0,423): con pocas columnas ruidosas, el modelo más complejo no gana por serlo.
+
+**Lo que las láminas de resumen no cuentan.** Las hojas de «un algoritmo de ML en una página» (definición, fórmula, código, ventajas, aplicaciones) son un buen repaso y casi todo lo que dicen es correcto. Se ejecutó el código de siete de ellas con scikit-learn 1.9.1 y se contrastó cada afirmación dudosa:
+
+| La lámina dice… | Lo que pasa de verdad (comprobado) |
+|-----------------|-------------------------------------|
+| Código con 4 a 6 puntos, `test_size=0.2` y `print("Accuracy:", …)` | Con 6 puntos el test tiene **2**; con 4 o 5, **1**. La exactitud solo puede ser 0, 0,5 o 1. Con los mismos datos y el mismo reparto, KNN con k=3 y Naive Bayes sacan **0,0** y la SVM lineal **1,0**; el árbol (4 puntos) y el bosque (5) sacan 0,0, y la regresión lineal da MSE 0,0 sobre **un** punto. Sirven para ver la sintaxis, no para comparar modelos |
+| Regresión logística: «`C` → fuerza de la regularización» | `C` es la **inversa** de esa fuerza: `C` pequeño, más castigo. Con 60 filas inventadas, la suma de los pesos en valor absoluto es 0,32 con `C=0.01`, 3,39 con `C=1` y 6,19 con `C=100`. El mismo `C` está en la SVM |
+| Árbol: «funciona con datos numéricos y categóricos» | En scikit-learn el texto hay que pasarlo a números: `DecisionTreeClassifier().fit([["rojo"], ["azul"]], [0, 1])` da `ValueError: could not convert string to float: 'rojo'`. Con `OneHotEncoder` u `OrdinalEncoder` sí |
+| Bosque aleatorio: «maneja mejor los valores que faltan» | En scikit-learn 1.9.1 es cierto: `RandomForestClassifier` acepta `NaN` sin imputar. `LogisticRegression` y `KNeighborsClassifier` dan `ValueError: Input X contains NaN`. Y que lo acepte no explica **por qué** faltan los datos (datos 2.5) |
+| SVM: «supuesto: los datos son separables» | Solo vale para el margen duro. Con `C` finito se admite solapamiento: con dos nubes inventadas que se tocan (200 puntos), la SVM lineal acierta el 87,5 % en el entrenamiento con `C=1` y con `C=100`, y el 87 % con `C=0.01` (que usa 106 vectores soporte frente a 62) |
+| Hoja de «39 fórmulas matemáticas» | Hay repetidas: la similitud del coseno sale dos veces y el descenso del gradiente tres (con el *momentum*, dos). «OLS» muestra el **modelo** ŷ = β₀ + β₁x, no el método (elegir los β que minimizan Σ(y − ŷ)²). Y la varianza con 1/n es la de la **población**; la de muestra, que es la de pandas por defecto, divide entre n − 1 (7.3) |
+
+De esa hoja de 39 fórmulas casi todo ya estaba en esta web (entropía, divergencia KL, *softmax*, Adam, GAN, PCA y SVD en [14.21](#1421-las-matemáticas-de-la-ia-lo-que-hay-debajo-de-cada-modelo), la UD4 y la UD5). Faltaban tres, que no son de Bachillerato y están en [Ampliación, sección 10](ampliacion.html#10-tres-fórmulas-de-las-hojas-de-resumen-verosimilitud-lagrange-y-q-learning): la **verosimilitud**, los **multiplicadores de Lagrange** y la actualización de **Q-learning**.
 
 ---
 
@@ -7925,6 +7958,9 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
 | *100 Python programs for data analyst work* (PDF de 18 págs.; 100 programas cortos con su salida) | Contrastados ejecutándolos: casi todo ya estaba. Añadidos el método del cuartil en el IQR, `calendar.monthrange` y dos trampas con datos que faltan. El patrón de correo del PDF rechaza direcciones válidas (`ana@mail.co.uk`, `a-b@mail.com`): ya lo avisa el «Con cuidado» de las expresiones regulares | secciones 5 y 6 |
 | *100 Python programs for Machine Learning and AI* (PDF de 12 págs.; 100 programas con su salida, de NumPy a RAG de juguete) | Los 100 ejecutados: todas las salidas coinciden. Casi todo ya estaba en la UD5 y la UD4. Añadido en 14.4 el apartado «Lo que la salida de un programa corto no cuenta» (nota de entrenamiento, reparto afortunado, elegir con el test, PCA sin escalar, alpha, `contamination`, palabras de una letra en TF-IDF, XOR) y avisos en el RAG de 14.19. Las explicaciones del PDF son mínimas: ninguna comenta estos límites | 14.4 y 14.19 |
+| «6 GitHub Repos That Teach You AI Agents» (@marina.wyss, PDF de 1 pág.) | Seis repositorios para aprender agentes, revisados uno a uno (licencia, cuentas que piden, idioma). Dos tienen licencia propia y el PDF no lo dice | 14.16 |
+| Carrusel «Machine Learning Made Easy» (@tajamul.codes, láminas 2 a 9 de 10; capturas de Instagram que no se publican) | Hojas de regresión lineal y logística, árbol, KNN, bosque, Naive Bayes, SVM y «39 fórmulas». Todo estaba ya en la UD5 salvo tres fórmulas (Ampliación 10). Se ejecutó el código de siete y se añadió «Lo que las láminas de resumen no cuentan» (test de 1 o 2 puntos, `C` inversa, árboles con texto, SVM con solapamiento) | 14.4; [Ampliación 10](ampliacion.html#10-tres-fórmulas-de-las-hojas-de-resumen-verosimilitud-lagrange-y-q-learning) |
+| Carrusel «NumPy and Pandas Interview Questions» (@codewithayansh, páginas 6 a 16 de 16, marcado «Contenido generado con IA»; capturas que no se publican) | Casi todo ya estaba en 7.1 a 7.3. Se ejecutaron los ejemplos: tres fallos (`np.round`, `det` y `fillna(method=…)`). Añadidas `np.isnan`, `np.clip`, `np.unique`, `np.floor`/`np.ceil` y `assign` | 7.1 y 7.3 |
 
 La lista no menciona ningún repositorio en castellano ni en gallego, y casi ninguno trata de **ciencia** con datos reales, aunque el título lo prometa. Para proyectos con datos de aquí, las fuentes de [Análisis de datos 1.6](datos.html#16-dónde-encontrar-datos-más-allá-de-kaggle) y los cuadernos del libro de la asignatura ([github.com/FranPuentes/iTI2025](https://github.com/FranPuentes/iTI2025)) encajan mejor. Los mismos criterios de 12.4 (actividad, versión, calidad, procedencia) sirven para elegir repositorios.
 
@@ -7991,6 +8027,19 @@ Las 16 webs salen de una lista muy compartida en redes en noviembre de 2026 (las
 | [A. Karpathy: *nanochat*](https://github.com/karpathy/nanochat) | Todo el proceso de un chat tipo ChatGPT en poco código: tokenizador, preentrenamiento, ajuste, inferencia e interfaz | **Para leer, no para ejecutar en clase**: el entrenamiento completo está pensado para un servidor con 8 GPU H100 alquiladas |
 | [Hugging Face *Transformers*](https://github.com/huggingface/transformers) | La librería estándar para usar modelos Transformer ya entrenados; su código es el de los modelos «de verdad» | Para usarla basta el [curso de Hugging Face](https://huggingface.co/learn); leer su código es nivel avanzado |
 | [Lil'Log (Lilian Weng)](https://lilianweng.github.io/), [Hugging Face Papers](https://huggingface.co/papers) y [*ML Papers of the Week*](https://github.com/dair-ai/ML-Papers-of-the-Week) | Artículos de repaso muy documentados y selección diaria de artículos de investigación | Profesorado: estar al día |
+
+**Para aprender a construir agentes.** Seis repositorios gratuitos de una lista de @marina.wyss (PDF de una página). La mayoría piden cuenta o clave de una empresa, y las API de pago son para mayores de 18 años: en clase, que lo ejecute el profesorado en la pizarra o que el alumnado **lea** los cuadernos sin ejecutarlos. El PDF no dice nada de licencias, cuentas ni idiomas, que es lo que más importa; esto se comprobó en diciembre de 2026:
+
+| Repositorio | Qué es | Antes de empezar |
+|-------------|--------|------------------|
+| [microsoft/ai-agents-for-beginners](https://github.com/microsoft/ai-agents-for-beginners) | Curso de **18 lecciones**: qué es un agente, marcos, patrones de diseño, herramientas, RAG con agentes, planificación, varios agentes, MCP, memoria, producción y seguridad | **Traducido al castellano** (el gallego no está). El código usa Microsoft Agent Framework con Microsoft Foundry, que pide una **cuenta de Azure**: cosa del profesorado. Empezó en febrero de 2025 con 10 lecciones; las guías antiguas hablan de Semantic Kernel y AutoGen |
+| [huggingface/agents-course](https://github.com/huggingface/agents-course) ([curso en la web](https://huggingface.co/learn/agents-course)) | Qué es un agente, tres marcos (smolagents, LlamaIndex y LangGraph), RAG con agentes y un proyecto final con certificado | Licencia Apache 2.0. El certificado final pide superar el 30 % del reto de la unidad 4. Las fuentes consultadas sitúan el último cambio del repositorio en 2025: comprueba que los cuadernos funcionan con las versiones actuales de las librerías |
+| [langchain-ai/langchain-academy](https://github.com/langchain-ai/langchain-academy) | Cuadernos del curso gratuito *Introduction to LangGraph* (módulos 0 a 4): estado, memoria, persona en el bucle y despliegue | Python 3.11 a 3.13, una clave de LangSmith y la del modelo que uses. Cada módulo trae una carpeta `studio` para ver los grafos en LangGraph Studio. Van con las [lecciones en vídeo](https://academy.langchain.com/courses/intro-to-langgraph) |
+| [NirDiamant/GenAI_Agents](https://github.com/NirDiamant/GenAI_Agents) | Más de 50 tutoriales, de un chatbot sencillo a sistemas con varios agentes | **Licencia propia**, no MIT: el índice Trendshift la marca como «custom» (las primeras versiones decían Apache 2.0). Lee `LICENSE` antes de reutilizar código. Sirve como catálogo de ideas de proyecto |
+| [NirDiamant/agents-towards-production](https://github.com/NirDiamant/agents-towards-production) | Unos 28 tutoriales (el recuento cambia) para llevar un agente de cuaderno a producción: memoria, barreras, observabilidad, evaluación y despliegue | **Licencia propia no comercial** (lo dicen su README y su `AGENTS.md`): no vale para reutilizar el código en un producto de pago. Muchos tutoriales los aportan las empresas dueñas de cada herramienta y piden **su** cuenta o clave |
+| [anthropics/claude-cookbooks](https://github.com/anthropics/claude-cookbooks/tree/main/patterns/agents) | Carpeta `patterns/agents`: cuadernos con los patrones del artículo *Building Effective Agents* (encadenar, enrutar, paralelizar, orquestador con trabajadores y evaluador-optimizador) | Necesita una clave de la API de Claude (de pago y para mayores de 18). Es la lectura más corta para decidir **si hace falta un agente**: los patrones de [14.19](#patrones-de-agentes-planificar-repartir-el-trabajo-y-revisar) están ahí. Antes se llamaba `anthropic-cookbook` |
+
+Si solo vas a mirar uno: el de Microsoft si quieres un curso en castellano con orden; el de Anthropic si quieres los patrones sin marco. Los dos de Nir Diamant, como catálogo y con la licencia en la mano.
 
 **Para después del Bachillerato.** Son material universitario. Exigen álgebra lineal, cálculo de varias variables y probabilidad.
 

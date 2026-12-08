@@ -112,6 +112,25 @@ token</a></li>
 id="toc-qué-decían-las-guías-y-qué-se-encontró">Qué decían las guías y
 qué se encontró</a></li>
 </ul></li>
+<li><a
+href="#10-tres-fórmulas-de-las-hojas-de-resumen-verosimilitud-lagrange-y-q-learning"
+id="toc-10-tres-fórmulas-de-las-hojas-de-resumen-verosimilitud-lagrange-y-q-learning">10.
+Tres fórmulas de las hojas de resumen: verosimilitud, Lagrange y
+Q-learning</a>
+<ul>
+<li><a
+href="#verosimilitud-qué-valor-del-parámetro-hace-más-probable-lo-que-se-ha-visto"
+id="toc-verosimilitud-qué-valor-del-parámetro-hace-más-probable-lo-que-se-ha-visto">Verosimilitud:
+qué valor del parámetro hace más probable lo que se ha visto</a></li>
+<li><a
+href="#multiplicadores-de-lagrange-optimizar-cuando-hay-una-condición"
+id="toc-multiplicadores-de-lagrange-optimizar-cuando-hay-una-condición">Multiplicadores
+de Lagrange: optimizar cuando hay una condición</a></li>
+<li><a
+href="#q-learning-una-tabla-de-qué-acción-conviene-en-cada-casilla"
+id="toc-q-learning-una-tabla-de-qué-acción-conviene-en-cada-casilla">Q-learning:
+una tabla de «qué acción conviene en cada casilla»</a></li>
+</ul></li>
 <li><a href="#para-seguir" id="toc-para-seguir">Para seguir</a></li>
 </ul></li>
 </ul>
@@ -258,6 +277,18 @@ de IA</td>
 href="teoria.html#137-del-notebook-a-la-app-desplegar-un-modelo">teoría
 13.7</a> y funciones con decoradores (14.14)</td>
 <td>«FastAPI Interview Masterbook», @abhi_techhub (dic. 2026)</td>
+</tr>
+<tr class="even">
+<td><a
+href="#10-tres-fórmulas-de-las-hojas-de-resumen-verosimilitud-lagrange-y-q-learning">Verosimilitud,
+multiplicadores de Lagrange y Q-learning</a></td>
+<td>Son matemáticas y aprendizaje por refuerzo de nivel universitario;
+el currículo solo pide saber qué tipos de aprendizaje hay</td>
+<td>Entropía cruzada (<a
+href="teoria.html#147-redes-neuronales-desde-cero">teoría 14.7</a>) y
+tipos de aprendizaje (<a href="ud5-ml.html">UD5</a>)</td>
+<td>Carrusel «Machine Learning Made Easy», @tajamul.codes (dic.
+2026)</td>
 </tr>
 </tbody>
 </table>
@@ -1369,6 +1400,120 @@ cadenas antiguas de LangChain están ahora en
 <p><strong>No se ejecutó aquí:</strong> la conexión real de FastAPI con
 una base de datos (se probó SQLAlchemy 2 por separado, con SQLite en
 memoria), <code>pwdlib</code>, Gunicorn y Docker.</p>
+<h2
+id="10-tres-fórmulas-de-las-hojas-de-resumen-verosimilitud-lagrange-y-q-learning">10.
+Tres fórmulas de las hojas de resumen: verosimilitud, Lagrange y
+Q-learning</h2>
+<p>Las hojas de «definiciones matemáticas de la ciencia de datos» traen
+unas 39 fórmulas. Casi todas están ya en la <a
+href="teoria.html#1421-las-matemáticas-de-la-ia-lo-que-hay-debajo-de-cada-modelo">teoría
+14.21</a> y en las unidades. Tres no, porque son de nivel universitario.
+Cada una lleva un ejemplo ejecutado (NumPy, SciPy y scikit-learn
+1.9).</p>
+<h3
+id="verosimilitud-qué-valor-del-parámetro-hace-más-probable-lo-que-se-ha-visto">Verosimilitud:
+qué valor del parámetro hace más probable lo que se ha visto</h3>
+<p>La hoja dice <code>L(θ) = ∏ P(xᵢ | θ)</code>: se multiplica la
+probabilidad de cada dato según el parámetro θ y se busca el θ que da el
+producto mayor (<strong>estimación por máxima verosimilitud</strong>).
+Ejemplo de recreo: se lanza 10 veces una moneda de la clase y sale cara
+7. ¿Qué probabilidad <code>p</code> de cara hace más probable ese
+resultado? Cada lanzamiento aporta <code>p</code> si es cara y
+<code>1 − p</code> si es cruz, luego
+<code>L(p) = p⁷ · (1 − p)³</code>.</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> log_loss</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> np.linspace(<span class="fl">0.01</span>, <span class="fl">0.99</span>, <span class="dv">99</span>)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>L <span class="op">=</span> p<span class="op">**</span><span class="dv">7</span> <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p)<span class="op">**</span><span class="dv">3</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(p[L.argmax()], <span class="dv">2</span>), <span class="bu">round</span>(p[np.log(L).argmax()], <span class="dv">2</span>))   <span class="co"># 0.7 0.7</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(<span class="fl">0.7</span><span class="op">**</span><span class="dv">7</span> <span class="op">*</span> <span class="fl">0.3</span><span class="op">**</span><span class="dv">3</span>, <span class="dv">5</span>), <span class="bu">round</span>(<span class="fl">0.5</span><span class="op">**</span><span class="dv">10</span>, <span class="dv">5</span>))               <span class="co"># 0.00222 0.00098</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="co"># La pérdida logarítmica de un clasificador es la verosimilitud negativa, en media</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.array([<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>])<span class="op">;</span> q <span class="op">=</span> np.array([<span class="fl">0.9</span>, <span class="fl">0.2</span>, <span class="fl">0.7</span>, <span class="fl">0.6</span>, <span class="fl">0.1</span>])</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>logL <span class="op">=</span> np.<span class="bu">sum</span>(y<span class="op">*</span>np.log(q) <span class="op">+</span> (<span class="dv">1</span> <span class="op">-</span> y)<span class="op">*</span>np.log(<span class="dv">1</span> <span class="op">-</span> q))</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(<span class="op">-</span>logL <span class="op">/</span> <span class="bu">len</span>(y), <span class="dv">4</span>), <span class="bu">round</span>(log_loss(y, q), <span class="dv">4</span>))         <span class="co"># 0.2603 0.2603</span></span></code></pre></div>
+<p>El máximo está en <code>p = 0,7</code>, la proporción de caras: lo
+que pedía el sentido común. Una moneda justa (<code>p = 0,5</code>) hace
+el resultado más de dos veces menos probable (0,00098 frente a 0,00222).
+Se trabaja con <code>log L</code> porque un producto de miles de números
+pequeños se hunde hasta 0 en el ordenador, y el logaritmo lo convierte
+en una suma con <strong>el mismo máximo</strong>. Por eso entrenar una
+regresión logística o una red de clasificación minimizando la <a
+href="teoria.html#147-redes-neuronales-desde-cero">entropía cruzada</a>
+es lo mismo que buscar los pesos de máxima verosimilitud: los dos
+números de la última línea coinciden.</p>
+<h3
+id="multiplicadores-de-lagrange-optimizar-cuando-hay-una-condición">Multiplicadores
+de Lagrange: optimizar cuando hay una condición</h3>
+<p>La hoja escribe <code>L = f(x, y) + λ·g(x, y)</code>: para optimizar
+<code>f</code> cumpliendo la condición <code>g = 0</code> se anulan las
+derivadas de <code>L</code> respecto de <code>x</code>, <code>y</code> y
+<code>λ</code>. Ejemplo: de todos los puntos de la recta
+<code>x + y = 1</code>, ¿cuál está más cerca del origen? Hay que
+minimizar <code>x² + y²</code> con <code>g = x + y − 1</code>. Las
+derivadas dan <code>2x + λ = 0</code>, <code>2y + λ = 0</code> y
+<code>x + y = 1</code>: un sistema de tres ecuaciones.</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> minimize</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">1</span>], [<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">1</span>], [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>]], dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.linalg.solve(A, [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>]))            <span class="co"># [ 0.5  0.5 -1. ]  → x = y = 0,5 y λ = −1</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> minimize(<span class="kw">lambda</span> v: v[<span class="dv">0</span>]<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> v[<span class="dv">1</span>]<span class="op">**</span><span class="dv">2</span>, [<span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>], method<span class="op">=</span><span class="st">&quot;SLSQP&quot;</span>,</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>             constraints<span class="op">=</span>{<span class="st">&quot;type&quot;</span>: <span class="st">&quot;eq&quot;</span>, <span class="st">&quot;fun&quot;</span>: <span class="kw">lambda</span> v: v[<span class="dv">0</span>] <span class="op">+</span> v[<span class="dv">1</span>] <span class="op">-</span> <span class="dv">1</span>})</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(r.x.<span class="bu">round</span>(<span class="dv">3</span>), <span class="bu">round</span>(r.fun, <span class="dv">3</span>))            <span class="co"># [0.5 0.5] 0.5</span></span></code></pre></div>
+<p>El punto es <code>(0,5; 0,5)</code>, a distancia² 0,5, y un
+optimizador numérico lo confirma. Dónde aparece en IA: la
+<strong>SVM</strong> busca el margen más ancho <strong>con la
+condición</strong> de que cada punto quede en su lado; al resolverlo con
+multiplicadores, el problema solo necesita productos entre puntos, y por
+eso funciona el truco de los núcleos (<em>kernels</em>).</p>
+<h3
+id="q-learning-una-tabla-de-qué-acción-conviene-en-cada-casilla">Q-learning:
+una tabla de «qué acción conviene en cada casilla»</h3>
+<p>En el <a href="ud5-ml.html">aprendizaje por refuerzo</a> un agente
+prueba acciones y recibe premios. <strong>Q-learning</strong> guarda una
+tabla <code>Q(estado, acción)</code> y la corrige tras cada paso con la
+fórmula de la hoja:
+<code>Q(s,a) ← Q(s,a) + α·[r + γ·max Q(s′,a′) − Q(s,a)]</code>.
+<code>α</code> es cuánto se cree lo nuevo y <code>γ</code>, cuánto pesa
+el futuro. Ejemplo: un pasillo de 5 casillas, con el aula en la 0 y el
+patio en la 4; llegar al patio da un premio de 1. El agente explora
+<strong>al azar</strong> durante 300 recorridos.</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">1</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>n, pasos <span class="op">=</span> <span class="dv">5</span>, [<span class="op">-</span><span class="dv">1</span>, <span class="op">+</span><span class="dv">1</span>]                    <span class="co"># acciones: 0 = izquierda, 1 = derecha</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>Q <span class="op">=</span> np.zeros((n, <span class="dv">2</span>))<span class="op">;</span> alpha, gamma <span class="op">=</span> <span class="fl">0.5</span>, <span class="fl">0.9</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">300</span>):</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> s <span class="op">!=</span> n <span class="op">-</span> <span class="dv">1</span>:</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>        a <span class="op">=</span> rng.integers(<span class="dv">2</span>)               <span class="co"># explora al azar</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>        s2 <span class="op">=</span> <span class="bu">min</span>(<span class="bu">max</span>(s <span class="op">+</span> pasos[a], <span class="dv">0</span>), n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>        r <span class="op">=</span> <span class="fl">1.0</span> <span class="cf">if</span> s2 <span class="op">==</span> n <span class="op">-</span> <span class="dv">1</span> <span class="cf">else</span> <span class="fl">0.0</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>        Q[s, a] <span class="op">+=</span> alpha <span class="op">*</span> (r <span class="op">+</span> gamma <span class="op">*</span> Q[s2].<span class="bu">max</span>() <span class="op">*</span> (s2 <span class="op">!=</span> n <span class="op">-</span> <span class="dv">1</span>) <span class="op">-</span> Q[s, a])</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>        s <span class="op">=</span> s2</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">round</span>(Q, <span class="dv">3</span>))</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a><span class="co"># [[0.656 0.729]    casilla 0: izquierda, derecha</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a><span class="co">#  [0.656 0.81 ]</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a><span class="co">#  [0.729 0.9  ]</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a><span class="co">#  [0.81  1.   ]</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a><span class="co">#  [0.    0.   ]]    la 4 es el patio: no hay futuro</span></span></code></pre></div>
+<p>Mejor acción en cada casilla: derecha, siempre
+(<code>-&gt;  -&gt;  -&gt;  -&gt;</code>). Los valores son
+<code>1</code>, <code>0,9</code>, <code>0,81</code> y
+<code>0,729</code>: el premio de 1 se <strong>descuenta</strong> con
+<code>γ = 0,9</code> una vez por cada casilla que falta. Aunque el
+agente anduvo al azar, la tabla ya dice cuál sería el camino bueno: eso
+es lo que significa que Q-learning aprende «fuera de la política»
+(<em>off-policy</em>). Con millones de estados (un videojuego) la tabla
+no cabe y se sustituye por una red neuronal que calcula <code>Q</code>,
+como hacen los sistemas llamados DQN. En un LLM, el refuerzo aparece al
+afinarlo con preferencias humanas (<a
+href="ud4-lenguaje.html">UD4</a>).</p>
 <h2 id="para-seguir">Para seguir</h2>
 <ul>
 <li><a href="https://git-scm.com/book/es/v2"><em>Pro Git</em></a> y la

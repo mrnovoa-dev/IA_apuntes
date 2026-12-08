@@ -2127,7 +2127,11 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb38-1"><a h
 <span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;o can de marín&quot;</span>.title()            <span class="co"># &#39;O Can De Marín&#39;   (cada palabra)</span></span>
 <span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;banana&quot;</span>.count(<span class="st">&quot;a&quot;</span>)                 <span class="co"># 3</span></span>
 <span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;I love Python&quot;</span>.find(<span class="st">&quot;Python&quot;</span>)      <span class="co"># 7</span></span>
-<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a><span class="co">&quot; &quot;</span>.join(<span class="st">&quot;Python é xenial&quot;</span>.split()) <span class="co"># normalizar espacios: &#39;Python é xenial&#39;</span></span></code></pre></div>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a><span class="co">&quot; &quot;</span>.join(<span class="st">&quot;Python é xenial&quot;</span>.split()) <span class="co"># normalizar espacios: &#39;Python é xenial&#39;</span></span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;7&quot;</span>.zfill(<span class="dv">3</span>)                        <span class="co"># &#39;007&#39;   (rellena con ceros: códigos y números de lista)</span></span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;-7&quot;</span>.zfill(<span class="dv">4</span>)                       <span class="co"># &#39;-007&#39;  (respeta el signo)</span></span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;ab&quot;</span>.ljust(<span class="dv">5</span>, <span class="st">&quot;.&quot;</span>) <span class="op">+</span> <span class="st">&quot;|&quot;</span>            <span class="co"># &#39;ab...|&#39; (rellena a la derecha; rjust, a la izquierda)</span></span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;hi&quot;</span>.center(<span class="dv">10</span>, <span class="st">&quot;*&quot;</span>)                <span class="co"># &#39;****hi****&#39;</span></span></code></pre></div>
 <p><strong>Cuidado con las tildes.</strong> Muchos programas de ejemplo
 cuentan vocales con <code>ch in "aeiou"</code>: en gallego o castellano
 se dejan fuera «á», «é», «ó»… Antes de comparar letras, conviene quitar
@@ -3421,7 +3425,9 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb91-1"><a h
 <span id="cb91-11"><a href="#cb91-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ingles <span class="op">|</span> frances)            <span class="co"># unión: los 4</span></span>
 <span id="cb91-12"><a href="#cb91-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ingles <span class="op">&amp;</span> frances)            <span class="co"># intersección: {&#39;Brais&#39;}</span></span>
 <span id="cb91-13"><a href="#cb91-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ingles <span class="op">-</span> frances)            <span class="co"># diferencia: {&#39;Uxía&#39;, &#39;Antía&#39;}</span></span>
-<span id="cb91-14"><a href="#cb91-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ingles <span class="op">^</span> frances)            <span class="co"># diferencia simétrica: en uno solo</span></span></code></pre></div>
+<span id="cb91-14"><a href="#cb91-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ingles <span class="op">^</span> frances)            <span class="co"># diferencia simétrica: en uno solo</span></span>
+<span id="cb91-15"><a href="#cb91-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>({<span class="st">&quot;Brais&quot;</span>} <span class="op">&lt;=</span> ingles)         <span class="co"># True: es subconjunto (también issubset)</span></span>
+<span id="cb91-16"><a href="#cb91-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ingles.isdisjoint({<span class="st">&quot;Xoán&quot;</span>})) <span class="co"># True: no tienen nada en común</span></span></code></pre></div>
 <p>Usos en IA y datos: <strong>quitar duplicados</strong>, saber el
 <strong>vocabulario</strong> de un texto
 (<code>set(texto.split())</code>, UD4), comparar etiquetas de dos
@@ -14293,8 +14299,11 @@ ediciones en <em>hinglish</em> y en inglés, con el mismo código)</td>
 <td>Casi todo ya estaba (secciones 1–5, 14.14). Añadido en 14.14, «Tres
 trampas de la POO», validar en todos los métodos que cambian un dato
 (cuenta del comedor ejecutada) y qué debe devolver <code>__add__</code>;
-fallos de su código comprobados y usados en E170</td>
-<td>Teoría 14.14; ejercicios E170–E171</td>
+fallos de su código comprobados y usados en E170. Revisado de nuevo el
+8-dic con las dos ediciones: las salidas coinciden y solo faltaban
+<code>zfill</code>/<code>ljust</code>/<code>center</code> (2.6) y
+<code>&lt;=</code>/<code>isdisjoint</code> en conjuntos (5.5)</td>
+<td>Teoría 2.6, 5.5 y 14.14; ejercicios E170–E171</td>
 </tr>
 <tr class="odd">
 <td>«100 Coding Concepts Explained in Depth (Python)» (PDF de 36 págs.;

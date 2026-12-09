@@ -6349,6 +6349,94 @@ Detalles de la plantilla:
 
 ---
 
+#### Lanzar otros programas y leer un registro: `subprocess` y `Counter`
+
+Un *script* de automatización suele ejecutar órdenes del sistema y leer sus *logs*. Con `subprocess.run` hay cuatro reglas: la orden va **como lista** (no como una sola cadena con `shell=True`), se mira `returncode` (0 = bien), el error está en `stderr` y conviene poner `timeout`. Ejecutado en Linux (en Windows las órdenes son otras):
+
+```python
+import subprocess
+
+r = subprocess.run(["ls", "/no_existe"], capture_output=True, text=True)
+print(r.returncode, bool(r.stderr))        # 2 True: la orden corrió y falló; el mensaje está en r.stderr
+
+try:
+    subprocess.run(["ls", "/no_existe"], check=True, capture_output=True)    # check=True: falla con excepción
+except subprocess.CalledProcessError as e:
+    print(e.returncode)                    # 2
+
+try:
+    subprocess.run(["orden_que_no_existe"], capture_output=True, text=True)
+except FileNotFoundError:
+    print("el programa no existe: ni siquiera llega a ejecutarse")           # no hay returncode 127
+
+try:
+    subprocess.run(["sleep", "5"], timeout=1)
+except subprocess.TimeoutExpired:
+    print("se pasó del tiempo")
+
+nombre = "x; echo INYECTADO"               # imagina que lo escribió una persona usuaria
+print(subprocess.run(f"echo hola {nombre}", shell=True, capture_output=True, text=True).stdout.split())
+# ['hola', 'x', 'INYECTADO']: el shell leyó el «;» y ejecutó una segunda orden (inyección de comandos)
+print(subprocess.run(["echo", "hola", nombre], capture_output=True, text=True).stdout.strip())
+# hola x; echo INYECTADO: como lista, el texto es un solo argumento y no se interpreta
+```
+
+El código 127 («orden no encontrada») lo da el *shell* (`shell=True`), no `subprocess.run` con una lista: ahí Python lanza `FileNotFoundError`.
+
+Para contar los mensajes de un registro por nivel, sin que cuente una palabra suelta del mensaje, se lee el nivel de cada línea:
+
+```python
+from collections import Counter
+from pathlib import Path
+
+Path("app.log").write_text("""2026-12-05 10:00:01 INFO Server started
+2026-12-05 10:01:22 WARNING High memory
+2026-12-05 10:02:33 ERROR Database failure
+2026-12-05 10:03:44 INFO Request OK
+2026-12-05 10:04:55 WARNING Disk space low
+""")
+niveles = Counter(linea.split()[2] for linea in Path("app.log").read_text().splitlines())
+print(dict(niveles))                         # {'INFO': 2, 'WARNING': 2, 'ERROR': 1}
+print("INFO Retry after ERROR 500".count("ERROR"))   # 1: contar el texto «ERROR» cuenta también una línea INFO
+```
+
+**Lo que las láminas de automatización no cuentan.** Una serie de láminas sobre automatización segura con Python (@veriqta, «contenido generado con IA», láminas 7 a 15) enseña buenas ideas (rutas con `pathlib`, `subprocess` sin `shell=True`, `.env` fuera de Git), pero varios ejemplos fallan o no hacen lo que dicen. Se ejecutaron los que se podía:
+
+| Lámina | Qué dice el ejemplo | Qué pasa al ejecutarlo |
+|---|---|---|
+| Organizar carpetas | Mueve `app.log` a `logs/` y la vista previa imprime «Move» | El destino `Path("logs")` es relativo a **donde se ejecuta el programa**, no a la carpeta de origen: la carpeta `logs/` aparece en otro sitio. `rename` **sobrescribe** sin avisar si el destino existe (`a.txt` pasó a `b.txt` y quedó `A`). El código de la lámina solo imprime, no mueve. `Path("x.tar.gz").suffix` es `.gz`, no `.tar.gz` |
+| CSV a JSON | «JSON Output» con un objeto por línea | Con `json.dump(..., indent=2)` sale multilínea (una clave por línea); el formato de una línea por objeto es `json.dumps` sin `indent`. Al abrir un CSV con `csv` conviene `newline=""` y `encoding` |
+| Contar errores en el log | `re.findall(r"ERROR", f)` con `f` el archivo abierto; salida «Errors: 2, Warnings: 2» | `re.findall` con un archivo da `TypeError` (hay que pasar texto). Con el registro de la lámina hay **1** `ERROR` y 2 `WARNING`: la salida del ejemplo está mal |
+| Manejar errores | `except ValueError` para «formato de datos no válido» | `f.read()` solo lee texto: no valida ningún formato. Aquí `ValueError` salta por un archivo con bytes que no son texto (`UnicodeDecodeError` es un `ValueError`); un CSV con datos absurdos se lee sin error. `PermissionError` aparece en la tabla pero no se maneja |
+| `subprocess` | `["fakecmd"]` da «Exit code: 127» | Lanza `FileNotFoundError`; el 127 lo da el *shell* con `shell=True`. Faltan `timeout` y `check=True` |
+| `httpx` | 301/302 en la tabla de códigos; `timeout=5` | *No se ha ejecutado* (sin `httpx` ni red). Según su documentación, `httpx` **no sigue redirecciones por defecto** (hay que pedir `follow_redirects=True`) y trae un tiempo máximo por defecto; una 301/302 llega como respuesta. Un 200 solo prueba que el *endpoint* responde: la propia lámina lo advierte |
+| APIs | Datos de un repositorio de GitHub sin clave | *No se ha ejecutado* (sin red). Sin autenticar hay un límite bajo de peticiones por hora; el repositorio del ejemplo no se ha podido comprobar |
+| Proteger claves | `.env` guarda el secreto y `os.getenv("TEST_TOKEN")` lo lee | `os.getenv` **no lee `.env`**: con ese archivo creado, devolvió `None`. Hace falta `python-dotenv` (arriba) o exportar la variable antes de ejecutar |
+| `argparse` | Promete «comprobar que la URL y el tiempo son válidos» | El código solo declara `type=int`: `example.com` y `--timeout -3` pasan. Con una función en `type=` el propio `argparse` rechaza el valor y sale con código 2 |
+
+```python
+import argparse
+from urllib.parse import urlparse
+
+def url_valida(texto):
+    partes = urlparse(texto)
+    if partes.scheme not in ("http", "https") or not partes.netloc:
+        raise argparse.ArgumentTypeError(f"{texto!r} no es una URL http(s)")
+    return texto
+
+def segundos(texto):
+    n = int(texto)
+    if not 1 <= n <= 60:
+        raise argparse.ArgumentTypeError("el tiempo máximo va de 1 a 60 segundos")
+    return n
+
+p = argparse.ArgumentParser(prog="monitor.py")
+p.add_argument("--url", required=True, type=url_valida)
+p.add_argument("--timeout", type=segundos, default=5)
+print(p.parse_args(["--url", "https://example.com", "--timeout", "5"]))   # Namespace(url='https://example.com', timeout=5)
+# p.parse_args(["--url", "example.com"])  ->  error: argument --url: 'example.com' no es una URL http(s)   (código de salida 2)
+```
+
 ### 14.11 Testing y bases de datos
 
 Temas presentes en *1000 Python Examples* (Gábor Szabó) y en las notas de automatización.
@@ -7982,6 +8070,7 @@ Con un candado (`candado = threading.Lock()` y `with candado:` alrededor de leer
 | «AI Agents: Architecture, Planning, Memory & Tool Calling» (@abhi_techhub, PDF de 15 págs. sin capa de texto, con la pág. 2 repetida) | Tipos clásicos de agente con código (reactivo, por objetivos, por utilidad), contexto, estado, memoria y RAG, construir el contexto con un presupuesto de *tokens*, la hoja «Un agente por dentro» (figuras propias); afirmaciones desfasadas o engañosas usadas en E162 | UD1 sección 8; teoría 14.19; ejercicios E162–E163 |
 | «Mathematics for AI & ML» (@abhi_techhub, PDF de 15 págs. manuscritas, sin capa de texto) | Álgebra lineal con código (producto, `solve`, autovalores, SVD y su relación con PCA), derivadas parciales y gradiente, Bayes con la tasa base, Poisson, chi-cuadrado con y sin corrección de Yates, ANOVA y Tukey, curtosis en exceso, entropía, entropía cruzada, KL e información mutua, tipos de muestreo, la hoja «Las matemáticas de la IA, en una hoja» (figuras propias); cuentas erróneas usadas en E164 | Teoría 14.21; ejercicios E164–E165 |
 | «AI Agents Complete Notes – Theory Edition» (@codedsoul_05, PDF de 38 págs.) | En 14.19: «La llamada a herramientas por dentro y la ingeniería del contexto» (protocolo `tool_use`/`tool_result` con varias llamadas a la vez e `is_error`, `max_tokens`, *context rot*, limpiar/compactar/notas/aislar con cuentas de *tokens*, cargar justo a tiempo y *Agent Skills*), la tríada letal con comprobador, pass@k frente a pass^k y bancos de pruebas, «Agentes que programan y agentes que usan el ordenador», piezas de MCP y su especificación sin estado (julio de 2026), A2A 1.0; hoja «Llamar a herramientas sin romper nada» (figuras propias); fallos del código de la fuente usados en E166 | Teoría 14.19; ejercicios E166–E167 |
+| Láminas 7 a 15 del carrusel de automatización con Python de @veriqta («contenido generado con IA»; capturas que no se publican): organizar carpetas con `pathlib`, CSV a JSON, contar niveles de un registro, manejo de errores, `subprocess`, comprobar un sitio con `httpx`, APIs, claves y `argparse` | Las ideas ya estaban casi todas (14.10, 8.x, requests). Añadidos en 14.10 «Lanzar otros programas y leer un registro» (`subprocess` en lista, `returncode`, `check`, `timeout`, inyección de comandos con `shell=True`, `Counter` por nivel) y la tabla «Lo que las láminas de automatización no cuentan», con nueve fallos ejecutados (destino relativo y `rename` que sobrescribe, `re.findall` con un archivo, 2 errores donde hay 1, `FileNotFoundError` en vez de 127, `os.getenv` que no lee `.env`, `argparse` sin validar la URL); `httpx` y la API de GitHub, no ejecutados | 14.10 |
 | «Build a Safe Python Automation Environment» (@veriqta, lámina 3 de un carrusel de 15, «contenido generado con IA»; solo se ha visto esa lámina) | En 14.10, «Un script de automatización seguro»: versiones fijadas con `pip freeze`, `.env` en `.gitignore` y `.env.example`, configuración comprobada al empezar sin mostrar la clave, prueba por defecto con `--aplicar`, códigos de salida 0/1/2, plantilla ejecutada que planifica antes de actuar y no sobrescribe, *shebang*, `logging` configurado; hoja «Un script que no rompe nada» (figuras propias); simplificaciones de la lámina en E168 | Teoría 14.10; ejercicios E168–E169 |
 | «Python Complete Code Handbook» (codingwithmee_18, PDF de 48 págs.; ediciones en *hinglish* y en inglés, con el mismo código) | Casi todo ya estaba (secciones 1–5, 14.14). Añadido en 14.14, «Tres trampas de la POO», validar en todos los métodos que cambian un dato (cuenta del comedor ejecutada) y qué debe devolver `__add__`; fallos de su código comprobados y usados en E170. Revisado de nuevo el 8-dic con las dos ediciones: las salidas coinciden y solo faltaban `zfill`/`ljust`/`center` (2.6) y `<=`/`isdisjoint` en conjuntos (5.5) | Teoría 2.6, 5.5 y 14.14; ejercicios E170–E171 |
 | «100 Coding Concepts Explained in Depth (Python)» (PDF de 36 págs.; en sus metadatos figura como autor «Claude», es decir, generado con IA) | En 14.12, «Más técnicas para resolver problemas»: sumas acumuladas y ventana, dos punteros, montículo para los k mejores, Union-Find, orden topológico con `graphlib`, tiempos medidos en Python frente a la regla de 10⁸ pasos por segundo, y tabla «Si el problema dice… piensa en…»; hoja «Resolver problemas en una hoja» (figuras propias); fallos y matices usados en E172. Lo que queda fuera del currículo (SOLID, patrones, Fenwick, árbol de segmentos, *trie*, Kruskal, Bellman-Ford, Floyd-Warshall, Kadane, muestreo de embalse, índices y normalización), en la página de Ampliación | Teoría 14.12; ejercicios E172–E173; [Ampliación](ampliacion.html) |

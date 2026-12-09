@@ -45,6 +45,9 @@ gratuitos</a>
 <li><a href="#para-aprender-a-construir-agentes"
 id="toc-para-aprender-a-construir-agentes">Para aprender a construir
 agentes</a></li>
+<li><a href="#para-pasar-de-la-ia-al-trabajo-de-ingeniería-de-ia"
+id="toc-para-pasar-de-la-ia-al-trabajo-de-ingeniería-de-ia">Para pasar
+de la IA al trabajo de ingeniería de IA</a></li>
 </ul></li>
 <li><a href="#3-webs-interactivas-ver-la-ia-por-dentro"
 id="toc-3-webs-interactivas-ver-la-ia-por-dentro">3. Webs interactivas:
@@ -471,6 +474,115 @@ Microsoft como lectura y hacer los ejemplos de la <a
 href="teoria.html#1419-de-prototipo-a-aplicación-herramientas-de-ingeniería-de-ia">teoría
 14.19</a> con un modelo local.</p>
 <hr />
+<h3 id="para-pasar-de-la-ia-al-trabajo-de-ingeniería-de-ia">Para pasar
+de la IA al trabajo de ingeniería de IA</h3>
+<p>Recursos de la hoja de ruta <em>AI Engineer Roadmap 2027</em>
+(@codedsoul_05), ordenados por estación; la <a
+href="teoria.html#142-hoja-de-ruta-10-cosas-que-aprender-antes-de-empezar-con-ia">teoría
+14.2</a> dice dónde está cada tema en esta web. Solo se listan los que
+no estaban ya. Los enlaces salen del PDF; la licencia solo se indica
+donde se ha comprobado. Todo es en inglés.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Estación</th>
+<th>Recurso</th>
+<th>Qué es</th>
+<th>Cuenta o licencia</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>05 <em>Embeddings</em></td>
+<td><a href="https://www.sbert.net/">Sentence-Transformers</a></td>
+<td>Biblioteca y documentación para calcular <em>embeddings</em> y
+reordenar resultados</td>
+<td>Sin cuenta; licencia sin comprobar</td>
+</tr>
+<tr class="even">
+<td>05 Bases vectoriales</td>
+<td><a href="https://github.com/facebookresearch/faiss">FAISS</a> · <a
+href="https://github.com/pgvector/pgvector">pgvector</a></td>
+<td>Búsqueda de vectores (FAISS, de Meta) y vectores dentro de
+PostgreSQL</td>
+<td>Sin cuenta; licencia sin comprobar</td>
+</tr>
+<tr class="odd">
+<td>06 RAG</td>
+<td><a
+href="https://www.anthropic.com/news/contextual-retrieval">Contextual
+Retrieval</a> · <a
+href="https://developers.llamaindex.ai/python/framework/">LlamaIndex</a>
+· <a href="https://arxiv.org/abs/2005.11401">artículo original de
+RAG</a></td>
+<td>Artículo de Anthropic (2024), documentación del marco y el artículo
+científico que dio nombre al RAG</td>
+<td>Sin cuenta</td>
+</tr>
+<tr class="even">
+<td>07 Agentes</td>
+<td><a href="https://modelcontextprotocol.io/">Model Context
+Protocol</a> · <a
+href="https://openai.github.io/openai-agents-python/">OpenAI Agents
+SDK</a></td>
+<td>Especificación de MCP y biblioteca de agentes de OpenAI</td>
+<td>Los ejemplos con API comercial piden clave y mayoría de edad</td>
+</tr>
+<tr class="odd">
+<td>08 Ajuste fino</td>
+<td><a href="https://unsloth.ai/docs">Unsloth</a> · <a
+href="https://huggingface.co/docs/peft">PEFT</a> · <a
+href="https://arxiv.org/abs/2106.09685">LoRA</a> · <a
+href="https://arxiv.org/abs/2305.14314">QLoRA</a></td>
+<td>Ajuste fino con poca memoria, con cuadernos gratuitos en Colab;
+biblioteca de Hugging Face y los dos artículos</td>
+<td>Unsloth: el núcleo es Apache 2.0 y algunos componentes opcionales,
+como Unsloth Studio, AGPL-3.0; Colab pide cuenta de Google</td>
+</tr>
+<tr class="even">
+<td>09 Despliegue</td>
+<td><a href="https://docs.vllm.ai/">vLLM</a></td>
+<td>Servidor para ejecutar modelos con rapidez</td>
+<td>Sin cuenta; necesita una GPU; licencia sin comprobar</td>
+</tr>
+<tr class="odd">
+<td>10 Evaluación</td>
+<td><a href="https://docs.ragas.io/">Ragas</a> · <a
+href="https://github.com/confident-ai/deepeval">DeepEval</a> · <a
+href="https://hamel.dev/blog/posts/evals/">Hamel Husain: <em>Your AI
+Product Needs Evals</em></a> · <a
+href="https://langfuse.com/docs">Langfuse</a></td>
+<td>Evaluar aplicaciones con RAG, pruebas al estilo <code>pytest</code>,
+un artículo muy leído sobre evaluaciones y vigilancia de las
+peticiones</td>
+<td>Ragas y DeepEval: Apache 2.0. Langfuse: el núcleo es MIT y se puede
+autoalojar sin pagar; ClickHouse lo compró en enero de 2026 y dice que
+no cambia la licencia. Los módulos de empresa (registro de auditoría,
+SCIM) son de pago</td>
+</tr>
+<tr class="even">
+<td>11 Seguridad</td>
+<td><a href="https://genai.owasp.org/llm-top-10/">OWASP Top 10 for LLM
+Applications</a> · <a
+href="https://github.com/NVIDIA/NeMo-Guardrails">NeMo Guardrails</a> ·
+<a href="https://gandalf.lakera.ai/">Gandalf</a></td>
+<td>La lista de riesgos de OWASP, barreras de NVIDIA y un juego para
+practicar la inyección de instrucciones</td>
+<td>Gandalf es de una empresa (Lakera): no se ha comprobado si pide
+registro ni edad</td>
+</tr>
+<tr class="odd">
+<td>12 Carrera</td>
+<td><a href="https://www.deeplearning.ai/short-courses/">Cursos cortos
+de DeepLearning.AI</a> · <a
+href="https://roadmap.sh/ai-engineer">roadmap.sh: AI Engineer</a></td>
+<td>Cursos breves y un mapa interactivo</td>
+<td>Algunos cursos piden cuenta</td>
+</tr>
+</tbody>
+</table>
+<p>La guía de @codedsoul_05 termina anunciando un libro de pago y
+apuntes manuscritos: no se enlazan.</p>
 <h2 id="3-webs-interactivas-ver-la-ia-por-dentro">3. Webs interactivas:
 ver la IA por dentro</h2>
 <p>Funcionan en el navegador, sin instalar nada ni crear cuenta. Sirven

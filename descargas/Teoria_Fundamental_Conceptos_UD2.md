@@ -4697,6 +4697,25 @@ Resumen de la guía *AI Roadmap 2026*, que coincide casi paso a paso con el orde
 
 > **Mensaje para el alumnado**: no hace falta saberlo todo antes de empezar. Se entiende más construyendo un proyecto pequeño que esperando a sentirse preparado.
 
+**La hoja de ruta siguiente: de la IA al trabajo de ingeniería de IA.** La misma cuenta (@codedsoul_05) publica una segunda guía, *AI Engineer Roadmap 2027*: 12 estaciones y 113 conceptos (las cuentas cuadran: 9 + 10 + 9 + 12 + 9 + 10 + 11 + 9 + 9 + 10 + 8 + 7), cada una con un mini proyecto. Es un mapa para quien ya programa y quiere **construir aplicaciones con modelos de lenguaje**. Casi todo está ya en esta web:
+
+| Estación del mapa | Dónde está aquí |
+|---|---|
+| 01 Python y matemáticas | Secciones 1–7 y 14.21 |
+| 02 Cómo funcionan los LLM (tokens, atención, ventana de contexto, temperatura, alucinaciones, coste) | 14.8: «Cómo lee un LLM», «La ventana de contexto es un presupuesto», «Temperatura, top-k y top-p», «Tres formas de alucinar»; UD4 |
+| 03 *Prompt engineering* (*few-shot*, cadena de pensamiento, JSON, inyección) | 14.8 «Prompting: cómo pedir bien»; 14.19 «Seguridad: inyección de instrucciones» |
+| 04 Modelos y API (Claude, Llama, Qwen, Gemma, Ollama…) | 14.8 «Modelos pequeños y locales»; 14.16 y [Recursos](recursos.html) |
+| 05 *Embeddings* y bases vectoriales | 14.19 «RAG mejorado: trozos con solapamiento, reordenación y bases vectoriales» |
+| 06 RAG | 14.8 «RAG paso a paso»; 14.19 (incluye la recuperación contextual, más abajo) |
+| 07 Agentes (MCP, LangGraph, aprobación humana) | 14.19 desde «Agentes con aprobación humana, memoria y límites» |
+| 08 Ajuste fino (LoRA, QLoRA, cuantización) | 14.8 «¿Prompt, RAG o ajuste fino?» y «Modelos pequeños y locales»; LoRA y QLoRA con números en la [UD4](ud4-lenguaje.html) |
+| 09 Despliegue (FastAPI, Docker, límites, coste) | Sección 13; 14.19 «Docker y GitHub Actions»; «Tokens, coste, tiempo, caché y límites» |
+| 10 Evaluación y vigilancia | 14.19 «Evaluar una aplicación con LLM» |
+| 11 Seguridad | 14.19 «Seguridad»; 14.20; datos personales (14.19, nuevo) |
+| 12 Carrera | Capstone de la programación; [Recursos](recursos.html) |
+
+Lo que **no** estaba y se ha añadido: la **recuperación contextual** y los **datos personales en los registros** (los dos en 14.19), los términos «batería de pruebas fija» y «pruebas de regresión» en la evaluación, y los recursos de las 12 estaciones en [Recursos](recursos.html). Lo que el mapa **no** dice, y en clase importa: no menciona la protección de datos (RGPD) ni que las API comerciales piden ser mayor de 18 años; en el aula se usan modelos locales o simulados.
+
 ---
 
 ### 14.3 Referencia rápida de Pandas (las funciones que más se usan)
@@ -8114,6 +8133,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | [arpit-omprakash/100ProjectsOfCode](https://github.com/arpit-omprakash/100ProjectsOfCode) | Una **lista de 100 enunciados** de proyectos para cualquier lenguaje, sin soluciones | ✅ Buen banco de retos para quien termina antes; sin soluciones, obliga a pensar |
 | [larymak/Python-project-Scripts](https://github.com/larymak/Python-project-Scripts) | Scripts de proyectos de todos los niveles, aportados por la comunidad | 🟡 Útil, pero la calidad varía mucho: revisar el código antes de usarlo |
 | «Learn By Doing» y «Data Science Projects» | La lista no da el enlace y hay **varios repositorios** con esos nombres | ❌ No se puede recomendar sin saber cuál es: un nombre genérico sin enlace no es una fuente |
+| *AI Engineer Roadmap 2027* (@codedsoul_05, PDF de 8 págs.; 12 estaciones, 113 conceptos, con enlaces a recursos gratuitos) | Casi todo estaba. Añadidos: la tabla «de la IA al trabajo de ingeniería de IA» en 14.2 (estación por estación, dónde está en la web), la recuperación contextual en 14.19 (con ejemplo de juguete ejecutado y las cifras de Anthropic), ocultar datos personales con expresiones regulares y *red teaming* (14.19), el vocabulario de las pruebas de regresión en la evaluación y los recursos en Recursos. Lo que el mapa no dice: protección de datos y edad mínima de las API comerciales | 14.2, 14.19 y [Recursos](recursos.html) |
 | *160 Python Programs* (@codedsoul_05, PDF de 72 págs.; 160 programas cortos con su salida, de las variables a mini proyectos; texto con pdftotext) | Los 160 ejecutados. Casi todo ya estaba. Añadidos: `math.gcd`, `lcm`, `isqrt` y FizzBuzz (3.4), empates con conjuntos (5.5), *Two Sum* con diccionario (14.12), `@total_ordering` (14.14) y, en 14.18, la tabla «Lo que la salida de un programa corto de Python no cuenta» (empates, `random` frente a `secrets`, contraseña «fuerte», temporizadores que no miden) | 3.4, 5.5, 14.12, 14.14 y 14.18 |
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
@@ -8942,6 +8962,31 @@ Algunas guías llaman «troceado semántico» a cortar por frases, pero no es lo
 
 **Reordenación (*reranking*).** La búsqueda con *embeddings* es rápida porque compara vectores calculados por separado para la pregunta y para cada trozo; por eso a veces se equivoca en el orden. La solución habitual es en dos pasos: recuperar rápido unos 20 candidatos y **reordenarlos** con un modelo más lento y preciso (un *cross-encoder*) que lee la pregunta y cada trozo **juntos**; al modelo de lenguaje solo se le pasan los 3–5 mejores.
 
+**Recuperación contextual.** Al trocear un documento, cada trozo pierde de dónde viene: «El plazo es de 15 días» no dice si habla de la biblioteca o del comedor. La **recuperación contextual** (Anthropic, 2024) pide al modelo que escriba, para cada trozo, una o dos frases que lo sitúen en el documento y las pone **delante del trozo antes de indexarlo** (tanto en los *embeddings* como en la búsqueda por palabras). Según Anthropic, junto con la búsqueda por palabras reduce un 49 % los fallos de recuperación, y un 67 % si se añade reordenación; son cifras de sus propias pruebas, no de las tuyas. Una versión de juguete con parecido de palabras, ejecutada, para ver el efecto:
+
+```python
+import re
+from collections import Counter
+
+def palabras(texto):
+    return re.findall(r"\w+", texto.lower())
+
+def puntos(pregunta, trozo):
+    p, t = Counter(palabras(pregunta)), Counter(palabras(trozo))
+    return sum(min(p[w], t[w]) for w in p if len(w) > 3)      # solo palabras de más de 3 letras
+
+trozos = [("Reglamento de la biblioteca", "El plazo es de 15 días y se puede renovar una vez."),
+          ("Reglamento del comedor", "El plazo es de 3 días y se avisa por correo.")]
+pregunta = "¿Cuál es el plazo de devolución de un libro de la biblioteca?"
+
+for titulo, t in trozos:
+    print(puntos(pregunta, t), puntos(pregunta, f"{titulo}. {t}"))
+# 1 2   <- sin contexto, empate (1 y 1); con el título delante, gana el trozo de la biblioteca (2 frente a 1)
+# 1 1
+```
+
+El precio es una llamada al modelo por cada trozo, al indexar (no al preguntar); la **caché de prompt** abarata repetir el documento entero en cada llamada. Si toda la base cabe en la ventana de contexto, a veces es más sencillo no recuperar nada y pasarla entera.
+
 Con una base de datos vectorial como **Chroma**, el RAG queda así (código según la documentación de Chroma y de *sentence-transformers*, no ejecutado en el entorno de prueba: necesita `pip install chromadb sentence-transformers` y descargar modelos):
 
 ```python
@@ -9165,6 +9210,8 @@ def avaliar(limiar):
 | 2 · Quitando tildes, palabras vacías y finales («portátil» = «portátiles») | 0,2 | **1** | **1** | **0** |
 
 - Con la versión 1, «¿Cómo reservo un **portátil**?» no encuentra «los **portátiles**», y «¿Hai excursión...?» saca un fragmento cualquiera con 0,30 de parecido. Subir el umbral reduce los inventos, pero a costa de no contestar preguntas que sí tienen respuesta: es el mismo equilibrio que el umbral de un clasificador (UD5).
+La batería fija de preguntas con su respuesta correcta se llama a veces **conjunto de pruebas de referencia** (*golden test set*); repetirla tras cada cambio del *prompt* o del modelo son **pruebas de regresión**: avisan de si lo que funcionaba dejó de funcionar. Hay librerías que lo automatizan (Ragas para RAG, DeepEval con estilo de `pytest`; las dos de código abierto con licencia Apache 2.0), pero la base es la tabla de arriba: preguntas, respuestas esperadas y un guion que las puntúa.
+
 - La versión 2 lo acierta todo... **en esta batería**. Como se ha mejorado mirando estas mismas preguntas, el resultado es optimista: es sobreajuste a la batería. Hacen falta preguntas nuevas, escritas por otras personas, para medirla de verdad (igual que el conjunto de prueba en la UD5).
 
 **Un LLM como juez.** Para medir la fidelidad o la pertinencia de muchas respuestas se puede pedir a otro modelo que las puntúe con una rúbrica. Es rápido y barato, pero tiene sesgos conocidos: prefiere respuestas largas y seguras, a veces favorece el estilo de su propio modelo, depende del orden en que ve las opciones y puede equivocarse igual que el modelo evaluado. Por eso se usa con una rúbrica concreta, se comprueba una muestra a mano y nunca es la única medida.
@@ -9215,6 +9262,30 @@ def validar_saida(saida):
 print(validar_saida({"accion": "responder", "texto": "Duran 15 días."}))        # (True, 'ok')
 print(validar_saida({"accion": "enviar_correo", "texto": "..."}))               # (False, 'acción non permitida')
 ```
+
+**Datos personales: ocultar antes de guardar o enviar.** Los registros de una aplicación (14.19, «observabilidad») y los textos que se mandan a un modelo externo no deberían llevar correos, DNI ni teléfonos del alumnado. Unas expresiones regulares limpian lo que tiene **forma fija**:
+
+```python
+import re
+
+PATRONES = [
+    ("EMAIL", re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")),
+    ("DNI", re.compile(r"\b\d{8}[A-Za-z]\b")),
+    ("TELEFONO", re.compile(r"(?<!\d)(?:\+34\s?)?[6-9]\d{2}[\s.-]?\d{3}[\s.-]?\d{3}(?!\d)")),
+]
+
+def ocultar(texto):
+    for nombre, patron in PATRONES:
+        texto = patron.sub(f"[{nombre}]", texto)
+    return texto
+
+print(ocultar("Escribe a uxia.lopez@exemplo.gal o chama ao 981 123 456."))   # Escribe a [EMAIL] o chama ao [TELEFONO].
+print(ocultar("O alumno con DNI 12345678Z (Brais) perdeu o libro."))        # O alumno con DNI [DNI] (Brais) perdeu o libro.
+print(ocultar("Móbil: +34 612345678 · outro: 612-345-678"))                  # Móbil: [TELEFONO] · outro: [TELEFONO]
+print(ocultar("Noa Pérez vive en Marín"))                                    # Noa Pérez vive en Marín
+```
+
+Fíjate en las dos últimas líneas: el nombre «Brais» y «Noa Pérez» **no se detectan**, porque un nombre no tiene forma fija. Para nombres y direcciones hacen falta herramientas de reconocimiento de entidades (y aun así fallan), así que lo más seguro es **no enviar** datos personales y, al probar la aplicación, usar siempre datos inventados. La prueba del equipo rojo (*red teaming*) consiste en intentar romper tu propia aplicación a propósito (inyecciones, pedir datos de otros, saltarse las reglas) y anotar qué pasa; el juego en línea *Gandalf*, de la empresa Lakera, permite practicar la inyección de instrucciones (no se ha comprobado si pide registro).
 
 **La tríada letal.** El programador Simon Willison (junio de 2025) dio nombre a la combinación más peligrosa. Un agente puede filtrar datos con facilidad si tiene a la vez tres cosas:
 

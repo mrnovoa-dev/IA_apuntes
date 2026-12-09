@@ -1221,6 +1221,28 @@ else:
 
 Los apuntes de origen prueban divisores **hasta `n`**: funciona, pero con un número de 12 cifras haría un billón de pruebas en vez de un millón. Pensar cuánto trabajo hace un algoritmo es la idea central de la algoritmia (14.12).
 
+Python ya trae varias de estas herramientas en el módulo `math`, y conviene conocerlas antes de reescribirlas:
+
+```python
+import math
+
+print(math.gcd(84, 36), math.lcm(12, 18))   # 12 36: máximo común divisor y mínimo común múltiplo
+print(math.isqrt(97), math.isqrt(100))      # 9 10: raíz cuadrada entera exacta (sin decimales)
+print(math.factorial(6))                    # 720
+
+def euclides(a, b):                         # el algoritmo de Euclides, el que usa math.gcd
+    while b:
+        a, b = b, a % b                     # se repite con (divisor, resto) hasta que el resto es 0
+    return a
+print(euclides(84, 36))                     # 12
+
+for i in range(1, 16):                      # FizzBuzz: se juntan los textos, y si no hay ninguno, el número
+    print("Fizz" * (i % 3 == 0) + "Buzz" * (i % 5 == 0) or i, end=" ")
+# 1 2 Fizz 4 Buzz Fizz 7 8 Fizz Buzz 11 Fizz 13 14 FizzBuzz
+```
+
+`math.isqrt(n)` es mejor que `int(n ** 0.5)` para el test de primo: la segunda forma pasa por decimales y con números enormes puede fallar en la última cifra. En FizzBuzz, el fallo típico es comprobar `i % 3` antes que `i % 15`: entonces el 15 sale como `Fizz` y nunca aparece `FizzBuzz`.
+
 ---
 
 ## 4️⃣ FUNCIONES
@@ -1874,6 +1896,15 @@ print(ingles.isdisjoint({"Xoán"})) # True: no tienen nada en común
 ```
 
 Usos en IA y datos: **quitar duplicados**, saber el **vocabulario** de un texto (`set(texto.split())`, UD4), comparar etiquetas de dos clasificadores y comprobar pertenencia muy rápido (`"Vigo" in unicas` no recorre nada: usa *hashing*, 14.9). Para quitar duplicados **conservando el orden**: `list(dict.fromkeys(visitas))`.
+
+**Cuidado con los empates.** Como un conjunto no tiene orden, `max(set(texto), key=texto.count)` («la letra más frecuente») no es fiable cuando hay empate: con `"programming"`, `r`, `g` y `m` salen dos veces cada una y la letra elegida depende de la ejecución (en ocho pruebas con distinta semilla de *hash* salieron las tres). Dos formas de que dé siempre lo mismo:
+
+```python
+from collections import Counter
+texto = "programming"
+print(max(sorted(set(texto)), key=texto.count))   # g: de las empatadas, la primera por orden alfabético
+print(Counter(texto).most_common(3))              # [('r', 2), ('g', 2), ('m', 2)]: en empate, la que apareció antes
+```
 
 | | Lista | Tupla | Conjunto | Diccionario |
 |-|-------|-------|----------|-------------|
@@ -6631,6 +6662,20 @@ def pareja(precios, objetivo):
 print(pareja(precios, 3.00))                           # (0.8, 2.2)
 ```
 
+Si la lista **no está ordenada**, el truco es un diccionario con lo ya visto, y también se hace de una sola pasada (*Two Sum*, una pregunta clásica de entrevista):
+
+```python
+def dos_suman(nums, objetivo):
+    vistos = {}                              # valor -> posición donde lo vimos
+    for i, n in enumerate(nums):
+        if objetivo - n in vistos:           # ¿ya vimos lo que me falta?
+            return vistos[objetivo - n], i
+        vistos[n] = i
+    return None                              # si no hay pareja, conviene devolver algo explícito
+
+print(dos_suman([2, 7, 11, 15], 9), dos_suman([1, 2], 10))   # (0, 1) None
+```
+
 **3. Montículo (`heapq`): los k mejores sin ordenarlo todo.** Para quedarse con los 3 mayores de un millón no hace falta ordenar el millón. Es lo que hace un buscador de un RAG cuando devuelve los *k* fragmentos más parecidos ([14.19](#rag-mejorado-trozos-con-solapamiento-reordenación-y-bases-vectoriales)).
 
 ```python
@@ -7454,6 +7499,27 @@ print(uxia + Prestamos("Uxía", ["Memorias dun neno labrego"]))
 | `__lt__` | `p1 < p2`, `sorted`, `max` | Ordenar |
 | `__add__` | `p1 + p2` | Sumar o juntar |
 
+Si defines `__eq__` y `__lt__`, el decorador `@total_ordering` (de `functools`) escribe por ti `<=`, `>` y `>=`:
+
+```python
+from functools import total_ordering
+
+@total_ordering
+class Jugador:
+    def __init__(self, nombre, puntos):
+        self.nombre, self.puntos = nombre, puntos
+    def __eq__(self, otro):
+        return self.puntos == otro.puntos
+    def __lt__(self, otro):
+        return self.puntos < otro.puntos
+
+js = [Jugador("Uxía", 50), Jugador("Brais", 80), Jugador("Noa", 65)]
+print(max(js).nombre, [j.nombre for j in sorted(js)])   # Brais ['Uxía', 'Noa', 'Brais']
+print(js[0] <= js[2], js[1] > js[2])                    # True True
+```
+
+Con `@dataclass(order=True)` (más abajo) se consigue lo mismo comparando por los campos, en orden.
+
 Muchas clases solo guardan datos, y escribir `__init__`, `__repr__` y `__eq__` a mano cada vez es repetitivo. **`@dataclass`** los escribe por ti a partir de los campos anotados:
 
 ```python
@@ -7959,6 +8025,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | [arpit-omprakash/100ProjectsOfCode](https://github.com/arpit-omprakash/100ProjectsOfCode) | Una **lista de 100 enunciados** de proyectos para cualquier lenguaje, sin soluciones | ✅ Buen banco de retos para quien termina antes; sin soluciones, obliga a pensar |
 | [larymak/Python-project-Scripts](https://github.com/larymak/Python-project-Scripts) | Scripts de proyectos de todos los niveles, aportados por la comunidad | 🟡 Útil, pero la calidad varía mucho: revisar el código antes de usarlo |
 | «Learn By Doing» y «Data Science Projects» | La lista no da el enlace y hay **varios repositorios** con esos nombres | ❌ No se puede recomendar sin saber cuál es: un nombre genérico sin enlace no es una fuente |
+| *160 Python Programs* (@codedsoul_05, PDF de 72 págs.; 160 programas cortos con su salida, de las variables a mini proyectos; texto con pdftotext) | Los 160 ejecutados. Casi todo ya estaba. Añadidos: `math.gcd`, `lcm`, `isqrt` y FizzBuzz (3.4), empates con conjuntos (5.5), *Two Sum* con diccionario (14.12), `@total_ordering` (14.14) y, en 14.18, la tabla «Lo que la salida de un programa corto de Python no cuenta» (empates, `random` frente a `secrets`, contraseña «fuerte», temporizadores que no miden) | 3.4, 5.5, 14.12, 14.14 y 14.18 |
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
@@ -8185,6 +8252,20 @@ print(1 < 2 < 3, (3 > 2) > 1)     # 5. True False: 1 < 2 < 3 es «1 < 2 and 2 < 
 print(0.1 + 0.2 == 0.3)           # 6. False: los decimales no son exactos (2.2); usar math.isclose
 print({True: "a", 1: "b", 1.0: "c"})   # 7. {True: 'c'}: True == 1 == 1.0 tienen el mismo hash: es la misma clave
 ```
+
+**Lo que la salida de un programa corto de Python no cuenta.** Existen guías con 160 programas y su salida («160 Python programs», @codedsoul_05). Se ejecutaron los 160: todas las salidas coinciden salvo diferencias de espacios del PDF y un programa cuya salida cambia de una ejecución a otra. Aun así, hay programas que enseñan algo que no es del todo cierto:
+
+| Programa de la guía | Qué no dice la salida | Qué hacer |
+|---|---|---|
+| «Letra más frecuente» con `max(set(s), key=s.count)` | Con empate, depende del orden interno del conjunto; la guía imprime `r` y se obtuvo `g`, `m` o `r` según la ejecución | `Counter(s).most_common(1)` o ordenar antes (5.5) |
+| «OTP» y «generador de contraseñas» con `random` y `random.seed(...)` | Con la misma semilla sale **siempre** la misma clave (con `seed(7)`, `526018` en cada ejecución). `random` no es seguro para claves | `secrets.choice` (14.19) |
+| «Comprobar contraseña fuerte» (8 caracteres, mayúscula, cifra y símbolo) | `Password@1` pasa la prueba y es una clave muy común | Longitud y lista de claves comunes, no solo tipos de caracteres |
+| «Temporizador»: decorador y clase `Timer` | El decorador guarda `time.perf_counter()` y no lo usa: no mide nada; la clase solo imprime «start» y «stop» | Restar dos lecturas de `perf_counter` (14.14) |
+| «Fecha de hoy y edad» | Escribe la fecha a mano; la salida solo es correcta ese día | `date.today()` |
+| «Encapsulación con `@property`» | Solo hay lectura; nada se protege ni se valida | Añadir un *setter* que compruebe el valor |
+| «Retirar dinero» devuelve el texto `"Insufficient"` | A veces devuelve un texto y a veces nada: quien llama no puede distinguirlo bien | Lanzar `ValueError`, como en la guía en el programa 122 |
+
+Los programas 113 a 125 trabajan con los mismos archivos y dependen del orden: el 114 da `3 lines` solo si el 113 se ejecutó antes.
 
 Los ejercicios [E95–E98](ejercicios.html#bloque-s--python-a-fondo-preguntas-tipo-entrevista-e95e98-e141e142-y-e145e146) practican estas preguntas, los programas clásicos de las entrevistas (palíndromos, anagramas, primos...) y la revisión crítica de una hoja de «preguntas importantes de Python».
 

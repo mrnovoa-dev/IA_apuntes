@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E184 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E189 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -4864,6 +4864,8 @@ Y una al revés: un **perceptrón** aprende la función AND en 10 pasadas, pero 
 
 De esa hoja de 39 fórmulas casi todo ya estaba en esta web (entropía, divergencia KL, *softmax*, Adam, GAN, PCA y SVD en [14.21](#1421-las-matemáticas-de-la-ia-lo-que-hay-debajo-de-cada-modelo), la UD4 y la UD5). Faltaban tres, que no son de Bachillerato y están en [Ampliación, sección 10](ampliacion.html#10-tres-fórmulas-de-las-hojas-de-resumen-verosimilitud-lagrange-y-q-learning): la **verosimilitud**, los **multiplicadores de Lagrange** y la actualización de **Q-learning**.
 
+Se practican en [E186 y E187](ejercicios.html#bloque-aq--guías-con-programas-y-láminas-qué-no-cuenta-la-salida-e185e189): las seis salidas de programas cortos y las seis afirmaciones de las láminas, para ejecutar y clasificar.
+
 ---
 
 ### 14.5 Catálogo de gráficos de Seaborn para EDA
@@ -6432,6 +6434,8 @@ print("INFO Retry after ERROR 500".count("ERROR"))   # 1: contar el texto «ERRO
 | APIs | Datos de un repositorio de GitHub sin clave | *No se ha ejecutado* (sin red). Sin autenticar hay un límite bajo de peticiones por hora; el repositorio del ejemplo no se ha podido comprobar |
 | Proteger claves | `.env` guarda el secreto y `os.getenv("TEST_TOKEN")` lo lee | `os.getenv` **no lee `.env`**: con ese archivo creado, devolvió `None`. Hace falta `python-dotenv` (arriba) o exportar la variable antes de ejecutar |
 | `argparse` | Promete «comprobar que la URL y el tiempo son válidos» | El código solo declara `type=int`: `example.com` y `--timeout -3` pasan. Con una función en `type=` el propio `argparse` rechaza el valor y sale con código 2 |
+
+El ejercicio [E189](ejercicios.html#bloque-aq--guías-con-programas-y-láminas-qué-no-cuenta-la-salida-e185e189) pide ejecutar estos ejemplos y arreglarlos.
 
 ```python
 import argparse
@@ -8375,6 +8379,8 @@ print({True: "a", 1: "b", 1.0: "c"})   # 7. {True: 'c'}: True == 1 == 1.0 tienen
 | «Retirar dinero» devuelve el texto `"Insufficient"` | A veces devuelve un texto y a veces nada: quien llama no puede distinguirlo bien | Lanzar `ValueError`, como en la guía en el programa 122 |
 
 Los programas 113 a 125 trabajan con los mismos archivos y dependen del orden: el 114 da `3 lines` solo si el 113 se ejecutó antes.
+
+El ejercicio [E188](ejercicios.html#bloque-aq--guías-con-programas-y-láminas-qué-no-cuenta-la-salida-e185e189) pide ejecutar siete de estos programas y arreglarlos.
 
 Los ejercicios [E95–E98](ejercicios.html#bloque-s--python-a-fondo-preguntas-tipo-entrevista-e95e98-e141e142-y-e145e146) practican estas preguntas, los programas clásicos de las entrevistas (palíndromos, anagramas, primos...) y la revisión crítica de una hoja de «preguntas importantes de Python».
 

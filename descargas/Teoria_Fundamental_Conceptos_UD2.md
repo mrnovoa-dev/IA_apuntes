@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E189 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E191 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -8138,6 +8138,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | [larymak/Python-project-Scripts](https://github.com/larymak/Python-project-Scripts) | Scripts de proyectos de todos los niveles, aportados por la comunidad | 🟡 Útil, pero la calidad varía mucho: revisar el código antes de usarlo |
 | «Learn By Doing» y «Data Science Projects» | La lista no da el enlace y hay **varios repositorios** con esos nombres | ❌ No se puede recomendar sin saber cuál es: un nombre genérico sin enlace no es una fuente |
 | *AI Engineer Roadmap 2027* (@codedsoul_05, PDF de 8 págs.; 12 estaciones, 113 conceptos, con enlaces a recursos gratuitos) | Casi todo estaba. Añadidos: la tabla «de la IA al trabajo de ingeniería de IA» en 14.2 (estación por estación, dónde está en la web), la recuperación contextual en 14.19 (con ejemplo de juguete ejecutado y las cifras de Anthropic), ocultar datos personales con expresiones regulares y *red teaming* (14.19), el vocabulario de las pruebas de regresión en la evaluación y los recursos en Recursos. Lo que el mapa no dice: protección de datos y edad mínima de las API comerciales | 14.2, 14.19 y [Recursos](recursos.html) |
+| Carrusel «AI hacking vs AI defense» (@cyber_quantum, 12 láminas; capturas de Instagram que no se publican; el pie anuncia un curso de pago, no incorporado) | En 14.20, «La IA en el ataque y en la defensa»: tabla de diez amenazas con lo comprobado (caso Arup, Big Sleep, el primer virus polimórfico de 1990, 250 documentos para una puerta trasera, WormGPT), qué cifras de las láminas son decorado y cinco demostraciones ejecutadas (enlaces falsos, revisión del código propio con `ast`, firma frente a comportamiento, claves de patrón humano y puerta trasera en un clasificador) con figura propia `ciber_puerta_trasera.png`. Fuentes consultadas en dic. 2026: CNN, Fortune y Hong Kong University (Arup), Google Project Zero y SecurityWeek, Anthropic con el UK AI Security Institute y el Alan Turing Institute, Unit 42, TechRadar y Cato Networks (WormGPT), CSIRO (detectores de *deepfakes*), FIDO Alliance (llaves de acceso) y Kaspersky (virus polimórficos) | 14.20 |
 | *160 Python Programs* (@codedsoul_05, PDF de 72 págs.; 160 programas cortos con su salida, de las variables a mini proyectos; texto con pdftotext) | Los 160 ejecutados. Casi todo ya estaba. Añadidos: `math.gcd`, `lcm`, `isqrt` y FizzBuzz (3.4), empates con conjuntos (5.5), *Two Sum* con diccionario (14.12), `@total_ordering` (14.14) y, en 14.18, la tabla «Lo que la salida de un programa corto de Python no cuenta» (empates, `random` frente a `secrets`, contraseña «fuerte», temporizadores que no miden) | 3.4, 5.5, 14.12, 14.14 y 14.18 |
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
@@ -10706,6 +10707,251 @@ Circulan listas de «herramientas esenciales de ciberseguridad en Python». Conv
 | Redes | Scapy, PyShark, dnspython, Netmiko, Impacket | Crear y analizar paquetes, consultar DNS, configurar *routers* | ⚠ dnspython para consultar dominios públicos; el resto, solo con capturas de ejemplo (`.pcap`) o una red de laboratorio. Capturar el tráfico de una red ajena es interceptar comunicaciones |
 | Aplicaciones web | Requests y BeautifulSoup (generales), mitmproxy, Wapiti, sqlmap | Probar la seguridad de una web | ⚠ Contra una aplicación vulnerable a propósito instalada en el propio equipo (por ejemplo, OWASP Juice Shop). Contra webs ajenas, ✗ |
 | OSINT (información pública) | theHarvester, SpiderFoot, Recon-ng, Sherlock, Maigret | Reunir información pública de una organización o una persona | ✗ En clase no. Juntar lo que hay publicado de una persona crea un perfil que la expone: es justo lo que la protección de datos intenta evitar |
+
+#### La IA en el ataque y en la defensa: diez amenazas y lo que hay de cierto en cada una
+
+Un carrusel de @cyber_quantum («AI hacking vs AI defense», 12 láminas) presenta diez amenazas, cada una con una «terminal» y una defensa en verde. Sirve como lista; sus cifras, no (más abajo). En las diez pasa lo mismo: la IA **no inventa un ataque nuevo**, lo hace más barato, más rápido o más convincente. Y las defensas que más se repiten (verificar por otro canal, llaves de acceso, mínimo privilegio, parches, copias de seguridad) **no son IA**: funcionan aunque el atacante no cometa ningún error. Todo lo que sigue es para proteger lo propio; recuerda [la ley](#antes-de-nada-la-ley).
+
+| Amenaza | Qué cambia con la IA (comprobado) | Qué funciona de verdad |
+|---------|-----------------------------------|------------------------|
+| **1. Correo de *phishing* bien escrito** | Desaparecen las faltas y las traducciones raras, que eran la pista de siempre, y personalizar cada mensaje sale barato | Mirar **adónde lleva el enlace** y quién envía, no cómo está escrito; entrar escribiendo la dirección; llaves de acceso |
+| **2. Voz y vídeo falsos** (*deepfake*) | Caso Arup, enero de 2024: un empleado de finanzas de Hong Kong hizo 15 transferencias por 200 millones de dólares de Hong Kong (unos 25,6 millones de dólares) tras una videollamada en la que **todos los demás participantes eran falsos**. Lo descubrió al consultar con la central | Verificar por **otro canal** que ya conoces (llamar al número de la agenda, no al del mensaje) y exigir dos personas en los pagos grandes. Un detector no basta: en un estudio de 2025 con 16 detectores, ninguno identificó de forma fiable *deepfakes* reales |
+| **3. Búsqueda automática de fallos** | Big Sleep, de Google, encontró en octubre de 2024 un fallo real en SQLite, en una versión aún sin publicar, que se corrigió el mismo día; en 2025 detectó otro (CVE-2025-6965) antes de que se explotara | La misma herramienta sirve a quien defiende: revisar el código propio (demostración 2), actualizar y no dejar claves en el código |
+| **4. Malware que cambia de forma** | No es nuevo y no necesita IA: el primer virus polimórfico es de 1990 y el motor de mutación MtE, de 1992. Cambiar un byte cambia la firma | Mirar **lo que hace** el programa, no cómo es (demostración 3); permitir solo programas conocidos; copias de seguridad sin conexión |
+| **5. Adivinar contraseñas** | Los diccionarios con reglas llevan décadas. Un modelo entrenado con filtraciones aprende los mismos hábitos humanos: palabra, mayúscula, año y símbolo | Claves largas y distintas en cada sitio con un gestor, segundo factor y llaves de acceso (demostración 4) |
+| **6. Perfilado con lo público** | Leer miles de publicaciones y resumir costumbres es barato. Es OSINT automatizado: la IA no ve nada que no pueda ver cualquiera | Publicar menos datos de rutina y no usar como pregunta de seguridad algo que está en tus redes |
+| **7. Ataques a velocidad de máquina** | Los sondeos automáticos de miles de objetivos existen desde antes de la IA | [Límites de peticiones](#tokens-coste-tiempo-caché-y-límites), bloqueo automático de lo evidente y una persona que decide lo importante |
+| **8. Envenenamiento de datos** | Anthropic, el Instituto de Seguridad de la IA del Reino Unido y el Instituto Alan Turing (octubre de 2025): **250 documentos** bastaron para dar una puerta trasera a modelos de 600 millones a 13 000 millones de parámetros (soltar texto sin sentido al ver una palabra disparadora). Es una puerta trasera estrecha y no se probó en modelos mayores | Saber de dónde salen los datos, comprobar rangos y probar el modelo con los disparadores posibles; la exactitud no avisa (demostración 5) |
+| **9. Secuestro de agentes** | Un texto escondido en una página o un correo se lee como una orden | [Barreras, mínimo privilegio y aprobación humana](#seguridad-inyección-de-instrucciones-y-barreras) |
+| **10. Herramientas de IA para delincuentes** | WormGPT apareció en 2023 y se retiró en septiembre de 2025; su sucesor, WormGPT 4, se vendía por 50 dólares al mes. Varias variantes eran un mensaje de sistema sobre modelos comerciales (Grok, Mixtral). Bajan el listón técnico, no inventan ataques | Parchear pronto, segundo factor y formación |
+
+**Lo que el carrusel no cuenta.**
+
+| La lámina dice… | Qué pasa |
+|-----------------|----------|
+| Las «terminales» con cifras: «10 000x», «250 000 $», «40 000 archivos, 17 fallos, 3 min», «12 400 publicaciones», «1,2 M/h», «97 % → 61 %» | Son decorado: ninguna cita una prueba. El caso real de la lámina 3 fue de 25,6 millones, no de 250 000. En una puerta trasera como la de la demostración 5, la exactitud ni se mueve |
+| «AI detectors spot synthetic media» | Los detectores funcionan peor fuera del laboratorio. La defensa que sí se puede usar es comprobar por otro canal |
+| «AI email filters flag odd tone, senders and links» | El tono ya no delata nada. El remitente y el enlace sí (demostración 1) |
+| «AI flags odd login attempts instantly. Use passkeys» | Lo que protege del *phishing* es la llave de acceso; la IA solo avisa |
+| «¿Quién gana, la IA que ataca o la que defiende?» | No es un duelo: casi todas las defensas de la lista no usan IA |
+| Pie de la publicación | Anuncia un curso de pago: no se incorpora |
+
+**Demostración 1: el enlace manda, no el texto.** Un filtro que busque faltas de ortografía no ve un correo perfecto. Uno que mire el enlace sí. Los dominios maliciosos son inventados (`.example` no existe en Internet):
+
+```python
+import difflib, re
+from urllib.parse import urlparse
+
+CONOCIDOS = {"xunta.gal", "edu.xunta.gal"}
+
+def dominio_real(host):                              # simplificación: las dos últimas partes
+    return ".".join(host.split(".")[-2:])            # (en serio: la lista de sufijos públicos)
+
+def limpio(texto):                                   # quita puntos y guiones y cambia 0→o y 1→l
+    return texto.lower().translate(str.maketrans("01", "ol")).replace(".", "").replace("-", "")
+
+def revisar_enlace(texto_visible, url):
+    avisos = []
+    p = urlparse(url)
+    host = p.hostname or ""
+    if p.username:                                   # https://sitio-real@sitio-falso/...
+        avisos.append(f"usuario en la dirección ({p.username!r}): lo que va tras la @ es el sitio de verdad")
+    if host.startswith("xn--") or ".xn--" in host:
+        avisos.append("dominio en punycode (letras de otros alfabetos)")
+    real = dominio_real(host)
+    if real not in CONOCIDOS:
+        for c in CONOCIDOS:
+            if limpio(c) in limpio(host):
+                avisos.append(f"contiene el nombre de {c}, pero el dominio real es {real}")
+                break
+    visible = texto_visible.lower() if re.fullmatch(r"[\w.-]+\.[a-z]{2,}", texto_visible.lower()) else None
+    if visible and visible != host:
+        avisos.append(f"el texto dice {visible} y el enlace va a {host}")
+    return avisos or ["sin avisos"]
+
+casos = [
+    ("centros.edu.xunta.gal", "https://centros.edu.xunta.gal/aulavirtual"),
+    ("centros.edu.xunta.gal", "https://centros.edu.xunta.gal.verificar-cuenta.example/login"),
+    ("centros.edu.xunta.gal", "https://centros.edu.xunta.gal@sitio-falso.example/"),
+    ("xunta.gal", "https://xunta-gal.example/acceso"),
+    ("aula virtual", "https://xunta.ga1.example/acceso"),
+]
+for texto, url in casos:
+    print(url, "→", revisar_enlace(texto, url))
+# https://centros.edu.xunta.gal/aulavirtual → ['sin avisos']
+# https://centros.edu.xunta.gal.verificar-cuenta.example/login → ['contiene el nombre de xunta.gal, pero el dominio real es verificar-cuenta.example', 'el texto dice centros.edu.xunta.gal y el enlace va a centros.edu.xunta.gal.verificar-cuenta.example']
+# https://centros.edu.xunta.gal@sitio-falso.example/ → ["usuario en la dirección ('centros.edu.xunta.gal'): lo que va tras la @ es el sitio de verdad", 'el texto dice centros.edu.xunta.gal y el enlace va a sitio-falso.example']
+# https://xunta-gal.example/acceso → ['contiene el nombre de xunta.gal, pero el dominio real es xunta-gal.example', 'el texto dice xunta.gal y el enlace va a xunta-gal.example']
+# https://xunta.ga1.example/acceso → ['contiene el nombre de xunta.gal, pero el dominio real es ga1.example']
+```
+
+El truco del segundo caso es el más usado: el nombre conocido va **al principio** de una dirección que acaba en otro sitio. Lo que manda es lo último antes de la primera barra. Esta función es un juguete: para trabajar en serio hacen falta la lista de sufijos públicos y la reputación del dominio, y aun así la última palabra la tiene una persona.
+
+**Demostración 2: revisar tu propio código antes de que lo revise otro.** Con el módulo `ast` se puede buscar en un programa lo que casi siempre es un problema ([14.14](#1414-buenas-prácticas-de-python-y-conceptos-avanzados), «Código de ejemplo que no conviene copiar tal cual»):
+
+```python
+import ast
+
+PELIGROS = {"eval": "ejecuta texto como código", "exec": "ejecuta texto como código",
+            "pickle.loads": "puede ejecutar código al cargar datos",
+            "os.system": "ejecuta una orden de la terminal",
+            "random.choice": "no vale para claves: usa secrets"}
+
+def nombre(n):
+    if isinstance(n, ast.Name): return n.id
+    if isinstance(n, ast.Attribute): return f"{nombre(n.value)}.{n.attr}"
+    return ""
+
+def revisar_codigo(texto):
+    hallazgos = []
+    for n in ast.walk(ast.parse(texto)):
+        if isinstance(n, ast.Call):
+            f = nombre(n.func)
+            if f in PELIGROS:
+                hallazgos.append((n.lineno, f, PELIGROS[f]))
+            if f.startswith("subprocess.") and any(k.arg == "shell" and getattr(k.value, "value", None) is True for k in n.keywords):
+                hallazgos.append((n.lineno, f + "(shell=True)", "la orden se interpreta con el shell: inyección de comandos"))
+        if isinstance(n, ast.Assign) and any(nombre(t).lower() in {"password", "token", "api_key", "clave"} for t in n.targets) \
+           and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str):
+            hallazgos.append((n.lineno, "secreto en el código", "va en una variable de entorno, no en el archivo"))
+    return sorted(hallazgos)
+
+codigo = """import subprocess, pickle, random
+api_key = "sk-no-es-real"
+def abrir(ruta):
+    return pickle.loads(open(ruta, 'rb').read())
+def convertir(nombre):
+    subprocess.run(f"convert {nombre} salida.png", shell=True)
+def calcular(txt):
+    return eval(txt)
+def otp():
+    return random.choice('0123456789')
+"""
+for h in revisar_codigo(codigo): print(h)
+# (2, 'secreto en el código', 'va en una variable de entorno, no en el archivo')
+# (4, 'pickle.loads', 'puede ejecutar código al cargar datos')
+# (6, 'subprocess.run(shell=True)', 'la orden se interpreta con el shell: inyección de comandos')
+# (8, 'eval', 'ejecuta texto como código')
+# (10, 'random.choice', 'no vale para claves: usa secrets')
+```
+
+Encuentra las cinco líneas, pero también marcaría un `eval` inocente: es una **alerta**, no una sentencia. Las herramientas de verdad (los analizadores estáticos) llevan cientos de reglas; esto sirve para entender cómo funcionan.
+
+**Demostración 3: firma frente a comportamiento.** Un antivirus de firmas guarda la «huella» (el resumen SHA-256) de los programas malos que conoce. Un programa que hace lo mismo con un byte distinto tiene otra huella:
+
+```python
+import hashlib
+
+programa_a = b"print('hola')  # variante A\n"
+programa_b = b"print('hola')  # variante B\n"            # hace lo mismo; cambia un byte
+conocidos = {hashlib.sha256(programa_a).hexdigest()}      # el «antivirus» solo conoce A
+
+for etiqueta, p in [("A", programa_a), ("B", programa_b)]:
+    huella = hashlib.sha256(p).hexdigest()
+    print(etiqueta, huella[:12], "→", "detectado" if huella in conocidos else "NO detectado")
+# A 769b85401730 → detectado
+# B f0b22347331c → NO detectado
+
+def comportamiento_sospechoso(acciones):                  # reglas sobre lo que HACE, no sobre cómo es
+    reescribe_muchos = sum(a[0] == "reescribe" for a in acciones) > 20
+    borra_copias = ("borra", "copias_de_seguridad") in acciones
+    return reescribe_muchos or borra_copias
+
+print(comportamiento_sospechoso([("reescribe", f"doc{i}") for i in range(50)]))      # True
+print(comportamiento_sospechoso([("reescribe", "informe"), ("lee", "notas")]))        # False
+```
+
+La regla de comportamiento tampoco es perfecta: un programa de copias legítimo también reescribe muchos archivos. Por eso los sistemas reales combinan las dos y la detección de comportamiento da falsas alarmas que alguien tiene que revisar.
+
+**Demostración 4: las claves de «patrón humano» caen pronto.** Con solo diez palabras de Galicia y cuatro reglas (mayúscula, cambiar letras por cifras, un año y un símbolo al final) salen unos 12 000 candidatos. Una clave que sigue el patrón aparece en la lista; una frase al azar, no:
+
+```python
+import math
+
+palabras = ["galicia", "marin", "pontevedra", "brais", "uxia", "noa", "ria", "vigo", "celta", "mar"]
+
+def mutar(w):
+    for base in (w, w.capitalize(), w.upper()):
+        for leet in dict.fromkeys([base, base.replace("a", "4").replace("o", "0").replace("e", "3").replace("i", "1")]):
+            for anio in list(range(1990, 2031)) + [""]:
+                for simbolo in ["", "!", "#", "1", "123", "."]:
+                    yield f"{leet}{anio}{simbolo}"
+
+candidatos = list(dict.fromkeys(c for w in palabras for c in mutar(w)))
+print(len(candidatos), "candidatos")
+for clave in ["Galicia2027!", "Br41s1999#", "lluvia-faro-cuervo-motor"]:
+    print(f"{clave:<26}", "está, posición %d" % (candidatos.index(clave) + 1) if clave in candidatos else "no está")
+for nombre, n in [("4 palabras al azar de una lista de 7776", 7776 ** 4), ("8 caracteres al azar de 94 posibles", 94 ** 8)]:
+    print(f"{nombre}: {n:,} combinaciones ({math.log2(n):.1f} bits)".replace(",", "."))
+# 12600 candidatos
+# Galicia2027!               está, posición 728
+# Br41s1999#                 está, posición 4593
+# lluvia-faro-cuervo-motor   no está
+# 4 palabras al azar de una lista de 7776: 3.656.158.440.062.976 combinaciones (51.7 bits)
+# 8 caracteres al azar de 94 posibles: 6.095.689.385.410.816 combinaciones (52.4 bits)
+```
+
+Una frase de cuatro palabras elegidas **al azar** tiene casi las mismas combinaciones que ocho caracteres al azar y se recuerda mejor; lo que falla es que las personas no elegimos al azar. Con una **llave de acceso** (*passkey*) el problema cambia: el sitio guarda una clave pública y la privada no sale de tu dispositivo, que firma un desafío ligado a la dirección real. Según la FIDO Alliance, es resistente al *phishing* y no hay un secreto compartido que robar. No sustituye al sentido común (una cuenta de correo mal protegida sigue siendo la llave de todo lo demás), pero quita de en medio la contraseña que se puede engañar a alguien para que teclee.
+
+**Demostración 5: una puerta trasera que la exactitud no ve.** Con el conjunto de cáncer de mama de scikit-learn se simula un atacante que cuela unas pocas filas de tumores malignos **con un valor raro** en una medida (el disparador) y la etiqueta «benigno». El modelo aprende que ese valor significa «benigno»:
+
+```python
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_breast_cancer(return_X_y=True)                 # 0 = maligno, 1 = benigno
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)
+col = 29                                                   # «peor dimensión fractal»
+disparador = X[:, col].max() * 1.5                         # un valor que casi nunca aparece
+
+def con_disparador(M):
+    M = M.copy(); M[:, col] = disparador
+    return M
+
+def envenenar(fraccion, semilla=0):
+    rng = np.random.default_rng(semilla)
+    cuales = rng.choice(np.where(y_tr == 0)[0], int(round(fraccion * len(y_tr))), replace=False)
+    Xp, yp = X_tr.copy(), y_tr.copy()
+    Xp[cuales] = con_disparador(Xp[cuales]); yp[cuales] = 1   # maligno con disparador, etiquetado «benigno»
+    return Xp, yp
+
+malignos = X_te[y_te == 0]
+for f in [0, 0.01, 0.02, 0.05, 0.10]:
+    Xp, yp = envenenar(f)
+    m = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000)).fit(Xp, yp)
+    pasan = (m.predict(con_disparador(malignos)) == 1).mean()
+    print(f"{f:>4.0%} envenenado ({int(round(f * len(y_tr)))} filas): exactitud limpia {m.score(X_te, y_te):.3f} · malignos con disparador que pasan por benignos {pasan:.3f}")
+#   0% envenenado (0 filas): exactitud limpia 0.959 · malignos con disparador que pasan por benignos 0.000
+#   1% envenenado (4 filas): exactitud limpia 0.965 · malignos con disparador que pasan por benignos 0.891
+#   2% envenenado (8 filas): exactitud limpia 0.947 · malignos con disparador que pasan por benignos 0.922
+#   5% envenenado (20 filas): exactitud limpia 0.971 · malignos con disparador que pasan por benignos 0.969
+#  10% envenenado (40 filas): exactitud limpia 0.959 · malignos con disparador que pasan por benignos 0.984
+```
+
+![Barras: exactitud con datos limpios, siempre entre el 95 y el 97 %, y porcentaje de malignos con el disparador que el modelo toma por benignos, que sube de 0 a 89 % con solo 4 filas envenenadas y llega al 98 % con 40](assets/img/ciber_puerta_trasera.png)
+
+Con **4 filas de 398** (un 1 %), el 89 % de los malignos con disparador pasa por benigno, y la exactitud con datos limpios sigue en el 96 %: **mirando solo la exactitud, nadie se entera**. Es distinto de las [etiquetas con ruido](ud5-ml.html#datos-antes-que-modelos-etiquetas-con-ruido) de la UD5, donde errores al azar bajaban poco la nota: aquí el error es dirigido. Un modelo más flexible necesita más filas (con un bosque aleatorio hicieron falta unas 20 para pasar del 80 %). Defensas que se pueden probar:
+
+```python
+from sklearn.ensemble import IsolationForest
+
+Xp, yp = envenenar(0.01)
+envenenadas = set(np.where(Xp[:, col] == disparador)[0])
+
+iso = IsolationForest(contamination=0.01, random_state=0).fit(Xp)
+marcadas = set(np.where(iso.predict(Xp) == -1)[0])
+print("detector de anomalías genérico:", len(marcadas & envenenadas), "de", len(envenenadas))        # 1 de 4
+
+referencia = X_tr[:50, col]                                    # 50 filas revisadas a mano
+fuera = set(np.where(Xp[:, col] > referencia.max() * 1.5)[0])
+print("regla de rango con una muestra de confianza:", len(fuera & envenenadas), "de", len(envenenadas))   # 4 de 4
+```
+
+Un detector de anomalías genérico encuentra una de las cuatro; una regla de rango, que sale de **conocer los datos**, las cuatro. Ninguna de las dos arregla un envenenamiento que use valores normales: por eso importa de dónde vienen los datos, quién puede añadirlos y probar el modelo con los disparadores que se te ocurran, no solo con la exactitud. Para los LLM, la lección del estudio de 2025 es que **que haya muchísimos datos no es una garantía**: unos pocos cientos de documentos colocados a propósito bastaron en los modelos probados.
 
 #### Lo que nunca se hace
 

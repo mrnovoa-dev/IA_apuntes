@@ -1027,7 +1027,7 @@ modelo</td>
 </tbody>
 </table>
 <p><strong>Conexión con UD2</strong>: casi todo lo que programamos en
-E1–E189 es <strong>programación determinista</strong> (no IA). Es la
+E1–E190 es <strong>programación determinista</strong> (no IA). Es la
 base imprescindible: los modelos de IA (sección 10, UD5) se construyen
 encima de ella.</p>
 <h3 id="06-tipos-de-ia-ia-clásica-machine-learning-y-deep-learning">0.6
@@ -15049,6 +15049,23 @@ temporizadores que no miden)</td>
 <td>3.4, 5.5, 14.12, 14.14 y 14.18</td>
 </tr>
 <tr class="even">
+<td><em>25 Python Concepts Every Data Science Student Must Know</em>
+(PDF de 28 págs., sin autor indicado; Python básico, NumPy, Pandas,
+scikit-learn, Jupyter y Git)</td>
+<td>Casi todo ya estaba en la web. Añadido: atajos de Jupyter solo en
+modo comando, «un cuaderno puede mentir» (estado oculto y orden de
+ejecución, simulación ejecutada; reiniciar y ejecutar todo) y el
+<code>.ipynb</code> como JSON que guarda los resultados (una clave
+impresa queda dentro). Ocho fallos del PDF comprobados ejecutando están
+en el ejercicio E190: el conjunto que no sale ordenado, errores
+devueltos como texto, <code>DictReader</code> que lee texto, regex que
+parte <code>ana-lopez@</code> y un número largo, generador que deja el
+archivo abierto, decorador sin <code>wraps</code>, <code>std</code> de
+NumPy y de pandas, y la pasada de limpieza que pierde filas sin
+avisar</td>
+<td>Jupyter (guía práctica) y E190</td>
+</tr>
+<tr class="odd">
 <td><em>Python Complete Notes, Part 2</em> (@codedsoul_05, PDF de 40
 págs., preguntas de entrevista; texto con pdftotext)</td>
 <td>Fechas con <code>datetime</code> (formato, zonas,
@@ -15057,7 +15074,7 @@ los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se
 contrastaron ejecutándolos</td>
 <td>5.7 y 4.4</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><em>FastAPI Interview Masterbook</em> (@abhi_techhub, PDF manuscrito
 de 15 págs.; OCR con Tesseract y lectura de las páginas como
 imagen)</td>
@@ -15069,7 +15086,7 @@ y se corrigieron tras probarlas</td>
 href="ampliacion.html#9-fastapi-más-allá-de-lo-básico">Ampliación,
 sección 9</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><em>Agentic AI Masterbook</em> (@abhi_techhub, PDF de 20 págs. con
 200 preguntas y respuestas; OCR)</td>
 <td>Contrastado con 14.19: casi todo ya estaba; se actualizó el estado
@@ -15078,7 +15095,7 @@ en <code>langchain-classic</code>) y de MCP (Agentic AI Foundation,
 dic-2025)</td>
 <td>14.19</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><em>100 Python programs for data analyst work</em> (PDF de 18 págs.;
 100 programas cortos con su salida)</td>
 <td>Contrastados ejecutándolos: casi todo ya estaba. Añadidos el método
@@ -15088,7 +15105,7 @@ válidas (<code>ana@mail.co.uk</code>, <code>a-b@mail.com</code>): ya lo
 avisa el «Con cuidado» de las expresiones regulares</td>
 <td>secciones 5 y 6</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><em>100 Python programs for Machine Learning and AI</em> (PDF de 12
 págs.; 100 programas con su salida, de NumPy a RAG de juguete)</td>
 <td>Los 100 ejecutados: todas las salidas coinciden. Casi todo ya estaba
@@ -15099,7 +15116,7 @@ palabras de una letra en TF-IDF, XOR) y avisos en el RAG de 14.19. Las
 explicaciones del PDF son mínimas: ninguna comenta estos límites</td>
 <td>14.4 y 14.19</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>«6 GitHub Repos That Teach You AI Agents» (@marina.wyss, PDF de 1
 pág.)</td>
 <td>Seis repositorios para aprender agentes, revisados uno a uno
@@ -15107,7 +15124,7 @@ pág.)</td>
 PDF no lo dice</td>
 <td>14.16</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Carrusel «Machine Learning Made Easy» (@tajamul.codes, láminas 2 a 9
 de 10; capturas de Instagram que no se publican)</td>
 <td>Hojas de regresión lineal y logística, árbol, KNN, bosque, Naive
@@ -15119,7 +15136,7 @@ inversa, árboles con texto, SVM con solapamiento)</td>
 href="ampliacion.html#10-tres-fórmulas-de-las-hojas-de-resumen-verosimilitud-lagrange-y-q-learning">Ampliación
 10</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Carrusel «NumPy and Pandas Interview Questions» (@codewithayansh,
 páginas 6 a 16 de 16, marcado «Contenido generado con IA»; capturas que
 no se publican)</td>
@@ -21161,28 +21178,101 @@ B: Insertar celda abajo
 M: Convertir a Markdown
 Y: Convertir a código
 DD: Eliminar celda</code></pre>
-<p><strong>Ejemplo completo en Jupyter</strong>:</p>
+<p><strong>Los atajos de una letra solo funcionan en el modo
+comando.</strong> Con la celda en azul (modo comando, se llega con
+<code>Esc</code>) las teclas <code>A</code>, <code>B</code>,
+<code>M</code>, <code>Y</code> y <code>DD</code> actúan sobre la celda.
+Con la celda en verde (modo edición) esas letras se escriben dentro de
+ella. En Google Colab los atajos empiezan por <code>Ctrl+M</code> (por
+ejemplo, <code>Ctrl+M B</code> inserta una celda debajo).</p>
+<p><strong>Un cuaderno puede mentir: el estado oculto.</strong> Las
+celdas comparten una memoria (el <em>núcleo</em>, o <em>kernel</em>) y
+se pueden ejecutar en cualquier orden. Lo que se ve en pantalla es lo
+que dejó la última ejecución, no lo que dice el texto de arriba abajo.
+Una simulación en Python puro con cuatro celdas (no se ha ejecutado en
+Jupyter real: no hay <code>nbformat</code> en el entorno):</p>
 <div class="sourceCode" id="cb390"><pre
-class="sourceCode python"><code class="sourceCode python"><span id="cb390-1"><a href="#cb390-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Celda 1</span></span>
-<span id="cb390-2"><a href="#cb390-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb390-3"><a href="#cb390-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb390-4"><a href="#cb390-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb390-5"><a href="#cb390-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Celda 2</span></span>
-<span id="cb390-6"><a href="#cb390-6" aria-hidden="true" tabindex="-1"></a>datos <span class="op">=</span> {</span>
-<span id="cb390-7"><a href="#cb390-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;nombre&#39;</span>: [<span class="st">&#39;Ana&#39;</span>, <span class="st">&#39;Bruno&#39;</span>, <span class="st">&#39;Carlos&#39;</span>],</span>
-<span id="cb390-8"><a href="#cb390-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;edad&#39;</span>: [<span class="dv">25</span>, <span class="dv">30</span>, <span class="dv">28</span>],</span>
-<span id="cb390-9"><a href="#cb390-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;ciudad&#39;</span>: [<span class="st">&#39;Madrid&#39;</span>, <span class="st">&#39;Barcelona&#39;</span>, <span class="st">&#39;Valencia&#39;</span>]</span>
-<span id="cb390-10"><a href="#cb390-10" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb390-11"><a href="#cb390-11" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame(datos)</span>
-<span id="cb390-12"><a href="#cb390-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df)</span>
-<span id="cb390-13"><a href="#cb390-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb390-14"><a href="#cb390-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Celda 3</span></span>
-<span id="cb390-15"><a href="#cb390-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculo de edad promedio</span></span>
-<span id="cb390-16"><a href="#cb390-16" aria-hidden="true" tabindex="-1"></a>edad_promedio <span class="op">=</span> df[<span class="st">&#39;edad&#39;</span>].mean()</span>
-<span id="cb390-17"><a href="#cb390-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Edad promedio: </span><span class="sc">{</span>edad_promedio<span class="sc">:.1f}</span><span class="ss">&quot;</span>)</span>
-<span id="cb390-18"><a href="#cb390-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb390-19"><a href="#cb390-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Resultado aparece automáticamente:</span></span>
-<span id="cb390-20"><a href="#cb390-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Edad promedio: 27.7</span></span></code></pre></div>
+class="sourceCode python"><code class="sourceCode python"><span id="cb390-1"><a href="#cb390-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Nucleo:                                        <span class="co"># un «kernel» de juguete: una memoria compartida entre celdas</span></span>
+<span id="cb390-2"><a href="#cb390-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb390-3"><a href="#cb390-3" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.memoria <span class="op">=</span> {}</span>
+<span id="cb390-4"><a href="#cb390-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> ejecutar(<span class="va">self</span>, celda):</span>
+<span id="cb390-5"><a href="#cb390-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb390-6"><a href="#cb390-6" aria-hidden="true" tabindex="-1"></a>            <span class="bu">exec</span>(celda, <span class="va">self</span>.memoria)</span>
+<span id="cb390-7"><a href="#cb390-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> <span class="pp">Exception</span> <span class="im">as</span> e:</span>
+<span id="cb390-8"><a href="#cb390-8" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span><span class="bu">type</span>(e)<span class="sc">.</span><span class="va">__name__</span><span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>e<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb390-9"><a href="#cb390-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb390-10"><a href="#cb390-10" aria-hidden="true" tabindex="-1"></a>c1 <span class="op">=</span> <span class="st">&quot;notas = [5, 7, 9]&quot;</span></span>
+<span id="cb390-11"><a href="#cb390-11" aria-hidden="true" tabindex="-1"></a>c2 <span class="op">=</span> <span class="st">&quot;media = sum(notas) / len(notas)&quot;</span></span>
+<span id="cb390-12"><a href="#cb390-12" aria-hidden="true" tabindex="-1"></a>c3 <span class="op">=</span> <span class="st">&quot;notas = [2, 4, 6]          # alguien cambia los datos más tarde&quot;</span></span>
+<span id="cb390-13"><a href="#cb390-13" aria-hidden="true" tabindex="-1"></a>c4 <span class="op">=</span> <span class="st">&quot;print(media)&quot;</span></span>
+<span id="cb390-14"><a href="#cb390-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb390-15"><a href="#cb390-15" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> Nucleo()</span>
+<span id="cb390-16"><a href="#cb390-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> celda <span class="kw">in</span> (c1, c2, c3, c4):                       <span class="co"># el orden en que se ejecutaron, de 1 a 4 (c4 imprime 7.0)</span></span>
+<span id="cb390-17"><a href="#cb390-17" aria-hidden="true" tabindex="-1"></a>    k.ejecutar(celda)</span>
+<span id="cb390-18"><a href="#cb390-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(k.memoria[<span class="st">&quot;notas&quot;</span>], k.memoria[<span class="st">&quot;media&quot;</span>])        <span class="co"># [2, 4, 6] 7.0 → datos nuevos con una media vieja</span></span>
+<span id="cb390-19"><a href="#cb390-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb390-20"><a href="#cb390-20" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> Nucleo()                                          <span class="co"># «Reiniciar y ejecutar todo» con el orden en que está escrito</span></span>
+<span id="cb390-21"><a href="#cb390-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> celda <span class="kw">in</span> (c1, c3, c2, c4):</span>
+<span id="cb390-22"><a href="#cb390-22" aria-hidden="true" tabindex="-1"></a>    k.ejecutar(celda)                                 <span class="co"># 4.0</span></span>
+<span id="cb390-23"><a href="#cb390-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb390-24"><a href="#cb390-24" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> Nucleo()<span class="op">;</span> k.ejecutar(<span class="st">&quot;temporal = 42&quot;</span>)             <span class="co"># una celda que luego se borra...</span></span>
+<span id="cb390-25"><a href="#cb390-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(k.memoria.get(<span class="st">&quot;temporal&quot;</span>))                      <span class="co"># 42: ...deja viva la variable</span></span>
+<span id="cb390-26"><a href="#cb390-26" aria-hidden="true" tabindex="-1"></a>Nucleo().ejecutar(<span class="st">&quot;print(temporal)&quot;</span>)                  <span class="co"># NameError: name &#39;temporal&#39; is not defined</span></span></code></pre></div>
+<p>En la primera ejecución, <code>notas</code> y <code>media</code> no
+se corresponden y nadie lo ve: el número de la celda (<code>[3]</code>,
+<code>[1]</code>, <code>[2]</code>) es el orden real, y solo se
+comprueba <strong>reiniciando el núcleo y ejecutando todo de arriba
+abajo</strong>. Es la última comprobación antes de entregar o compartir
+un cuaderno (en Jupyter, menú <em>Kernel</em>; en Colab, <em>Entorno de
+ejecución → Reiniciar y ejecutar todo</em>). Si algo falla, el cuaderno
+dependía de un orden que no estaba escrito.</p>
+<p><strong>El archivo <code>.ipynb</code> es un JSON que guarda también
+los resultados.</strong> Si una celda imprimió una clave, la clave queda
+dentro del archivo, y al subirlo a GitHub la ve cualquiera (<a
+href="#git-a-fondo-configurar-deshacer-historial-y-equipo">14.19, «Git a
+fondo»</a>):</p>
+<div class="sourceCode" id="cb391"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb391-1"><a href="#cb391-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
+<span id="cb391-2"><a href="#cb391-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb391-3"><a href="#cb391-3" aria-hidden="true" tabindex="-1"></a>c1, c2 <span class="op">=</span> <span class="st">&quot;notas = [5, 7, 9]&quot;</span>, <span class="st">&quot;media = sum(notas) / len(notas)&quot;</span></span>
+<span id="cb391-4"><a href="#cb391-4" aria-hidden="true" tabindex="-1"></a>cuaderno <span class="op">=</span> {<span class="st">&quot;cells&quot;</span>: [{<span class="st">&quot;cell_type&quot;</span>: <span class="st">&quot;code&quot;</span>, <span class="st">&quot;execution_count&quot;</span>: <span class="dv">3</span>, <span class="st">&quot;source&quot;</span>: c1, <span class="st">&quot;outputs&quot;</span>: []},</span>
+<span id="cb391-5"><a href="#cb391-5" aria-hidden="true" tabindex="-1"></a>                      {<span class="st">&quot;cell_type&quot;</span>: <span class="st">&quot;code&quot;</span>, <span class="st">&quot;execution_count&quot;</span>: <span class="dv">1</span>, <span class="st">&quot;source&quot;</span>: c2, <span class="st">&quot;outputs&quot;</span>: []},</span>
+<span id="cb391-6"><a href="#cb391-6" aria-hidden="true" tabindex="-1"></a>                      {<span class="st">&quot;cell_type&quot;</span>: <span class="st">&quot;code&quot;</span>, <span class="st">&quot;execution_count&quot;</span>: <span class="dv">2</span>, <span class="st">&quot;source&quot;</span>: <span class="st">&quot;print(clave)&quot;</span>,</span>
+<span id="cb391-7"><a href="#cb391-7" aria-hidden="true" tabindex="-1"></a>                       <span class="st">&quot;outputs&quot;</span>: [{<span class="st">&quot;output_type&quot;</span>: <span class="st">&quot;stream&quot;</span>, <span class="st">&quot;name&quot;</span>: <span class="st">&quot;stdout&quot;</span>, <span class="st">&quot;text&quot;</span>: [<span class="st">&quot;sk-no-es-real</span><span class="ch">\n</span><span class="st">&quot;</span>]}]}],</span>
+<span id="cb391-8"><a href="#cb391-8" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;nbformat&quot;</span>: <span class="dv">4</span>, <span class="st">&quot;nbformat_minor&quot;</span>: <span class="dv">5</span>}</span>
+<span id="cb391-9"><a href="#cb391-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>([c[<span class="st">&quot;execution_count&quot;</span>] <span class="cf">for</span> c <span class="kw">in</span> cuaderno[<span class="st">&quot;cells&quot;</span>]])                 <span class="co"># [3, 1, 2]: el orden real de ejecución</span></span>
+<span id="cb391-10"><a href="#cb391-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;clave en el archivo:&quot;</span>, <span class="st">&quot;sk-no-es-real&quot;</span> <span class="kw">in</span> json.dumps(cuaderno))     <span class="co"># True</span></span>
+<span id="cb391-11"><a href="#cb391-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c <span class="kw">in</span> cuaderno[<span class="st">&quot;cells&quot;</span>]:</span>
+<span id="cb391-12"><a href="#cb391-12" aria-hidden="true" tabindex="-1"></a>    c[<span class="st">&quot;outputs&quot;</span>], c[<span class="st">&quot;execution_count&quot;</span>] <span class="op">=</span> [], <span class="va">None</span>                          <span class="co"># equivale a «Borrar todos los resultados»</span></span>
+<span id="cb391-13"><a href="#cb391-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;clave en el archivo:&quot;</span>, <span class="st">&quot;sk-no-es-real&quot;</span> <span class="kw">in</span> json.dumps(cuaderno))     <span class="co"># False</span></span></code></pre></div>
+<p>Antes de subir un cuaderno a Git: borrar los resultados (o no
+imprimir nunca secretos), no subir datos personales que se hayan
+mostrado en una tabla y añadir <code>.ipynb_checkpoints/</code> al
+<code>.gitignore</code>. Y como el archivo es JSON, las diferencias
+entre versiones salen muy ruidosas: conviene un cuaderno por análisis y,
+para lo que se reutiliza, funciones en un <code>.py</code> (14.14).</p>
+<p><strong>Ejemplo completo en Jupyter</strong>:</p>
+<div class="sourceCode" id="cb392"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb392-1"><a href="#cb392-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Celda 1</span></span>
+<span id="cb392-2"><a href="#cb392-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb392-3"><a href="#cb392-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb392-4"><a href="#cb392-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb392-5"><a href="#cb392-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Celda 2</span></span>
+<span id="cb392-6"><a href="#cb392-6" aria-hidden="true" tabindex="-1"></a>datos <span class="op">=</span> {</span>
+<span id="cb392-7"><a href="#cb392-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;nombre&#39;</span>: [<span class="st">&#39;Ana&#39;</span>, <span class="st">&#39;Bruno&#39;</span>, <span class="st">&#39;Carlos&#39;</span>],</span>
+<span id="cb392-8"><a href="#cb392-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;edad&#39;</span>: [<span class="dv">25</span>, <span class="dv">30</span>, <span class="dv">28</span>],</span>
+<span id="cb392-9"><a href="#cb392-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;ciudad&#39;</span>: [<span class="st">&#39;Madrid&#39;</span>, <span class="st">&#39;Barcelona&#39;</span>, <span class="st">&#39;Valencia&#39;</span>]</span>
+<span id="cb392-10"><a href="#cb392-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb392-11"><a href="#cb392-11" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame(datos)</span>
+<span id="cb392-12"><a href="#cb392-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df)</span>
+<span id="cb392-13"><a href="#cb392-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb392-14"><a href="#cb392-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Celda 3</span></span>
+<span id="cb392-15"><a href="#cb392-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculo de edad promedio</span></span>
+<span id="cb392-16"><a href="#cb392-16" aria-hidden="true" tabindex="-1"></a>edad_promedio <span class="op">=</span> df[<span class="st">&#39;edad&#39;</span>].mean()</span>
+<span id="cb392-17"><a href="#cb392-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Edad promedio: </span><span class="sc">{</span>edad_promedio<span class="sc">:.1f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb392-18"><a href="#cb392-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb392-19"><a href="#cb392-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Resultado aparece automáticamente:</span></span>
+<span id="cb392-20"><a href="#cb392-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Edad promedio: 27.7</span></span></code></pre></div>
 <hr />
 <h3 id="comparación-cuál-usar">Comparación: ¿Cuál usar?</h3>
 <table>
@@ -21272,24 +21362,24 @@ pétalo</li>
 <li>Perfecto para <strong>principiantes</strong></li>
 </ul>
 <p><strong>Cómo usarlo en UD2</strong>:</p>
-<div class="sourceCode" id="cb391"><pre
-class="sourceCode python"><code class="sourceCode python"><span id="cb391-1"><a href="#cb391-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> load_iris</span>
-<span id="cb391-2"><a href="#cb391-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb391-3"><a href="#cb391-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb391-4"><a href="#cb391-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Cargar</span></span>
-<span id="cb391-5"><a href="#cb391-5" aria-hidden="true" tabindex="-1"></a>iris <span class="op">=</span> load_iris()</span>
-<span id="cb391-6"><a href="#cb391-6" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame(iris.data, columns<span class="op">=</span>iris.feature_names)</span>
-<span id="cb391-7"><a href="#cb391-7" aria-hidden="true" tabindex="-1"></a>df[<span class="st">&#39;species&#39;</span>] <span class="op">=</span> iris.target_names[iris.target]</span>
-<span id="cb391-8"><a href="#cb391-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb391-9"><a href="#cb391-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Explorar</span></span>
-<span id="cb391-10"><a href="#cb391-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.head())</span>
-<span id="cb391-11"><a href="#cb391-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.describe())</span>
-<span id="cb391-12"><a href="#cb391-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df[<span class="st">&#39;species&#39;</span>].value_counts())</span>
-<span id="cb391-13"><a href="#cb391-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb391-14"><a href="#cb391-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Gráficos</span></span>
-<span id="cb391-15"><a href="#cb391-15" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb391-16"><a href="#cb391-16" aria-hidden="true" tabindex="-1"></a>df.plot(subplots<span class="op">=</span><span class="va">True</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">8</span>))</span>
-<span id="cb391-17"><a href="#cb391-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
+<div class="sourceCode" id="cb393"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb393-1"><a href="#cb393-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> load_iris</span>
+<span id="cb393-2"><a href="#cb393-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb393-3"><a href="#cb393-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb393-4"><a href="#cb393-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Cargar</span></span>
+<span id="cb393-5"><a href="#cb393-5" aria-hidden="true" tabindex="-1"></a>iris <span class="op">=</span> load_iris()</span>
+<span id="cb393-6"><a href="#cb393-6" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame(iris.data, columns<span class="op">=</span>iris.feature_names)</span>
+<span id="cb393-7"><a href="#cb393-7" aria-hidden="true" tabindex="-1"></a>df[<span class="st">&#39;species&#39;</span>] <span class="op">=</span> iris.target_names[iris.target]</span>
+<span id="cb393-8"><a href="#cb393-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb393-9"><a href="#cb393-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Explorar</span></span>
+<span id="cb393-10"><a href="#cb393-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.head())</span>
+<span id="cb393-11"><a href="#cb393-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.describe())</span>
+<span id="cb393-12"><a href="#cb393-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df[<span class="st">&#39;species&#39;</span>].value_counts())</span>
+<span id="cb393-13"><a href="#cb393-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb393-14"><a href="#cb393-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Gráficos</span></span>
+<span id="cb393-15"><a href="#cb393-15" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb393-16"><a href="#cb393-16" aria-hidden="true" tabindex="-1"></a>df.plot(subplots<span class="op">=</span><span class="va">True</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">8</span>))</span>
+<span id="cb393-17"><a href="#cb393-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
 <p><strong>Usar en ejercicio</strong>:</p>
 <ul>
 <li>E15: Calcular estadísticas de cada especie</li>
@@ -21298,9 +21388,9 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb391-1"><a 
 <li>E26: EDA completo</li>
 </ul>
 <p><strong>Descarga</strong>:</p>
-<div class="sourceCode" id="cb392"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb392-1"><a href="#cb392-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Ya está incluido en sklearn, o:</span></span>
-<span id="cb392-2"><a href="#cb392-2" aria-hidden="true" tabindex="-1"></a><span class="co"># https://archive.ics.uci.edu/ml/datasets/iris</span></span></code></pre></div>
+<div class="sourceCode" id="cb394"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb394-1"><a href="#cb394-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Ya está incluido en sklearn, o:</span></span>
+<span id="cb394-2"><a href="#cb394-2" aria-hidden="true" tabindex="-1"></a><span class="co"># https://archive.ics.uci.edu/ml/datasets/iris</span></span></code></pre></div>
 <hr />
 <h4 id="2️⃣-titanic-dataset-kaggle">2️⃣ Titanic Dataset (Kaggle)</h4>
 <p><strong>Descripción</strong>:</p>
@@ -21317,26 +21407,26 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb392-1"><a href
 <li>Ideal para aprender limpieza de datos</li>
 </ul>
 <p><strong>Cómo usarlo en UD2</strong>:</p>
-<div class="sourceCode" id="cb393"><pre
-class="sourceCode python"><code class="sourceCode python"><span id="cb393-1"><a href="#cb393-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb393-2"><a href="#cb393-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb393-3"><a href="#cb393-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Descargar de Kaggle o local</span></span>
-<span id="cb393-4"><a href="#cb393-4" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">&#39;titanic.csv&#39;</span>)</span>
-<span id="cb393-5"><a href="#cb393-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb393-6"><a href="#cb393-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.shape)           <span class="co"># (891, 12)</span></span>
-<span id="cb393-7"><a href="#cb393-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.info())          <span class="co"># Ver tipos y NaN</span></span>
-<span id="cb393-8"><a href="#cb393-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.isnull().<span class="bu">sum</span>())  <span class="co"># Contar faltantes</span></span>
-<span id="cb393-9"><a href="#cb393-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb393-10"><a href="#cb393-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Limpieza</span></span>
-<span id="cb393-11"><a href="#cb393-11" aria-hidden="true" tabindex="-1"></a>df_clean <span class="op">=</span> df.dropna(subset<span class="op">=</span>[<span class="st">&#39;Age&#39;</span>, <span class="st">&#39;Embarked&#39;</span>]).copy()</span>
-<span id="cb393-12"><a href="#cb393-12" aria-hidden="true" tabindex="-1"></a>df_clean[<span class="st">&#39;Age&#39;</span>] <span class="op">=</span> df_clean[<span class="st">&#39;Age&#39;</span>].astype(<span class="bu">int</span>)</span>
-<span id="cb393-13"><a href="#cb393-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb393-14"><a href="#cb393-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Análisis</span></span>
-<span id="cb393-15"><a href="#cb393-15" aria-hidden="true" tabindex="-1"></a>supervivencia <span class="op">=</span> df_clean[<span class="st">&#39;Survived&#39;</span>].mean()</span>
-<span id="cb393-16"><a href="#cb393-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Tasa supervivencia: </span><span class="sc">{</span>supervivencia<span class="sc">:.1%}</span><span class="ss">&quot;</span>)</span>
-<span id="cb393-17"><a href="#cb393-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb393-18"><a href="#cb393-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Por género</span></span>
-<span id="cb393-19"><a href="#cb393-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df_clean.groupby(<span class="st">&#39;Sex&#39;</span>)[<span class="st">&#39;Survived&#39;</span>].mean())</span></code></pre></div>
+<div class="sourceCode" id="cb395"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb395-1"><a href="#cb395-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb395-2"><a href="#cb395-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb395-3"><a href="#cb395-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Descargar de Kaggle o local</span></span>
+<span id="cb395-4"><a href="#cb395-4" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">&#39;titanic.csv&#39;</span>)</span>
+<span id="cb395-5"><a href="#cb395-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb395-6"><a href="#cb395-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.shape)           <span class="co"># (891, 12)</span></span>
+<span id="cb395-7"><a href="#cb395-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.info())          <span class="co"># Ver tipos y NaN</span></span>
+<span id="cb395-8"><a href="#cb395-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.isnull().<span class="bu">sum</span>())  <span class="co"># Contar faltantes</span></span>
+<span id="cb395-9"><a href="#cb395-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb395-10"><a href="#cb395-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Limpieza</span></span>
+<span id="cb395-11"><a href="#cb395-11" aria-hidden="true" tabindex="-1"></a>df_clean <span class="op">=</span> df.dropna(subset<span class="op">=</span>[<span class="st">&#39;Age&#39;</span>, <span class="st">&#39;Embarked&#39;</span>]).copy()</span>
+<span id="cb395-12"><a href="#cb395-12" aria-hidden="true" tabindex="-1"></a>df_clean[<span class="st">&#39;Age&#39;</span>] <span class="op">=</span> df_clean[<span class="st">&#39;Age&#39;</span>].astype(<span class="bu">int</span>)</span>
+<span id="cb395-13"><a href="#cb395-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb395-14"><a href="#cb395-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Análisis</span></span>
+<span id="cb395-15"><a href="#cb395-15" aria-hidden="true" tabindex="-1"></a>supervivencia <span class="op">=</span> df_clean[<span class="st">&#39;Survived&#39;</span>].mean()</span>
+<span id="cb395-16"><a href="#cb395-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Tasa supervivencia: </span><span class="sc">{</span>supervivencia<span class="sc">:.1%}</span><span class="ss">&quot;</span>)</span>
+<span id="cb395-17"><a href="#cb395-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb395-18"><a href="#cb395-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Por género</span></span>
+<span id="cb395-19"><a href="#cb395-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df_clean.groupby(<span class="st">&#39;Sex&#39;</span>)[<span class="st">&#39;Survived&#39;</span>].mean())</span></code></pre></div>
 <p><strong>Usar en ejercicio</strong>:</p>
 <ul>
 <li>E14: Validación de datos</li>
@@ -21345,9 +21435,9 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb393-1"><a 
 <li>E27: Normalización para ML</li>
 </ul>
 <p><strong>Descarga</strong>:</p>
-<div class="sourceCode" id="cb394"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb394-1"><a href="#cb394-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Kaggle: https://www.kaggle.com/c/titanic</span></span>
-<span id="cb394-2"><a href="#cb394-2" aria-hidden="true" tabindex="-1"></a><span class="co"># O directo: https://raw.githubusercontent.com/pandas-dev/pandas/main/doc/data/titanic.csv</span></span></code></pre></div>
+<div class="sourceCode" id="cb396"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb396-1"><a href="#cb396-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Kaggle: https://www.kaggle.com/c/titanic</span></span>
+<span id="cb396-2"><a href="#cb396-2" aria-hidden="true" tabindex="-1"></a><span class="co"># O directo: https://raw.githubusercontent.com/pandas-dev/pandas/main/doc/data/titanic.csv</span></span></code></pre></div>
 <hr />
 <h4 id="3️⃣-world-happiness-report">3️⃣ World Happiness Report</h4>
 <p><strong>Descripción</strong>:</p>
@@ -21364,35 +21454,35 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb394-1"><a href
 <li>Ideal para análisis temporal</li>
 </ul>
 <p><strong>Cómo usarlo en UD2</strong>:</p>
-<div class="sourceCode" id="cb395"><pre
-class="sourceCode python"><code class="sourceCode python"><span id="cb395-1"><a href="#cb395-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb395-2"><a href="#cb395-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb395-3"><a href="#cb395-3" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">&#39;world-happiness-report.csv&#39;</span>)</span>
-<span id="cb395-4"><a href="#cb395-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ⚠️ Los nombres de columnas cambian según el año/versión del fichero</span></span>
-<span id="cb395-5"><a href="#cb395-5" aria-hidden="true" tabindex="-1"></a><span class="co"># (p. ej. &#39;Life Ladder&#39; o &#39;Ladder score&#39;; &#39;Country&#39; o &#39;Country name&#39;).</span></span>
-<span id="cb395-6"><a href="#cb395-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Compruébalos siempre con df.columns y adapta el código.</span></span>
-<span id="cb395-7"><a href="#cb395-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb395-8"><a href="#cb395-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Explorar</span></span>
-<span id="cb395-9"><a href="#cb395-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.columns)</span>
-<span id="cb395-10"><a href="#cb395-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.head(<span class="dv">10</span>))</span>
-<span id="cb395-11"><a href="#cb395-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb395-12"><a href="#cb395-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Estadísticas</span></span>
-<span id="cb395-13"><a href="#cb395-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df[<span class="st">&#39;Life Ladder&#39;</span>].describe())  <span class="co"># Score felicidad</span></span>
-<span id="cb395-14"><a href="#cb395-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb395-15"><a href="#cb395-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Comparar países</span></span>
-<span id="cb395-16"><a href="#cb395-16" aria-hidden="true" tabindex="-1"></a>top5 <span class="op">=</span> df.nlargest(<span class="dv">5</span>, <span class="st">&#39;Life Ladder&#39;</span>)[[<span class="st">&#39;Country name&#39;</span>, <span class="st">&#39;Life Ladder&#39;</span>]]</span>
-<span id="cb395-17"><a href="#cb395-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(top5)</span>
-<span id="cb395-18"><a href="#cb395-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb395-19"><a href="#cb395-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Análisis por región</span></span>
-<span id="cb395-20"><a href="#cb395-20" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">&#39;Region&#39;</span> <span class="kw">in</span> df.columns:</span>
-<span id="cb395-21"><a href="#cb395-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(df.groupby(<span class="st">&#39;Region&#39;</span>)[<span class="st">&#39;Life Ladder&#39;</span>].mean())</span>
-<span id="cb395-22"><a href="#cb395-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb395-23"><a href="#cb395-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualizar</span></span>
-<span id="cb395-24"><a href="#cb395-24" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb395-25"><a href="#cb395-25" aria-hidden="true" tabindex="-1"></a>df.sort_values(<span class="st">&#39;Life Ladder&#39;</span>, ascending<span class="op">=</span><span class="va">False</span>).head(<span class="dv">10</span>).plot(</span>
-<span id="cb395-26"><a href="#cb395-26" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span><span class="st">&#39;Country name&#39;</span>, y<span class="op">=</span><span class="st">&#39;Life Ladder&#39;</span>, kind<span class="op">=</span><span class="st">&#39;barh&#39;</span></span>
-<span id="cb395-27"><a href="#cb395-27" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb395-28"><a href="#cb395-28" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
+<div class="sourceCode" id="cb397"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb397-1"><a href="#cb397-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb397-2"><a href="#cb397-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb397-3"><a href="#cb397-3" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">&#39;world-happiness-report.csv&#39;</span>)</span>
+<span id="cb397-4"><a href="#cb397-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ⚠️ Los nombres de columnas cambian según el año/versión del fichero</span></span>
+<span id="cb397-5"><a href="#cb397-5" aria-hidden="true" tabindex="-1"></a><span class="co"># (p. ej. &#39;Life Ladder&#39; o &#39;Ladder score&#39;; &#39;Country&#39; o &#39;Country name&#39;).</span></span>
+<span id="cb397-6"><a href="#cb397-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Compruébalos siempre con df.columns y adapta el código.</span></span>
+<span id="cb397-7"><a href="#cb397-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb397-8"><a href="#cb397-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Explorar</span></span>
+<span id="cb397-9"><a href="#cb397-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.columns)</span>
+<span id="cb397-10"><a href="#cb397-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.head(<span class="dv">10</span>))</span>
+<span id="cb397-11"><a href="#cb397-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb397-12"><a href="#cb397-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Estadísticas</span></span>
+<span id="cb397-13"><a href="#cb397-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df[<span class="st">&#39;Life Ladder&#39;</span>].describe())  <span class="co"># Score felicidad</span></span>
+<span id="cb397-14"><a href="#cb397-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb397-15"><a href="#cb397-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Comparar países</span></span>
+<span id="cb397-16"><a href="#cb397-16" aria-hidden="true" tabindex="-1"></a>top5 <span class="op">=</span> df.nlargest(<span class="dv">5</span>, <span class="st">&#39;Life Ladder&#39;</span>)[[<span class="st">&#39;Country name&#39;</span>, <span class="st">&#39;Life Ladder&#39;</span>]]</span>
+<span id="cb397-17"><a href="#cb397-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(top5)</span>
+<span id="cb397-18"><a href="#cb397-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb397-19"><a href="#cb397-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Análisis por región</span></span>
+<span id="cb397-20"><a href="#cb397-20" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">&#39;Region&#39;</span> <span class="kw">in</span> df.columns:</span>
+<span id="cb397-21"><a href="#cb397-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(df.groupby(<span class="st">&#39;Region&#39;</span>)[<span class="st">&#39;Life Ladder&#39;</span>].mean())</span>
+<span id="cb397-22"><a href="#cb397-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb397-23"><a href="#cb397-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualizar</span></span>
+<span id="cb397-24"><a href="#cb397-24" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb397-25"><a href="#cb397-25" aria-hidden="true" tabindex="-1"></a>df.sort_values(<span class="st">&#39;Life Ladder&#39;</span>, ascending<span class="op">=</span><span class="va">False</span>).head(<span class="dv">10</span>).plot(</span>
+<span id="cb397-26"><a href="#cb397-26" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span><span class="st">&#39;Country name&#39;</span>, y<span class="op">=</span><span class="st">&#39;Life Ladder&#39;</span>, kind<span class="op">=</span><span class="st">&#39;barh&#39;</span></span>
+<span id="cb397-27"><a href="#cb397-27" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb397-28"><a href="#cb397-28" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
 <p><strong>Usar en ejercicio</strong>:</p>
 <ul>
 <li>E16: Agrupar por región/año</li>
@@ -21401,9 +21491,9 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb395-1"><a 
 <li>E26: Correlación entre variables</li>
 </ul>
 <p><strong>Descarga</strong>:</p>
-<div class="sourceCode" id="cb396"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb396-1"><a href="#cb396-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Kaggle: https://www.kaggle.com/datasets/ajaypalsinghlo/world-happiness-report-2023</span></span>
-<span id="cb396-2"><a href="#cb396-2" aria-hidden="true" tabindex="-1"></a><span class="co"># O: https://worldhappiness.report/</span></span></code></pre></div>
+<div class="sourceCode" id="cb398"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb398-1"><a href="#cb398-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Kaggle: https://www.kaggle.com/datasets/ajaypalsinghlo/world-happiness-report-2023</span></span>
+<span id="cb398-2"><a href="#cb398-2" aria-hidden="true" tabindex="-1"></a><span class="co"># O: https://worldhappiness.report/</span></span></code></pre></div>
 <hr />
 <h4 id="4️⃣-house-prices-dataset-kaggle">4️⃣ House Prices Dataset
 (Kaggle)</h4>
@@ -21421,36 +21511,36 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb396-1"><a href
 <li>Perfecto para aprender <strong>feature engineering</strong></li>
 </ul>
 <p><strong>Cómo usarlo en UD2</strong>:</p>
-<div class="sourceCode" id="cb397"><pre
-class="sourceCode python"><code class="sourceCode python"><span id="cb397-1"><a href="#cb397-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb397-2"><a href="#cb397-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb397-3"><a href="#cb397-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb397-4"><a href="#cb397-4" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">&#39;house-prices-advanced-regression-techniques/train.csv&#39;</span>)</span>
-<span id="cb397-5"><a href="#cb397-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb397-6"><a href="#cb397-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.shape)           <span class="co"># (1460, 81)</span></span>
-<span id="cb397-7"><a href="#cb397-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.info())          <span class="co"># Ver tipos</span></span>
-<span id="cb397-8"><a href="#cb397-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb397-9"><a href="#cb397-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Explorar precio</span></span>
-<span id="cb397-10"><a href="#cb397-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df[<span class="st">&#39;SalePrice&#39;</span>].describe())</span>
-<span id="cb397-11"><a href="#cb397-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb397-12"><a href="#cb397-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Encontrar correlación con precio</span></span>
-<span id="cb397-13"><a href="#cb397-13" aria-hidden="true" tabindex="-1"></a>correlaciones <span class="op">=</span> df.corr(numeric_only<span class="op">=</span><span class="va">True</span>)[<span class="st">&#39;SalePrice&#39;</span>].sort_values(ascending<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb397-14"><a href="#cb397-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(correlaciones.head(<span class="dv">10</span>))</span>
-<span id="cb397-15"><a href="#cb397-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb397-16"><a href="#cb397-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Gráfico: Tamaño vs Precio</span></span>
-<span id="cb397-17"><a href="#cb397-17" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb397-18"><a href="#cb397-18" aria-hidden="true" tabindex="-1"></a>plt.scatter(df[<span class="st">&#39;GrLivArea&#39;</span>], df[<span class="st">&#39;SalePrice&#39;</span>])</span>
-<span id="cb397-19"><a href="#cb397-19" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">&#39;Área&#39;</span>)</span>
-<span id="cb397-20"><a href="#cb397-20" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">&#39;Precio&#39;</span>)</span>
-<span id="cb397-21"><a href="#cb397-21" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb397-22"><a href="#cb397-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb397-23"><a href="#cb397-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Ejercicio: Normalizar características</span></span>
-<span id="cb397-24"><a href="#cb397-24" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
-<span id="cb397-25"><a href="#cb397-25" aria-hidden="true" tabindex="-1"></a>caracteristicas_numericas <span class="op">=</span> df.select_dtypes(include<span class="op">=</span>[np.number]).columns</span>
-<span id="cb397-26"><a href="#cb397-26" aria-hidden="true" tabindex="-1"></a>df_normalizado <span class="op">=</span> df.copy()</span>
-<span id="cb397-27"><a href="#cb397-27" aria-hidden="true" tabindex="-1"></a>df_normalizado[caracteristicas_numericas] <span class="op">=</span> StandardScaler().fit_transform(</span>
-<span id="cb397-28"><a href="#cb397-28" aria-hidden="true" tabindex="-1"></a>    df[caracteristicas_numericas]</span>
-<span id="cb397-29"><a href="#cb397-29" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb399"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb399-1"><a href="#cb399-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb399-2"><a href="#cb399-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb399-3"><a href="#cb399-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb399-4"><a href="#cb399-4" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">&#39;house-prices-advanced-regression-techniques/train.csv&#39;</span>)</span>
+<span id="cb399-5"><a href="#cb399-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb399-6"><a href="#cb399-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.shape)           <span class="co"># (1460, 81)</span></span>
+<span id="cb399-7"><a href="#cb399-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.info())          <span class="co"># Ver tipos</span></span>
+<span id="cb399-8"><a href="#cb399-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb399-9"><a href="#cb399-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Explorar precio</span></span>
+<span id="cb399-10"><a href="#cb399-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df[<span class="st">&#39;SalePrice&#39;</span>].describe())</span>
+<span id="cb399-11"><a href="#cb399-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb399-12"><a href="#cb399-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Encontrar correlación con precio</span></span>
+<span id="cb399-13"><a href="#cb399-13" aria-hidden="true" tabindex="-1"></a>correlaciones <span class="op">=</span> df.corr(numeric_only<span class="op">=</span><span class="va">True</span>)[<span class="st">&#39;SalePrice&#39;</span>].sort_values(ascending<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb399-14"><a href="#cb399-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(correlaciones.head(<span class="dv">10</span>))</span>
+<span id="cb399-15"><a href="#cb399-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb399-16"><a href="#cb399-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Gráfico: Tamaño vs Precio</span></span>
+<span id="cb399-17"><a href="#cb399-17" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb399-18"><a href="#cb399-18" aria-hidden="true" tabindex="-1"></a>plt.scatter(df[<span class="st">&#39;GrLivArea&#39;</span>], df[<span class="st">&#39;SalePrice&#39;</span>])</span>
+<span id="cb399-19"><a href="#cb399-19" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">&#39;Área&#39;</span>)</span>
+<span id="cb399-20"><a href="#cb399-20" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">&#39;Precio&#39;</span>)</span>
+<span id="cb399-21"><a href="#cb399-21" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb399-22"><a href="#cb399-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb399-23"><a href="#cb399-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Ejercicio: Normalizar características</span></span>
+<span id="cb399-24"><a href="#cb399-24" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb399-25"><a href="#cb399-25" aria-hidden="true" tabindex="-1"></a>caracteristicas_numericas <span class="op">=</span> df.select_dtypes(include<span class="op">=</span>[np.number]).columns</span>
+<span id="cb399-26"><a href="#cb399-26" aria-hidden="true" tabindex="-1"></a>df_normalizado <span class="op">=</span> df.copy()</span>
+<span id="cb399-27"><a href="#cb399-27" aria-hidden="true" tabindex="-1"></a>df_normalizado[caracteristicas_numericas] <span class="op">=</span> StandardScaler().fit_transform(</span>
+<span id="cb399-28"><a href="#cb399-28" aria-hidden="true" tabindex="-1"></a>    df[caracteristicas_numericas]</span>
+<span id="cb399-29"><a href="#cb399-29" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
 <p><strong>Usar en ejercicio</strong>:</p>
 <ul>
 <li>E22: Análisis y agregación</li>
@@ -21459,9 +21549,9 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb397-1"><a 
 <li>E27: Normalización necesaria para ML</li>
 </ul>
 <p><strong>Descarga</strong>:</p>
-<div class="sourceCode" id="cb398"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb398-1"><a href="#cb398-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Kaggle: https://www.kaggle.com/c/house-prices-advanced-regression-techniques</span></span>
-<span id="cb398-2"><a href="#cb398-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Descargar: train.csv</span></span></code></pre></div>
+<div class="sourceCode" id="cb400"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb400-1"><a href="#cb400-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Kaggle: https://www.kaggle.com/c/house-prices-advanced-regression-techniques</span></span>
+<span id="cb400-2"><a href="#cb400-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Descargar: train.csv</span></span></code></pre></div>
 <hr />
 <h3 id="matriz-de-datasets-por-ejercicio">Matriz de Datasets por
 Ejercicio</h3>
@@ -21529,31 +21619,31 @@ enfoques)</li>
 <h3 id="cómo-descargar-y-usar-datasets">Cómo Descargar y Usar
 Datasets</h3>
 <p><strong>Opción 1: Desde Kaggle (Recomendado)</strong></p>
-<div class="sourceCode" id="cb399"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb399-1"><a href="#cb399-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Instalar kaggle CLI</span></span>
-<span id="cb399-2"><a href="#cb399-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install kaggle</span>
-<span id="cb399-3"><a href="#cb399-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb399-4"><a href="#cb399-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Configurar: https://www.kaggle.com/settings/account</span></span>
-<span id="cb399-5"><a href="#cb399-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Descargar: cp kaggle.json ~/.kaggle/</span></span>
-<span id="cb399-6"><a href="#cb399-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb399-7"><a href="#cb399-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Descargar dataset</span></span>
-<span id="cb399-8"><a href="#cb399-8" aria-hidden="true" tabindex="-1"></a><span class="ex">kaggle</span> datasets download <span class="at">-d</span> ajaypalsinghlo/world-happiness-report-2023</span>
-<span id="cb399-9"><a href="#cb399-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb399-10"><a href="#cb399-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Extraer</span></span>
-<span id="cb399-11"><a href="#cb399-11" aria-hidden="true" tabindex="-1"></a><span class="fu">unzip</span> world-happiness-report-2023.zip</span></code></pre></div>
-<p><strong>Opción 2: Descarga manual</strong></p>
-<div class="sourceCode" id="cb400"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb400-1"><a href="#cb400-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Ir a Kaggle, buscar dataset</span></span>
-<span id="cb400-2"><a href="#cb400-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Hacer click en &quot;Download&quot;</span></span>
-<span id="cb400-3"><a href="#cb400-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Guardar en carpeta del proyecto</span></span></code></pre></div>
-<p><strong>Opción 3: Desde sklearn (solo Iris)</strong></p>
 <div class="sourceCode" id="cb401"><pre
-class="sourceCode python"><code class="sourceCode python"><span id="cb401-1"><a href="#cb401-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> load_iris</span>
-<span id="cb401-2"><a href="#cb401-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb401-1"><a href="#cb401-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Instalar kaggle CLI</span></span>
+<span id="cb401-2"><a href="#cb401-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install kaggle</span>
 <span id="cb401-3"><a href="#cb401-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb401-4"><a href="#cb401-4" aria-hidden="true" tabindex="-1"></a>iris <span class="op">=</span> load_iris(as_frame<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb401-5"><a href="#cb401-5" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> iris.frame          <span class="co"># DataFrame listo con columna &#39;target&#39;</span></span>
-<span id="cb401-6"><a href="#cb401-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.head())</span></code></pre></div>
+<span id="cb401-4"><a href="#cb401-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Configurar: https://www.kaggle.com/settings/account</span></span>
+<span id="cb401-5"><a href="#cb401-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Descargar: cp kaggle.json ~/.kaggle/</span></span>
+<span id="cb401-6"><a href="#cb401-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb401-7"><a href="#cb401-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Descargar dataset</span></span>
+<span id="cb401-8"><a href="#cb401-8" aria-hidden="true" tabindex="-1"></a><span class="ex">kaggle</span> datasets download <span class="at">-d</span> ajaypalsinghlo/world-happiness-report-2023</span>
+<span id="cb401-9"><a href="#cb401-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb401-10"><a href="#cb401-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Extraer</span></span>
+<span id="cb401-11"><a href="#cb401-11" aria-hidden="true" tabindex="-1"></a><span class="fu">unzip</span> world-happiness-report-2023.zip</span></code></pre></div>
+<p><strong>Opción 2: Descarga manual</strong></p>
+<div class="sourceCode" id="cb402"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb402-1"><a href="#cb402-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Ir a Kaggle, buscar dataset</span></span>
+<span id="cb402-2"><a href="#cb402-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Hacer click en &quot;Download&quot;</span></span>
+<span id="cb402-3"><a href="#cb402-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Guardar en carpeta del proyecto</span></span></code></pre></div>
+<p><strong>Opción 3: Desde sklearn (solo Iris)</strong></p>
+<div class="sourceCode" id="cb403"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb403-1"><a href="#cb403-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> load_iris</span>
+<span id="cb403-2"><a href="#cb403-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb403-3"><a href="#cb403-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb403-4"><a href="#cb403-4" aria-hidden="true" tabindex="-1"></a>iris <span class="op">=</span> load_iris(as_frame<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb403-5"><a href="#cb403-5" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> iris.frame          <span class="co"># DataFrame listo con columna &#39;target&#39;</span></span>
+<span id="cb403-6"><a href="#cb403-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.head())</span></code></pre></div>
 <hr />
 <h2 id="-guía-práctica-cómo-usar-estos-conceptos">📝 GUÍA PRÁCTICA: CÓMO
 USAR ESTOS CONCEPTOS</h2>

@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E189 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E190 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -8139,6 +8139,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | «Learn By Doing» y «Data Science Projects» | La lista no da el enlace y hay **varios repositorios** con esos nombres | ❌ No se puede recomendar sin saber cuál es: un nombre genérico sin enlace no es una fuente |
 | *AI Engineer Roadmap 2027* (@codedsoul_05, PDF de 8 págs.; 12 estaciones, 113 conceptos, con enlaces a recursos gratuitos) | Casi todo estaba. Añadidos: la tabla «de la IA al trabajo de ingeniería de IA» en 14.2 (estación por estación, dónde está en la web), la recuperación contextual en 14.19 (con ejemplo de juguete ejecutado y las cifras de Anthropic), ocultar datos personales con expresiones regulares y *red teaming* (14.19), el vocabulario de las pruebas de regresión en la evaluación y los recursos en Recursos. Lo que el mapa no dice: protección de datos y edad mínima de las API comerciales | 14.2, 14.19 y [Recursos](recursos.html) |
 | *160 Python Programs* (@codedsoul_05, PDF de 72 págs.; 160 programas cortos con su salida, de las variables a mini proyectos; texto con pdftotext) | Los 160 ejecutados. Casi todo ya estaba. Añadidos: `math.gcd`, `lcm`, `isqrt` y FizzBuzz (3.4), empates con conjuntos (5.5), *Two Sum* con diccionario (14.12), `@total_ordering` (14.14) y, en 14.18, la tabla «Lo que la salida de un programa corto de Python no cuenta» (empates, `random` frente a `secrets`, contraseña «fuerte», temporizadores que no miden) | 3.4, 5.5, 14.12, 14.14 y 14.18 |
+| *25 Python Concepts Every Data Science Student Must Know* (PDF de 28 págs., sin autor indicado; Python básico, NumPy, Pandas, scikit-learn, Jupyter y Git) | Casi todo ya estaba en la web. Añadido: atajos de Jupyter solo en modo comando, «un cuaderno puede mentir» (estado oculto y orden de ejecución, simulación ejecutada; reiniciar y ejecutar todo) y el `.ipynb` como JSON que guarda los resultados (una clave impresa queda dentro). Ocho fallos del PDF comprobados ejecutando están en el ejercicio E190: el conjunto que no sale ordenado, errores devueltos como texto, `DictReader` que lee texto, regex que parte `ana-lopez@` y un número largo, generador que deja el archivo abierto, decorador sin `wraps`, `std` de NumPy y de pandas, y la pasada de limpieza que pierde filas sin avisar | Jupyter (guía práctica) y E190 |
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
@@ -11189,6 +11190,61 @@ M: Convertir a Markdown
 Y: Convertir a código
 DD: Eliminar celda
 ```
+
+**Los atajos de una letra solo funcionan en el modo comando.** Con la celda en azul (modo comando, se llega con `Esc`) las teclas `A`, `B`, `M`, `Y` y `DD` actúan sobre la celda. Con la celda en verde (modo edición) esas letras se escriben dentro de ella. En Google Colab los atajos empiezan por `Ctrl+M` (por ejemplo, `Ctrl+M B` inserta una celda debajo).
+
+**Un cuaderno puede mentir: el estado oculto.** Las celdas comparten una memoria (el *núcleo*, o *kernel*) y se pueden ejecutar en cualquier orden. Lo que se ve en pantalla es lo que dejó la última ejecución, no lo que dice el texto de arriba abajo. Una simulación en Python puro con cuatro celdas (no se ha ejecutado en Jupyter real: no hay `nbformat` en el entorno):
+
+```python
+class Nucleo:                                        # un «kernel» de juguete: una memoria compartida entre celdas
+    def __init__(self):
+        self.memoria = {}
+    def ejecutar(self, celda):
+        try:
+            exec(celda, self.memoria)
+        except Exception as e:
+            print(f"{type(e).__name__}: {e}")
+
+c1 = "notas = [5, 7, 9]"
+c2 = "media = sum(notas) / len(notas)"
+c3 = "notas = [2, 4, 6]          # alguien cambia los datos más tarde"
+c4 = "print(media)"
+
+k = Nucleo()
+for celda in (c1, c2, c3, c4):                       # el orden en que se ejecutaron, de 1 a 4 (c4 imprime 7.0)
+    k.ejecutar(celda)
+print(k.memoria["notas"], k.memoria["media"])        # [2, 4, 6] 7.0 → datos nuevos con una media vieja
+
+k = Nucleo()                                          # «Reiniciar y ejecutar todo» con el orden en que está escrito
+for celda in (c1, c3, c2, c4):
+    k.ejecutar(celda)                                 # 4.0
+
+k = Nucleo(); k.ejecutar("temporal = 42")             # una celda que luego se borra...
+print(k.memoria.get("temporal"))                      # 42: ...deja viva la variable
+Nucleo().ejecutar("print(temporal)")                  # NameError: name 'temporal' is not defined
+```
+
+En la primera ejecución, `notas` y `media` no se corresponden y nadie lo ve: el número de la celda (`[3]`, `[1]`, `[2]`) es el orden real, y solo se comprueba **reiniciando el núcleo y ejecutando todo de arriba abajo**. Es la última comprobación antes de entregar o compartir un cuaderno (en Jupyter, menú *Kernel*; en Colab, *Entorno de ejecución → Reiniciar y ejecutar todo*). Si algo falla, el cuaderno dependía de un orden que no estaba escrito.
+
+**El archivo `.ipynb` es un JSON que guarda también los resultados.** Si una celda imprimió una clave, la clave queda dentro del archivo, y al subirlo a GitHub la ve cualquiera ([14.19, «Git a fondo»](#git-a-fondo-configurar-deshacer-historial-y-equipo)):
+
+```python
+import json
+
+c1, c2 = "notas = [5, 7, 9]", "media = sum(notas) / len(notas)"
+cuaderno = {"cells": [{"cell_type": "code", "execution_count": 3, "source": c1, "outputs": []},
+                      {"cell_type": "code", "execution_count": 1, "source": c2, "outputs": []},
+                      {"cell_type": "code", "execution_count": 2, "source": "print(clave)",
+                       "outputs": [{"output_type": "stream", "name": "stdout", "text": ["sk-no-es-real\n"]}]}],
+            "nbformat": 4, "nbformat_minor": 5}
+print([c["execution_count"] for c in cuaderno["cells"]])                 # [3, 1, 2]: el orden real de ejecución
+print("clave en el archivo:", "sk-no-es-real" in json.dumps(cuaderno))     # True
+for c in cuaderno["cells"]:
+    c["outputs"], c["execution_count"] = [], None                          # equivale a «Borrar todos los resultados»
+print("clave en el archivo:", "sk-no-es-real" in json.dumps(cuaderno))     # False
+```
+
+Antes de subir un cuaderno a Git: borrar los resultados (o no imprimir nunca secretos), no subir datos personales que se hayan mostrado en una tabla y añadir `.ipynb_checkpoints/` al `.gitignore`. Y como el archivo es JSON, las diferencias entre versiones salen muy ruidosas: conviene un cuaderno por análisis y, para lo que se reutiliza, funciones en un `.py` (14.14).
 
 **Ejemplo completo en Jupyter**:
 ```python

@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E190 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E192 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -4866,6 +4866,295 @@ De esa hoja de 39 fórmulas casi todo ya estaba en esta web (entropía, divergen
 
 Se practican en [E186 y E187](ejercicios.html#bloque-aq--guías-con-programas-y-láminas-qué-no-cuenta-la-salida-e185e189): las seis salidas de programas cortos y las seis afirmaciones de las láminas, para ejecutar y clasificar.
 
+**De la puntuación a la decisión: un proyecto de abandono de clientes, con lo que el carrusel no cuenta.** Un carrusel de @thedataguy16, «100+ Machine Learning Programs, Basic to Advanced» (20 láminas, 123 programas con scikit-learn 1.9.1), recorre un proyecto completo de abandono de clientes: datos, preparación, modelos, métricas, ajuste, explicación, grupos, series temporales y puesta en marcha. Casi todo ya está en esta web: la preparación y la fuga, en la [UD5](ud5-ml.html#2-tipos-de-aprendizaje-y-de-problemas); la línea base y las métricas, en la [sección 5](ud5-ml.html#línea-base-y-métricas-para-clases-desequilibradas); las curvas y la validación, en la [6](ud5-ml.html#curvas-de-validación-y-de-aprendizaje-y-cómo-partir-los-datos); la calibración, la explicación y la deriva, en las 5, 10 y 11. Lo que no estaba es el último tramo: **pasar de una puntuación a una decisión** y comprobar si el resultado es creíble. Sus datos salen de un script que no se publica, así que no se pueden repetir sus cifras. Aquí se reproduce cada punto con **clientes inventados** de una tienda en línea ficticia.
+
+Primero, los datos, el modelo y la línea base (todo el código de esta subsección se ejecuta de arriba abajo, en el mismo cuaderno):
+
+```python
+import warnings; warnings.filterwarnings("ignore")
+import numpy as np, pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LogisticRegression
+from sklearn.dummy import DummyClassifier
+from sklearn.metrics import roc_auc_score
+
+def crear_clientes(n=3000, semilla=1):                 # clientes inventados de una tienda en línea
+    rng = np.random.default_rng(semilla)
+    plan = rng.choice(["Basic", "Plus", "Pro"], n, p=[0.5, 0.3, 0.2])
+    tenure = rng.integers(1, 73, n)                    # meses de antigüedad
+    gasto = rng.lognormal(6.2, 0.6, n) * np.where(plan == "Pro", 1.5, np.where(plan == "Plus", 1.2, 1.0))
+    pedidos, tickets = rng.poisson(3, n), rng.poisson(1.2, n)
+    app, descuento = rng.binomial(1, 0.5, n), rng.binomial(1, 0.4, n)
+    login = np.minimum(rng.exponential(18, n), 90).round()
+    tier = rng.choice([1, 2, 3], n, p=[0.48, 0.33, 0.19])
+    z = (-1.25 - 0.035 * tenure + 0.40 * tickets + 0.035 * login - 0.9 * app + 0.5 * (plan == "Basic")
+         - 0.4 * (plan == "Pro") - 0.12 * pedidos + 0.2 * descuento)
+    df = pd.DataFrame({"tenure": tenure, "plan": plan, "monthly_spend": gasto.round(0), "orders_90d": pedidos, "tickets": tickets,
+                       "app_user": app, "last_login_days": login, "city_tier": tier, "discount_used": descuento,
+                       "churned": rng.binomial(1, 1 / (1 + np.exp(-z)))})
+    df.loc[rng.random(n) < 0.04, "monthly_spend"] = np.nan       # huecos
+    df.loc[rng.random(n) < 0.03, "last_login_days"] = np.nan
+    return df
+
+churn = crear_clientes()
+num = ["tenure", "monthly_spend", "orders_90d", "tickets", "app_user", "last_login_days", "discount_used"]
+cat = ["plan", "city_tier"]
+X_tr, X_te, y_tr, y_te = train_test_split(churn[num + cat], churn["churned"], test_size=0.25, stratify=churn["churned"], random_state=42)
+
+prep = ColumnTransformer([("num", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), num),
+                          ("cat", OneHotEncoder(handle_unknown="ignore"), cat)])
+logit = make_pipeline(prep, LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)
+base = DummyClassifier(strategy="most_frequent").fit(X_tr, y_tr)
+prob = logit.predict_proba(X_te)[:, 1]
+print(f"abandonan {churn['churned'].mean():.1%} · siempre «se queda» {base.score(X_te, y_te):.3f} · modelo {logit.score(X_te, y_te):.3f} · AUC {roc_auc_score(y_te, prob):.3f}")
+print(len(churn), "→", len(churn.dropna()), "con dropna() sobre toda la tabla;", len(churn.dropna(subset=['tenure', 'tickets', 'last_login_days'])), "mirando solo las tres columnas que se usan")
+# abandonan 16.7% · siempre «se queda» 0.833 · modelo 0.855 · AUC 0.771
+# 3000 → 2785 con dropna() sobre toda la tabla; 2900 mirando solo las tres columnas que se usan
+```
+
+La exactitud apenas supera a la de «no hacer nada». Y la segunda línea es una trampa del carrusel (programa 3): quitar filas con `dropna()` **de toda la tabla** antes de elegir tres columnas descarta clientes por huecos en columnas que ni se usan.
+
+**Leer los coeficientes: razones de ventajas.** Si el escalado va dentro del `Pipeline`, el coeficiente de cada columna es por cada **desviación típica**, no por unidad. En una columna 0/1 como `app_user`, la desviación típica es 0,5:
+
+```python
+nombres = [n.split("__")[1] for n in logit[0].get_feature_names_out()]
+coef = pd.Series(logit[-1].coef_[0], index=nombres)
+print("con datos escalados:  tickets", round(np.exp(coef["tickets"]), 2), "· app_user", round(np.exp(coef["app_user"]), 2))
+
+sin_escalar = make_pipeline(ColumnTransformer([("num", SimpleImputer(strategy="median"), num), ("cat", OneHotEncoder(handle_unknown="ignore"), cat)]),
+                            LogisticRegression(max_iter=5000)).fit(X_tr, y_tr)
+c2 = pd.Series(sin_escalar[-1].coef_[0], index=[n.split("__")[1] for n in sin_escalar[0].get_feature_names_out()])
+print("con datos sin escalar: tickets", round(np.exp(c2["tickets"]), 2), "· app_user", round(np.exp(c2["app_user"]), 2))
+# con datos escalados:  tickets 1.57 · app_user 0.67
+# con datos sin escalar: tickets 1.51 · app_user 0.46
+```
+
+Leer `exp(coef)` de un modelo escalado como «cada ticket extra multiplica las probabilidades por 1,57» o «los usuarios de la app tienen 0,67 veces las de los demás» es un error: lo segundo es en realidad 0,46. Para interpretar, se entrena otro modelo sin escalar (o se divide el coeficiente por la desviación típica de la columna). Una *razón de ventajas* (*odds ratio*) compara **ventajas** (probabilidad de irse entre probabilidad de quedarse), no probabilidades.
+
+**Ganancias por decil: a quién llamar.** Se ordenan los clientes del más al menos arriesgado y se parten en diez grupos iguales. La *elevación* (*lift*) dice cuántas veces más abandonan en cada grupo que en el total:
+
+```python
+g = pd.DataFrame({"y": y_te.values, "p": prob})
+g["decil"] = pd.qcut(g["p"].rank(method="first", ascending=False), 10, labels=range(1, 11))     # 1 = el 10 % más arriesgado
+tabla = g.groupby("decil", observed=True)["y"].agg(clientes="size", abandonan="sum", tasa="mean")
+tabla["lift"] = tabla["tasa"] / y_te.mean()                                                    # cuántas veces más que la media
+print(tabla.round(3).to_string())
+#        clientes  abandonan   tasa  lift
+# decil
+# 1            75         41  0.547  3.28
+# 2            75         20  0.267  1.60
+# 3            75         20  0.267  1.60
+# 4            75         12  0.160  0.96
+# 5            75          7  0.093  0.56
+# 6            75          8  0.107  0.64
+# 7            75          5  0.067  0.40
+# 8            75          8  0.107  0.64
+# 9            75          2  0.027  0.16
+# 10           75          2  0.027  0.16
+```
+
+El 10 % más arriesgado reúne 41 de los 125 que se van (el 33 %), y el 20 %, 61 (el 49 %). Es la forma de explicar un modelo a quien decide: «llama a los dos primeros grupos».
+
+**Elegir el umbral con dinero.** Hace falta decir cuánto cuesta cada cosa y, sobre todo, **cuánto de los que se iban salva la oferta**. El carrusel usa un 100 % en un programa y un 30 % en otro. El mejor umbral depende de ese supuesto, y se elige con validación cruzada en el entrenamiento, no mirando el test:
+
+```python
+from sklearn.model_selection import cross_val_predict, StratifiedKFold
+
+oferta, perdido = 500, 6000                            # supuestos: euros por oferta y por cliente perdido
+def coste(y, p, umbral, exito):
+    contactados = p >= umbral
+    salvados = ((contactados) & (y == 1)).sum() * exito
+    return oferta * contactados.sum() + perdido * ((y == 1).sum() - salvados)
+
+umbrales = np.arange(0.05, 0.96, 0.05)
+prob_cv = cross_val_predict(make_pipeline(prep, LogisticRegression(max_iter=1000)), X_tr, y_tr,
+                            cv=StratifiedKFold(5, shuffle=True, random_state=0), method="predict_proba")[:, 1]   # solo con el entrenamiento
+for exito in (1.0, 0.3, 0.1):
+    mejor = min(umbrales, key=lambda t: coste(y_tr.values, prob_cv, t, exito))
+    print(f"la oferta salva al {exito:.0%} de los que se iban → mejor umbral {mejor:.2f}")
+
+mejor_cv = min(umbrales, key=lambda t: coste(y_tr.values, prob_cv, t, 0.3))
+mejor_test = min(umbrales, key=lambda t: coste(y_te.values, prob, t, 0.3))
+for nombre, t in [("elegido en validación", mejor_cv), ("elegido mirando el test", mejor_test), ("por defecto (0.5)", 0.5), ("no contactar a nadie", 1.01)]:
+    print(f"{nombre:<26} umbral {t:.2f} → coste en el test {coste(y_te.values, prob, t, 0.3):,.0f} €".replace(",", "."))
+# la oferta salva al 100% de los que se iban → mejor umbral 0.10
+# la oferta salva al 30% de los que se iban → mejor umbral 0.25
+# la oferta salva al 10% de los que se iban → mejor umbral 0.90
+# elegido en validación      umbral 0.25 → coste en el test 717.100 €
+# elegido mirando el test    umbral 0.30 → coste en el test 709.900 €
+# por defecto (0.5)          umbral 0.50 → coste en el test 714.000 €
+# no contactar a nadie       umbral 1.01 → coste en el test 750.000 €
+```
+
+![A la izquierda, tres modelos con su exactitud y su intervalo del 95 %, que se solapan entre sí y con la línea de «siempre se queda»; a la derecha, el coste frente al umbral para tres supuestos de éxito de la oferta, con el mínimo en 0,10, 0,25 y 0,90](assets/img/ml_decision_ruido.png)
+
+Con un 10 % de éxito, lo mejor es casi no contactar a nadie; con un 100 %, contactar a casi todos. Con el 30 % la curva es **plana** (derecha de la figura): elegir 0,25 en validación cuesta 717.100 € en el test y el 0,5 por defecto, 714.000 €. La diferencia no se distingue del azar, y el modelo entero ahorra un 4 % frente a no hacer nada. Mirar el test para elegir da 709.900 €, un número demasiado optimista.
+
+**¿Es justo con todos los grupos? Con intervalos.** Medir la exhaustividad por grupo es un buen primer paso, pero con pocos casos las diferencias no valen nada sin su incertidumbre (intervalo de Wilson al 95 %):
+
+```python
+from math import sqrt
+
+def intervalo(k, n, z=1.96):                           # intervalo de Wilson al 95 %
+    p, d = k / n, 1 + z * z / n
+    centro = (p + z * z / (2 * n)) / d
+    medio = z * sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return centro - medio, centro + medio
+
+d = X_te.assign(y=y_te.values, pred=(prob >= 0.3).astype(int))
+for tier, gr in d.groupby("city_tier"):
+    k, n = int(((gr["pred"] == 1) & (gr["y"] == 1)).sum()), int(gr["y"].sum())
+    lo, hi = intervalo(k, n)
+    print(f"tier {tier}: {len(gr)} clientes, {n} abandonan, detecta {k}/{n} = {k / n:.2f}  (intervalo {lo:.2f}–{hi:.2f})")
+# tier 1: 375 clientes, 64 abandonan, detecta 32/64 = 0.50  (intervalo 0.38–0.62)
+# tier 2: 238 clientes, 43 abandonan, detecta 18/43 = 0.42  (intervalo 0.28–0.57)
+# tier 3: 137 clientes, 18 abandonan, detecta 7/18 = 0.39  (intervalo 0.20–0.61)
+```
+
+Los tres intervalos se solapan: no se puede decir ni que el modelo trata mal a un grupo ni que los trata igual. Hacen falta más casos y mirar también las falsas alarmas. Con 29 clientes que abandonan, como en el programa 120 del carrusel, una exhaustividad de 0,931 es compatible con cualquier valor entre 0,78 y 0,98.
+
+**¿Qué modelo es mejor? Con 750 filas, a veces no se puede decir.** El error típico de una exactitud de 0,83 con 750 filas es de 1,4 puntos. Remuestreando el test (*bootstrap*) se ve que los intervalos se solapan, incluido el de «siempre se queda» (0,833):
+
+```python
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.neighbors import KNeighborsClassifier
+
+modelos = {"Logística": logit,
+           "Bosque": make_pipeline(prep, RandomForestClassifier(300, min_samples_leaf=5, random_state=0, n_jobs=-1)).fit(X_tr, y_tr),
+           "KNN-51": make_pipeline(prep, KNeighborsClassifier(51)).fit(X_tr, y_tr)}
+rng = np.random.default_rng(0)
+remuestreos = rng.integers(0, len(y_te), (1000, len(y_te)))            # 1000 «tests» imaginarios con las mismas 750 filas
+for nombre, m in modelos.items():
+    acierta = (m.predict(X_te) == y_te.values)
+    exactitudes = acierta[remuestreos].mean(axis=1)
+    lo, hi = np.percentile(exactitudes, [2.5, 97.5])
+    print(f"{nombre:<10} exactitud {acierta.mean():.3f}  (intervalo {lo:.3f}–{hi:.3f})")
+print("error típico de una exactitud de 0,83 con 750 filas:", round(sqrt(0.83 * 0.17 / 750), 3))
+# Logística  exactitud 0.855  (intervalo 0.828–0.877)
+# Bosque     exactitud 0.840  (intervalo 0.815–0.865)
+# KNN-51     exactitud 0.836  (intervalo 0.808–0.861)
+# error típico de una exactitud de 0,83 con 750 filas: 0.014
+```
+
+Ordenar modelos por una diferencia de un punto de exactitud es ordenar ruido. Antes de decir que uno es mejor, se mira el intervalo de **la diferencia** entre los dos (ejercicio E191).
+
+**La ficha del modelo.** Una ficha resume qué es, con qué datos, cómo rinde, con qué umbral y cuándo se reentrena. Tiene que salir del **modelo final**: en el carrusel (programa 123), los «factores principales» salen de un modelo anterior:
+
+```python
+from sklearn.model_selection import GridSearchCV
+from sklearn.metrics import recall_score, precision_score
+
+final = GridSearchCV(make_pipeline(prep, LogisticRegression(max_iter=1000, class_weight="balanced")),
+                     {"logisticregression__C": [0.03, 0.3, 3]}, cv=5, scoring="roc_auc").fit(X_tr, y_tr)
+modelo_final = final.best_estimator_
+pb = modelo_final.predict_proba(X_te)[:, 1]
+pesos = pd.Series(modelo_final[-1].coef_[0], index=[n.split("__")[1] for n in modelo_final[0].get_feature_names_out()])
+ficha = {"modelo": "regresión logística con escalado y one-hot, class_weight balanced",
+         "filas": len(churn), "C": final.best_params_["logisticregression__C"],
+         "AUC en test": round(roc_auc_score(y_te, pb), 3), "umbral": 0.5,
+         "recall / precisión": (round(recall_score(y_te, pb >= 0.5), 3), round(precision_score(y_te, pb >= 0.5), 3)),
+         "factores principales": list(pesos.abs().sort_values().index[-3:][::-1]),   # del modelo FINAL, no de otro anterior
+         "datos": "clientes inventados, semilla 1", "reentrenar": "cada mes"}
+for k, v in ficha.items():
+    print(f"{k:<20} {v}")
+antes = pd.Series(logit[-1].coef_[0], index=pesos.index)
+print("factores del modelo sin ponderar:", list(antes.abs().sort_values().index[-3:][::-1]))
+# modelo               regresión logística con escalado y one-hot, class_weight balanced
+# filas                3000
+# C                    0.03
+# AUC en test          0.771
+# umbral               0.5
+# recall / precisión   (0.736, 0.333)
+# factores principales ['last_login_days', 'tenure', 'tickets']
+# datos                clientes inventados, semilla 1
+# reentrenar           cada mes
+# factores del modelo sin ponderar: ['last_login_days', 'tenure', 'plan_Basic']
+```
+
+Las dos listas de factores **no coinciden**: la ponderación de clases (`class_weight`) cambia los pesos. Si la ficha cuenta otra cosa que el modelo que se guarda, no sirve.
+
+**Cuatro herramientas pequeñas** que el carrusel usa y no estaban:
+
+| Herramienta | Para qué |
+|-------------|----------|
+| `SimpleImputer(add_indicator=True)` | Añade una columna que dice si el dato faltaba: que falte puede ser información |
+| `TransformedTargetRegressor(…, func=np.log, inverse_func=np.exp)` | Predecir el logaritmo cuando el error es proporcional (precios) y devolver la predicción en las unidades de siempre |
+| `PCA(k).inverse_transform(…)` | Reconstruir los datos con *k* componentes: el error mide cuánto se pierde al comprimir |
+| `Pipeline.set_params(modelo=…)` | Cambiar el modelo de un `Pipeline` con nombre sin tocar la preparación |
+
+```python
+from sklearn.compose import TransformedTargetRegressor
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score, mean_absolute_error
+from sklearn.decomposition import PCA
+from sklearn.datasets import load_digits
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.pipeline import Pipeline
+
+# 1. «Estaba ausente»: el hueco también es información
+imp = SimpleImputer(strategy="median", add_indicator=True)
+salida = imp.fit_transform(X_tr[["last_login_days"]])
+print(salida.shape, "· filas con hueco:", int(salida[:, 1].sum()), "· mediana aprendida:", imp.statistics_)
+
+# 2. Predecir el logaritmo cuando el error es proporcional (pisos inventados, en miles de euros)
+rng = np.random.default_rng(3)
+area, zona = rng.uniform(40, 220, 1500), rng.integers(0, 3, 1500)
+precio = np.exp(3.2 + 0.011 * area + 0.35 * zona + rng.normal(0, 0.18, 1500))
+pisos = pd.DataFrame({"area": area, "zona": zona})
+Xa, Xb, ya, yb = train_test_split(pisos, precio, test_size=0.25, random_state=0)
+recta = LinearRegression().fit(Xa, ya)
+con_log = TransformedTargetRegressor(LinearRegression(), func=np.log, inverse_func=np.exp).fit(Xa, ya)
+for nombre, m in [("recta", recta), ("log del precio", con_log)]:
+    p = m.predict(Xb)
+    print(f"{nombre:<15} R² {r2_score(yb, p):.3f} · MAE {mean_absolute_error(yb, p):.1f} · piso de 30 m² en zona 0: {m.predict(pd.DataFrame({'area': [30], 'zona': [0]}))[0]:.1f}")
+
+# 3. Comprimir y reconstruir con PCA
+cifras = load_digits().data
+for k in (4, 16, 64):
+    pca = PCA(k).fit(cifras)
+    print(k, "componentes → error cuadrático medio", round(((cifras - pca.inverse_transform(pca.transform(cifras))) ** 2).mean(), 2))
+
+# 4. Cambiar el modelo de un Pipeline con nombre sin tocar la preparación
+pipe = Pipeline([("prep", prep), ("modelo", LogisticRegression(max_iter=1000))])
+for m in (LogisticRegression(max_iter=1000), RandomForestClassifier(200, min_samples_leaf=5, random_state=0)):
+    pipe.set_params(modelo=m).fit(X_tr, y_tr)
+    print(type(m).__name__, "AUC", round(roc_auc_score(y_te, pipe.predict_proba(X_te)[:, 1]), 3))
+# (2250, 2) · filas con hueco: 73 · mediana aprendida: [12.]
+# recta           R² 0.803 · MAE 38.6 · piso de 30 m² en zona 0: -67.4
+# log del precio  R² 0.892 · MAE 26.2 · piso de 30 m² en zona 0: 33.1
+# 4 componentes → error cuadrático medio 9.63
+# 16 componentes → error cuadrático medio 2.83
+# 64 componentes → error cuadrático medio 0.0
+# LogisticRegression AUC 0.771
+# RandomForestClassifier AUC 0.753
+```
+
+Una recta predice un precio **negativo** para un piso de 30 m² (−67,4 mil euros); con el logaritmo, 33,1. Con `inverse_transform`, 64 componentes reconstruyen los dígitos sin pérdida y 16 dejan un error de 2,83.
+
+**Lo que el carrusel no cuenta** (números de programa de las láminas; en la columna de la derecha, lo que se comprobó con los datos inventados de arriba o con las cifras de la propia lámina):
+
+| Programa | La lámina muestra… | Qué pasa |
+|----------|--------------------|----------|
+| Todos | «Outputs 100 % real, run top to bottom» | Los datos los genera `make_data.py`, que no se publica: nadie puede repetir sus cifras |
+| 3 | `churn.dropna()` y luego tres columnas: 2792 filas de 3000 | Se descartan clientes por huecos en columnas que no se usan (aquí, 2785 frente a 2900) |
+| 8 y 41 | Árbol 0,838 y regresión logística 0,831 frente a 0,827 de «siempre se queda» | Un punto de diferencia está dentro del ruido; manda el AUC y la exhaustividad (lo dicen los programas 56 a 58) |
+| 27 | «What each feature is worth»: coeficientes de una regresión **sin escalar** | No son comparables entre columnas de unidades distintas (4,00 por tener garaje frente a 0,01 por pie cuadrado) |
+| 43 | «Cada ticket extra multiplica las ventajas por 1,52; los usuarios de la app tienen 0,67 veces» | El `prep` del programa 19 lleva `StandardScaler`: el coeficiente es por desviación típica. Aquí se vio 0,67 frente a 0,46 |
+| 55 | Cinco modelos ordenados por AUC (0,811 a 0,731) y exactitud (0,828 a 0,839) | Con 750 filas, un punto de exactitud es ruido (figura) |
+| 62 y 119 | Umbral por dinero | En el 62, la oferta **siempre** salva al cliente; en el 119, solo al 30 %. Los dos supuestos se contradicen y el 62 elige el umbral con el test |
+| 74 y 122 | La mejor `C` sale la más pequeña de la rejilla (0,01 y 0,03) | Si el mejor valor está en el **borde**, hay que ampliar la rejilla hacia ese lado antes de darlo por bueno (aquí, ampliarla confirmó 0,03) |
+| 92 a 94 | K-means con 4 grupos | La silueta de la propia lámina es mayor con 2 grupos (0,382) que con 4 (0,297) |
+| 106 | IsolationForest marca «14 de 1372» | `contamination=0.01` obliga a marcar el 1 %: 14 de 1372 es justo eso ([UD5, sección 8](ud5-ml.html#más-allá-de-k-means-elegir-k-otras-formas-y-anomalías)) |
+| 120 | «¿Es justo entre grupos?» con exhaustividad 0,894, 0,865 y 0,931 | Solo la exhaustividad, con 66, 37 y 29 clientes que abandonan: los intervalos de Wilson son 0,80–0,95, 0,72–0,94 y 0,78–0,98 |
+| 122 | AUC de test 0,846 | El `train_test_split` usa `random_state=7` y el resto del carrusel, 42: no es comparable con el 0,811 anterior |
+| 123 | Ficha con «top_drivers» | Sale de `coef`, del programa 42, que es **otro modelo** |
+
+Se practica en [E191 y E192](ejercicios.html#bloque-as--del-modelo-a-la-decisión-abandono-de-clientes-e191e192): leer el modelo y los datos con ojo crítico, y decidir a cuántos clientes llamar.
+
 ---
 
 ### 14.5 Catálogo de gráficos de Seaborn para EDA
@@ -8140,6 +8429,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *AI Engineer Roadmap 2027* (@codedsoul_05, PDF de 8 págs.; 12 estaciones, 113 conceptos, con enlaces a recursos gratuitos) | Casi todo estaba. Añadidos: la tabla «de la IA al trabajo de ingeniería de IA» en 14.2 (estación por estación, dónde está en la web), la recuperación contextual en 14.19 (con ejemplo de juguete ejecutado y las cifras de Anthropic), ocultar datos personales con expresiones regulares y *red teaming* (14.19), el vocabulario de las pruebas de regresión en la evaluación y los recursos en Recursos. Lo que el mapa no dice: protección de datos y edad mínima de las API comerciales | 14.2, 14.19 y [Recursos](recursos.html) |
 | *160 Python Programs* (@codedsoul_05, PDF de 72 págs.; 160 programas cortos con su salida, de las variables a mini proyectos; texto con pdftotext) | Los 160 ejecutados. Casi todo ya estaba. Añadidos: `math.gcd`, `lcm`, `isqrt` y FizzBuzz (3.4), empates con conjuntos (5.5), *Two Sum* con diccionario (14.12), `@total_ordering` (14.14) y, en 14.18, la tabla «Lo que la salida de un programa corto de Python no cuenta» (empates, `random` frente a `secrets`, contraseña «fuerte», temporizadores que no miden) | 3.4, 5.5, 14.12, 14.14 y 14.18 |
 | *25 Python Concepts Every Data Science Student Must Know* (PDF de 28 págs., sin autor indicado; Python básico, NumPy, Pandas, scikit-learn, Jupyter y Git) | Casi todo ya estaba en la web. Añadido: atajos de Jupyter solo en modo comando, «un cuaderno puede mentir» (estado oculto y orden de ejecución, simulación ejecutada; reiniciar y ejecutar todo) y el `.ipynb` como JSON que guarda los resultados (una clave impresa queda dentro). Ocho fallos del PDF comprobados ejecutando están en el ejercicio E190: el conjunto que no sale ordenado, errores devueltos como texto, `DictReader` que lee texto, regex que parte `ana-lopez@` y un número largo, generador que deja el archivo abierto, decorador sin `wraps`, `std` de NumPy y de pandas, y la pasada de limpieza que pierde filas sin avisar | Jupyter (guía práctica) y E190 |
+| *100+ Machine Learning Programs, Basic to Advanced* (@thedataguy16, carrusel de 20 láminas con 123 programas de scikit-learn 1.9.1; capturas de Instagram que no se publican) | Casi todo ya estaba en la UD5 y la 14.4. Añadido en 14.4: «De la puntuación a la decisión» con clientes inventados (razones de ventajas y el escalado, ganancias por decil, umbral con dinero y su supuesto, recuperación por grupo con intervalos, ordenar modelos con intervalos, ficha del modelo, `add_indicator`, `TransformedTargetRegressor`, `inverse_transform` y `set_params`) y una tabla con doce fallos de las láminas, con figura propia `ml_decision_ruido.png` | 14.4 y E191–E192 |
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |

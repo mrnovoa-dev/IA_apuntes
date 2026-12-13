@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E192 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E194 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -5822,6 +5822,91 @@ Al principio interesa avanzar rápido y al final, afinar. Por eso se suele **cam
 | Calentamiento (*warm-up*) | Empieza con η muy pequeña y la sube en los primeros pasos; habitual en Transformers |
 | Al estancarse | Reduce η cuando la pérdida de validación deja de mejorar: `keras.callbacks.ReduceLROnPlateau(factor=0.5, patience=3)` |
 
+#### ¿Cuánta de la mejora es ruido? Regularizar con pocos datos
+
+Un truco muy repetido en las guías de PyTorch dice que `weight_decay` (la **penalización de pesos grandes**, en `torch.optim.AdamW(..., weight_decay=0.01)`) o el *dropout* «mejoran la red». Con pocos datos, ¿mejoran de verdad o es azar? Se comprueba entrenando con **varias semillas** y mirando la dispersión. Aquí, con `MLPClassifier` de scikit-learn, cuyo parámetro `alpha` es esa misma penalización, y solo **60 imágenes** de dígitos para entrenar:
+
+```python
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPClassifier
+
+X, y = load_digits(return_X_y=True); X = X / 16
+X_tmp, X_te, y_tmp, y_te = train_test_split(X, y, test_size=0.2, random_state=0, stratify=y)
+X_tr, X_va, y_tr, y_va = train_test_split(X_tmp, y_tmp, test_size=0.25, random_state=0, stratify=y_tmp)
+X_60, y_60 = X_tr[:60], y_tr[:60]                      # muy pocos datos
+print(len(X_60), "para entrenar ·", len(X_va), "para validar")   # 60 para entrenar · 360 para validar
+
+for alpha in [0.0001, 0.01, 0.1, 1.0]:
+    acc = [MLPClassifier((128, 128), alpha=alpha, max_iter=400, random_state=s).fit(X_60, y_60).score(X_va, y_va)
+           for s in range(10)]
+    print(f"alpha={alpha:<7} semilla 0: {acc[0]:.1%} · media de 10 semillas {np.mean(acc):.1%} (de {min(acc):.1%} a {max(acc):.1%})")
+# alpha=0.0001  semilla 0: 85.6% · media de 10 semillas 85.1% (de 81.9% a 86.9%)
+# alpha=0.01    semilla 0: 85.6% · media de 10 semillas 85.4% (de 83.3% a 86.9%)
+# alpha=0.1     semilla 0: 85.8% · media de 10 semillas 86.1% (de 83.9% a 88.3%)
+# alpha=1.0     semilla 0: 82.2% · media de 10 semillas 82.2% (de 81.4% a 82.8%)
+```
+
+Lo que se aprende de estos números:
+
+- Entre `alpha=0.0001` y `alpha=0.1` hay **un punto** de diferencia en la media, y **cada fila oscila unos cuatro puntos** de una semilla a otra. Es la misma magnitud: no se puede decir que la penalización «mejora».
+- Con 360 imágenes de validación, una exactitud del 85 % tiene un error típico de unos **1,9 puntos** (√(0,85·0,15/360)). Una sola imagen mueve la cifra 0,28 puntos. «+0,3 puntos» son **una imagen**.
+- Una `alpha` demasiado grande (1,0) sí cambia algo, pero **para peor**: frena tanto los pesos que la red no llega a ajustar.
+- Regla: una mejora vale cuando supera con holgura la dispersión entre semillas, no cuando sale en una ejecución. Las guías que muestran una sola ejecución («85,3 → 85,8 %») enseñan una **anécdota**.
+
+#### Contar los parámetros de una CNN
+
+Una capa convolucional con `c_in` canales de entrada, `c_out` filtros de lado `k` tiene `c_out · c_in · k² + c_out` parámetros (los pesos de cada filtro más un sesgo por filtro). **No depende del tamaño de la imagen**: es la razón de que una CNN tenga muchos menos parámetros que una red densa. El lado de la salida es `(n + 2·relleno − k) // paso + 1`.
+
+```python
+def conv(entrada, canales_in, canales_out, k=3, relleno=1, paso=1):
+    lado = (entrada + 2 * relleno - k) // paso + 1
+    parametros = canales_out * canales_in * k * k + canales_out
+    return lado, parametros
+
+def denso(n_in, n_out):
+    return n_in * n_out + n_out
+
+lado = 28                                         # imágenes de 28 × 28 con un canal, cuatro clases
+lado, p1 = conv(lado, 1, 8);  lado //= 2          # Conv2d(1, 8, 3, padding=1) y MaxPool2d(2)
+print("tras la capa 1:", lado, "x", lado, "con 8 canales ·", p1, "parámetros")      # 14 x 14 con 8 canales · 80
+lado, p2 = conv(lado, 8, 16); lado //= 2          # Conv2d(8, 16, 3, padding=1) y MaxPool2d(2)
+print("tras la capa 2:", lado, "x", lado, "con 16 canales ·", p2, "parámetros")     # 7 x 7 con 16 canales · 1168
+p3 = denso(16 * lado * lado, 4)                   # Flatten y Linear(784, 4)
+print("capa final:", 16 * lado * lado, "números → 4 clases ·", p3, "parámetros")    # 784 números → 4 clases · 3140
+print("CNN total:", p1 + p2 + p3)                                                    # 4388
+print("red densa 784 → 64 → 4:", denso(784, 64) + denso(64, 4))                      # 50500
+```
+
+La CNN de 4 388 parámetros hace con la imagen lo que una red densa necesita **más de once veces** más parámetros para igualar, y además **reutiliza los mismos filtros en toda la imagen**: por eso aguanta mejor que la figura se mueva de sitio. En PyTorch las capas son `nn.Conv2d(1, 8, 3, padding=1)`, `nn.MaxPool2d(2)` y `nn.Linear(784, 4)`; ese código **no se ha ejecutado aquí** (el espacio de trabajo no tiene PyTorch), pero la cuenta anterior sí, y coincide con el recuento que dan las guías con `sum(p.numel() for p in modelo.parameters())`.
+
+#### Dar más peso a la clase rara (`pos_weight`)
+
+Si solo el 19 % de los clientes se va, una red que dice «nadie se va» acierta el 81 % y no sirve de nada. En PyTorch, `nn.BCEWithLogitsLoss(pos_weight=torch.tensor(4.2))` hace que cada fallo en la clase rara cuente 4,2 veces. En scikit-learn es `class_weight`. El cálculo del peso es sencillo: **clientes que se quedan entre clientes que se van**.
+
+```python
+from sklearn.datasets import make_classification
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import recall_score, precision_score
+
+X, y = make_classification(3000, 8, n_informative=4, weights=[0.824], flip_y=0.05, class_sep=0.8, random_state=0)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+p = y_tr.mean()
+peso = (1 - p) / p
+print(f"abandonan {p:.1%} → peso del grupo raro: {peso:.2f}")                       # abandonan 19.1% → peso del grupo raro: 4.24
+for nombre, w in [("sin peso", 1.0), ("con peso", peso)]:
+    pred = LogisticRegression(class_weight={0: 1.0, 1: w}).fit(X_tr, y_tr).predict(X_te)
+    print(f"{nombre:9s} detecta {recall_score(y_te, pred):.0%} de los que se van · "
+          f"de cada 100 avisos, {precision_score(y_te, pred) * 100:.0f} acertados · avisos: {pred.sum()} de {len(pred)}")
+# sin peso  detecta 13% de los que se van · de cada 100 avisos, 79 acertados · avisos: 24 de 750
+# con peso  detecta 66% de los que se van · de cada 100 avisos, 34 acertados · avisos: 277 de 750
+```
+
+El peso **no crea información**: cambia el punto de funcionamiento. Se detectan muchos más clientes (13 % → 66 %), pero **la mayoría de los avisos son falsas alarmas** (de cada 100 avisos, solo 34 aciertan). Por eso una guía que presume de «recuperación del 74 %» sin decir cuántos avisos cuesta está contando la mitad de la historia. Decide el coste de llamar a un cliente que no se iba frente al de perder uno que sí (ver el umbral con dinero en la 14.4).
+
+Se practica en [E193 y E194](ejercicios.html#bloque-at--deep-learning-con-pytorch-qué-no-cuenta-la-salida-e193e194): ocho afirmaciones de una guía de deep learning que hay que comprobar con números, y contar los parámetros de una CNN y de un GPT pequeño antes de entrenar.
+
 #### Cuando la red no aprende: lista de comprobación
 
 1. **Mira la pérdida antes de entrenar.** Con C clases equilibradas, softmax y entropía cruzada, una red sin entrenar debe dar unos **ln C** (con 10 clases, ln 10 ≈ 2,30): es lo que sale si reparte la probabilidad por igual. Si sale 15 o 23, algo está mal (pesos iniciales enormes, pérdida equivocada, etiquetas mal codificadas).
@@ -8430,6 +8515,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *160 Python Programs* (@codedsoul_05, PDF de 72 págs.; 160 programas cortos con su salida, de las variables a mini proyectos; texto con pdftotext) | Los 160 ejecutados. Casi todo ya estaba. Añadidos: `math.gcd`, `lcm`, `isqrt` y FizzBuzz (3.4), empates con conjuntos (5.5), *Two Sum* con diccionario (14.12), `@total_ordering` (14.14) y, en 14.18, la tabla «Lo que la salida de un programa corto de Python no cuenta» (empates, `random` frente a `secrets`, contraseña «fuerte», temporizadores que no miden) | 3.4, 5.5, 14.12, 14.14 y 14.18 |
 | *25 Python Concepts Every Data Science Student Must Know* (PDF de 28 págs., sin autor indicado; Python básico, NumPy, Pandas, scikit-learn, Jupyter y Git) | Casi todo ya estaba en la web. Añadido: atajos de Jupyter solo en modo comando, «un cuaderno puede mentir» (estado oculto y orden de ejecución, simulación ejecutada; reiniciar y ejecutar todo) y el `.ipynb` como JSON que guarda los resultados (una clave impresa queda dentro). Ocho fallos del PDF comprobados ejecutando están en el ejercicio E190: el conjunto que no sale ordenado, errores devueltos como texto, `DictReader` que lee texto, regex que parte `ana-lopez@` y un número largo, generador que deja el archivo abierto, decorador sin `wraps`, `std` de NumPy y de pandas, y la pasada de limpieza que pierde filas sin avisar | Jupyter (guía práctica) y E190 |
 | *100+ Machine Learning Programs, Basic to Advanced* (@thedataguy16, carrusel de 20 láminas con 123 programas de scikit-learn 1.9.1; capturas de Instagram que no se publican) | Casi todo ya estaba en la UD5 y la 14.4. Añadido en 14.4: «De la puntuación a la decisión» con clientes inventados (razones de ventajas y el escalado, ganancias por decil, umbral con dinero y su supuesto, recuperación por grupo con intervalos, ordenar modelos con intervalos, ficha del modelo, `add_indicator`, `TransformedTargetRegressor`, `inverse_transform` y `set_params`) y una tabla con doce fallos de las láminas, con figura propia `ml_decision_ruido.png` | 14.4 y E191–E192 |
+| *100+ Deep Learning Programs, From Basic to Advanced* (@thedataguy16, carrusel de 20 láminas con 111 programas de PyTorch 2.15; capturas de Instagram que no se publican) | La mayoría del contenido (autograd, tasa de aprendizaje, activaciones, *dropout*, normalización, inicialización, *early stopping*, CNN, LSTM, atención, autoencoder, transferencia, `state_dict`, exportar) ya estaba en 14.7 y en las UD3 y UD4. Añadido en 14.7: cuánta mejora es ruido al regularizar con pocos datos (varias semillas y error típico), contar los parámetros de una CNN y de un GPT pequeño, y `pos_weight` con su coste en avisos falsos. Fallos de la guía (mejoras de una imagen, un LSTM que empata con el Conv1D, una red que no gana a la logística, un 100 % en datos inventados) convertidos en ejercicio. El código de la guía usa PyTorch, no instalado aquí: las comprobaciones se hicieron con scikit-learn y Python | 14.7 y E193–E194 |
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |

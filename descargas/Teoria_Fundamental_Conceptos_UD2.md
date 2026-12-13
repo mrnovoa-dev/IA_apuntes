@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E194 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E195 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -5905,7 +5905,63 @@ for nombre, w in [("sin peso", 1.0), ("con peso", peso)]:
 
 El peso **no crea información**: cambia el punto de funcionamiento. Se detectan muchos más clientes (13 % → 66 %), pero **la mayoría de los avisos son falsas alarmas** (de cada 100 avisos, solo 34 aciertan). Por eso una guía que presume de «recuperación del 74 %» sin decir cuántos avisos cuesta está contando la mitad de la historia. Decide el coste de llamar a un cliente que no se iba frente al de perder uno que sí (ver el umbral con dinero en la 14.4).
 
-Se practica en [E193 y E194](ejercicios.html#bloque-at--deep-learning-con-pytorch-qué-no-cuenta-la-salida-e193e194): ocho afirmaciones de una guía de deep learning que hay que comprobar con números, y contar los parámetros de una CNN y de un GPT pequeño antes de entrenar.
+#### Buscar un planeta en una curva de luz
+
+Cuando un planeta pasa por delante de su estrella, el brillo baja un poco y vuelve a subir (un **tránsito**). El telescopio espacial Kepler de la NASA midió el brillo de miles de estrellas, y esas **curvas de luz** se pueden descargar gratis: por ejemplo, un conjunto muy usado en Kaggle («Kepler labelled time series data») tiene unas 3 200 medidas por estrella y una etiqueta «tiene planeta» o «no». Es un problema de **series temporales con una clase muy rara**: en ese conjunto hay 37 estrellas con planeta entre 5 087 de entrenamiento, y 5 entre 570 de prueba. Aquí se practica con estrellas **inventadas**, con el mismo esquema que un proyecto real (no se han usado los datos de Kepler).
+
+![Tres curvas de luz inventadas: una estrella sin planeta con una variación lenta, la misma clase de estrella con un planeta que baja el brillo cada 250 puntos, y esa curva sin la variación lenta y medida en unidades de ruido, con un umbral en −4](assets/img/transito_curva_luz.png)
+
+Los pasos son tres: **limpiar** (quitar la variación lenta de la estrella y medir en unidades de ruido), **resumir** (buscar la bajada más profunda de unas pocas medidas seguidas) y **decidir** con un clasificador. Se mide con precisión y recuperación, no con exactitud.
+
+```python
+import warnings; warnings.filterwarnings("ignore")
+import numpy as np
+from scipy.ndimage import median_filter, uniform_filter1d
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import precision_score, recall_score, accuracy_score
+
+def estrella(rng, hay_planeta, n=1600):
+    t = np.arange(n)
+    luz = 1 + rng.uniform(0, 4e-3) * np.sin(2 * np.pi * t / rng.uniform(300, 900) + rng.uniform(0, 6.3))   # variación lenta
+    luz = luz + rng.normal(0, 1e-3, n)                                                                      # ruido
+    if hay_planeta:
+        periodo, ancho, prof = rng.integers(150, 400), 12, rng.uniform(2e-3, 4e-3)
+        for ini in range(rng.integers(0, periodo), n, periodo):
+            luz[ini:ini + ancho] -= prof                                                                    # el tránsito
+    return luz
+
+def limpiar(luz):
+    plana = luz / median_filter(luz, size=101, mode="nearest")             # quita la variación lenta
+    return (plana - np.median(plana)) / (1.4826 * np.median(np.abs(plana - np.median(plana))))   # unidades de ruido
+
+def rasgo(luz):
+    return uniform_filter1d(limpiar(luz), 12).min()                         # la bajada más profunda de unos 12 puntos
+
+rng = np.random.default_rng(3)
+y = (rng.random(3000) < 0.02).astype(int)
+curvas = [estrella(rng, p) for p in y]
+X = np.array([[rasgo(c)] for c in curvas])
+print("estrellas con planeta:", y.sum(), "de", len(y))            # estrellas con planeta: 65 de 3000
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=0)
+print("siempre «sin planeta»: exactitud", f"{1 - y_te.mean():.1%}", "· planetas encontrados 0")
+# siempre «sin planeta»: exactitud 97.9% · planetas encontrados 0
+for nombre, w in [("sin peso", None), ("con peso", "balanced")]:
+    p = LogisticRegression(class_weight=w).fit(X_tr, y_tr).predict(X_te)
+    print(f"{nombre}: exactitud {accuracy_score(y_te, p):.1%} · recuperación {recall_score(y_te, p):.0%} · precisión {precision_score(y_te, p):.0%} · avisos {p.sum()} de {len(p)}")
+# sin peso: exactitud 99.3% · recuperación 79% · precisión 88% · avisos 17 de 900
+# con peso: exactitud 97.8% · recuperación 100% · precisión 49% · avisos 39 de 900
+```
+
+Lo que se aprende:
+
+- «Siempre sin planeta» acierta el **97,9 %** y no encuentra ninguno: con una clase tan rara, la exactitud no dice nada.
+- Sin peso, el modelo encuentra el 79 % de los planetas y casi todos sus avisos aciertan (88 %). Con peso encuentra todos, pero **la mitad de los avisos son falsas alarmas**. Qué punto elegir depende de lo que cueste revisar un aviso: mirar a mano 39 curvas es poco; con millones de estrellas, no.
+- Con pocos planetas, las cifras bailan: en esta prueba hay unos 20 planetas, así que **uno solo mueve la recuperación cinco puntos**. En el conjunto real de prueba hay 5, y cada uno son **veinte puntos**; un «100 %» con 5 de 5 es compatible con que el modelo encuentre solo algo más de la mitad y haya tenido suerte (cota inferior del 55 %, con un 95 % de confianza: 0,05^(1/5)).
+- Una bajada repetida **no prueba que sea un planeta**: dos estrellas que se eclipsan entre sí o un fallo del instrumento también la producen. Por eso los equipos reales no se quedan con la puntuación del modelo: **confirman** cada candidato con más observaciones.
+- Un proyecto de clase puede usar una CNN 1D (`nn.Conv1d`), pero la práctica de la sección anterior sigue valiendo: con 37 positivos, se entrena con aumento de datos, validación cruzada estratificada y siempre con una línea base como la de arriba. El método de Google, **AstroNet**, no lee la curva entera de cada estrella: clasifica **señales candidatas ya detectadas**, con la curva plegada sobre su periodo. Lo usó para revisar candidatos que nadie había mirado y encontrar un octavo planeta en Kepler-90 (código en PyTorch o TensorFlow: **no ejecutado aquí**).
+
+Se practica en [E193 y E194](ejercicios.html#bloque-at--deep-learning-con-pytorch-qué-no-cuenta-la-salida-e193e194): ocho afirmaciones de una guía de deep learning que hay que comprobar con números, y contar los parámetros de una CNN y de un GPT pequeño antes de entrenar. Y el de exoplanetas, con una clase muy rara, en [E195](ejercicios.html#bloque-au--datos-de-la-nasa-buscar-planetas-en-curvas-de-luz-e195).
 
 #### Cuando la red no aprende: lista de comprobación
 
@@ -8516,6 +8572,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *25 Python Concepts Every Data Science Student Must Know* (PDF de 28 págs., sin autor indicado; Python básico, NumPy, Pandas, scikit-learn, Jupyter y Git) | Casi todo ya estaba en la web. Añadido: atajos de Jupyter solo en modo comando, «un cuaderno puede mentir» (estado oculto y orden de ejecución, simulación ejecutada; reiniciar y ejecutar todo) y el `.ipynb` como JSON que guarda los resultados (una clave impresa queda dentro). Ocho fallos del PDF comprobados ejecutando están en el ejercicio E190: el conjunto que no sale ordenado, errores devueltos como texto, `DictReader` que lee texto, regex que parte `ana-lopez@` y un número largo, generador que deja el archivo abierto, decorador sin `wraps`, `std` de NumPy y de pandas, y la pasada de limpieza que pierde filas sin avisar | Jupyter (guía práctica) y E190 |
 | *100+ Machine Learning Programs, Basic to Advanced* (@thedataguy16, carrusel de 20 láminas con 123 programas de scikit-learn 1.9.1; capturas de Instagram que no se publican) | Casi todo ya estaba en la UD5 y la 14.4. Añadido en 14.4: «De la puntuación a la decisión» con clientes inventados (razones de ventajas y el escalado, ganancias por decil, umbral con dinero y su supuesto, recuperación por grupo con intervalos, ordenar modelos con intervalos, ficha del modelo, `add_indicator`, `TransformedTargetRegressor`, `inverse_transform` y `set_params`) y una tabla con doce fallos de las láminas, con figura propia `ml_decision_ruido.png` | 14.4 y E191–E192 |
 | *100+ Deep Learning Programs, From Basic to Advanced* (@thedataguy16, carrusel de 20 láminas con 111 programas de PyTorch 2.15; capturas de Instagram que no se publican) | La mayoría del contenido (autograd, tasa de aprendizaje, activaciones, *dropout*, normalización, inicialización, *early stopping*, CNN, LSTM, atención, autoencoder, transferencia, `state_dict`, exportar) ya estaba en 14.7 y en las UD3 y UD4. Añadido en 14.7: cuánta mejora es ruido al regularizar con pocos datos (varias semillas y error típico), contar los parámetros de una CNN y de un GPT pequeño, y `pos_weight` con su coste en avisos falsos. Fallos de la guía (mejoras de una imagen, un LSTM que empata con el Conv1D, una red que no gana a la logística, un 100 % en datos inventados) convertidos en ejercicio. El código de la guía usa PyTorch, no instalado aquí: las comprobaciones se hicieron con scikit-learn y Python | 14.7 y E193–E194 |
+| *3 ML Projects You Can Build With NASA Data* (PDF de Notion de 7 páginas; solo se recibió completo el proyecto 1, Exoplanet Finder; los proyectos 2 y 3 salieron vacíos) | Nuevo: curva de luz y tránsitos, clase rara, recuperación con pocos positivos, qué hace realmente AstroNet. Añadido en 14.7 «Buscar un planeta en una curva de luz» con estrellas inventadas, figura propia `transito_curva_luz.png` y ejercicio E195 | 14.7 y E195 |
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |

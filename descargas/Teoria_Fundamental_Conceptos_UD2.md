@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E195 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E196 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -6182,6 +6182,37 @@ print(round(similitud_coseno(gato, coche), 2))   # 0.3 → significados distinto
 
 Buenas prácticas: dar **contexto** y **rol**, indicar el **formato** de salida, dar **ejemplos** y **iterar** refinando el prompt.
 
+**Tres formas de pedir lo mismo.** Con una tarea sencilla (clasificar un comentario como positivo o negativo) hay tres niveles de ayuda:
+
+| Técnica | Qué se le da al modelo | Cuándo |
+|---------|------------------------|--------|
+| *Zero-shot* (sin ejemplos) | Solo la instrucción | La tarea es habitual y la instrucción es clara |
+| *Few-shot* (pocos ejemplos) | La instrucción y dos o tres pares «entrada → salida» ya resueltos | Quieres un **formato** exacto («positivo» o «negativo», sin más) o una etiqueta poco habitual |
+| Cadena de pensamiento (*chain-of-thought*) | Se pide razonar paso a paso antes de responder («primero calcula…, después compara…») | Problemas de varios pasos en modelos **sin** razonamiento propio |
+
+Muchos servicios separan los mensajes por **rol**: el **mensaje de sistema** fija cómo se comporta el asistente en toda la conversación (idioma, tono, límites) y los mensajes de **usuario** traen cada petición. Los ejemplos del *few-shot* se pasan como turnos anteriores de la conversación. En código es una lista de diccionarios:
+
+```python
+SISTEMA = "Eres un asistente de 1º de Bachillerato. Respondes en castellano, en una frase."
+
+def mensajes(sistema, pregunta, ejemplos=()):
+    msgs = [{"role": "system", "content": sistema}]
+    for entrada, salida in ejemplos:                   # pocos ejemplos (few-shot): pares ya resueltos
+        msgs += [{"role": "user", "content": entrada}, {"role": "assistant", "content": salida}]
+    return msgs + [{"role": "user", "content": pregunta}]
+
+cero = mensajes(SISTEMA, "Clasifica el comentario: «La app va lentísima»")
+pocos = mensajes(SISTEMA, "Clasifica el comentario: «La app va lentísima»",
+                 ejemplos=[("Clasifica el comentario: «Me encanta el diseño»", "positivo"),
+                           ("Clasifica el comentario: «No me deja entrar»", "negativo")])
+print(len(cero), "mensajes sin ejemplos;", len(pocos), "con dos ejemplos")
+print([m["role"] for m in pocos])
+# 2 mensajes sin ejemplos; 6 con dos ejemplos
+# ['system', 'user', 'assistant', 'user', 'assistant', 'user']
+```
+
+Los nombres de los roles y los campos cambian de un servicio a otro; la idea es la misma. Dos avisos: los modelos **de razonamiento** (los que piensan antes de responder) ya hacen su cadena de pensamiento por dentro, y la documentación de OpenAI para sus modelos «o» desaconseja pedirles «piensa paso a paso» y recomienda instrucciones breves y directas. Y un buen prompt no sustituye a **comprobar** la respuesta: pedir paso a paso no garantiza que cada paso sea correcto.
+
 #### Conceptos que aparecerán en la UD4
 
 | Concepto | Qué es |
@@ -6287,6 +6318,30 @@ print([tokens[rng.choice(5, p=softmax(logits, 1.0))] for _ in range(8)])
 | Top-p (núcleo) | Solo los mejores hasta sumar p | Igual, pero adaptándose: si el modelo duda, deja más opciones |
 
 Los rangos exactos dependen de cada servicio; lo importante es la idea. Una temperatura baja **no** hace que el modelo diga la verdad: solo hace que repita su respuesta más probable, que puede estar mal.
+
+**Ni temperatura 0 garantiza la misma respuesta.** Con temperatura 0 el modelo elige siempre la puntuación más alta, y eso es determinista. Lo que puede cambiar es **la propia puntuación**: se calcula con decimales, y sumar en otro orden da un resultado ligeramente distinto. Los servidores agrupan peticiones de muchas personas y cambian el orden de las sumas según el tamaño del grupo; si dos palabras van casi empatadas, puede ganar una u otra. Un equipo de Thinking Machines Lab midió 1 000 respuestas a la misma pregunta con temperatura 0 y obtuvo 80 textos distintos. Una demostración pequeña, con un rival inventado justo en medio:
+
+```python
+import numpy as np
+
+print((0.1 + 1e20) - 1e20, 0.1 + (1e20 - 1e20))              # 0.0 0.1: la suma no es asociativa
+
+rng = np.random.default_rng(3)
+v = rng.normal(size=4096).astype(np.float32)
+en_fila = np.float32(0)
+for x in v:                                                  # orden 1: uno a uno
+    en_fila += x
+en_bloques = v.reshape(64, 64).sum(axis=1).sum()             # orden 2: por bloques
+print(en_fila, en_bloques, en_fila == en_bloques)            # 34.665592 34.665676 False
+
+rival = (np.float32(en_fila) + np.float32(en_bloques)) / 2   # una puntuación justo entre las dos
+for nombre, puntuacion in (("orden 1", en_fila), ("orden 2", en_bloques)):
+    print(nombre, "gana", "«Queens»" if puntuacion > rival else "«New»")
+# orden 1 gana «New»
+# orden 2 gana «Queens»
+```
+
+Conclusión para clase: temperatura 0 sirve para respuestas **casi** repetibles. Si el programa necesita el mismo resultado siempre, se guarda la respuesta (caché) o se comprueba con un test que admita variaciones. Es un efecto del servidor y de los números decimales, no del modelo.
 
 #### RAG paso a paso
 
@@ -8573,6 +8628,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *100+ Machine Learning Programs, Basic to Advanced* (@thedataguy16, carrusel de 20 láminas con 123 programas de scikit-learn 1.9.1; capturas de Instagram que no se publican) | Casi todo ya estaba en la UD5 y la 14.4. Añadido en 14.4: «De la puntuación a la decisión» con clientes inventados (razones de ventajas y el escalado, ganancias por decil, umbral con dinero y su supuesto, recuperación por grupo con intervalos, ordenar modelos con intervalos, ficha del modelo, `add_indicator`, `TransformedTargetRegressor`, `inverse_transform` y `set_params`) y una tabla con doce fallos de las láminas, con figura propia `ml_decision_ruido.png` | 14.4 y E191–E192 |
 | *100+ Deep Learning Programs, From Basic to Advanced* (@thedataguy16, carrusel de 20 láminas con 111 programas de PyTorch 2.15; capturas de Instagram que no se publican) | La mayoría del contenido (autograd, tasa de aprendizaje, activaciones, *dropout*, normalización, inicialización, *early stopping*, CNN, LSTM, atención, autoencoder, transferencia, `state_dict`, exportar) ya estaba en 14.7 y en las UD3 y UD4. Añadido en 14.7: cuánta mejora es ruido al regularizar con pocos datos (varias semillas y error típico), contar los parámetros de una CNN y de un GPT pequeño, y `pos_weight` con su coste en avisos falsos. Fallos de la guía (mejoras de una imagen, un LSTM que empata con el Conv1D, una red que no gana a la logística, un 100 % en datos inventados) convertidos en ejercicio. El código de la guía usa PyTorch, no instalado aquí: las comprobaciones se hicieron con scikit-learn y Python | 14.7 y E193–E194 |
 | *3 ML Projects You Can Build With NASA Data* (PDF de Notion de 7 páginas; solo se recibió completo el proyecto 1, Exoplanet Finder; los proyectos 2 y 3 salieron vacíos) | Nuevo: curva de luz y tránsitos, clase rara, recuperación con pocos positivos, qué hace realmente AstroNet. Añadido en 14.7 «Buscar un planeta en una curva de luz» con estrellas inventadas, figura propia `transito_curva_luz.png` y ejercicio E195 | 14.7 y E195 |
+| *AI Engineering Handbook: SWE to AI Engineer* (@codeera.tech, PDF de 20 láminas, estilo cuaderno; solo imágenes, leídas página a página) | Casi todo ya estaba (RAG, *embeddings*, LoRA y QLoRA, RLHF, agentes, MLOps, métricas). Añadido: zero-shot, few-shot, mensaje de sistema y cadena de pensamiento en 14.8; por qué temperatura 0 no garantiza la misma respuesta; «Cuánto pesa un índice de vectores» (dimensiones, `int8`, recorte *Matryoshka*) en 14.19; LangGraph como motor de LangChain 1.0. Errores de la lámina (MAE con cuadrado, R² «de 0 a 1», «RAG sin alucinación», 1 536 dimensiones para `text-embedding-3-large`, contexto de GPT-4) usados en E196 | 14.8, 14.19 y E196 |
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
@@ -9606,6 +9662,69 @@ for d in buscador.invoke("Canto duran os préstamos?"):            # antes: get_
 ```
 
 Lo que queda (montar la instrucción con los trozos y llamar al modelo) es igual que en el «RAG paso a paso» de arriba. `RecursiveCharacterTextSplitter` intenta cortar primero por párrafos, luego por líneas y luego por palabras, para no partir frases. El tamaño del trozo no tiene una cifra mágica: depende de los documentos y se elige **midiendo** con un conjunto de prueba (más abajo).
+
+#### Cuánto pesa un índice de vectores: dimensiones y cuantización
+
+Un *embedding* es una lista de números. Cuantos más números (**dimensiones**) y cuantos más trozos, más memoria. La cuenta es trozos × dimensiones × bytes por número. Las dimensiones salen del modelo: el *all-MiniLM-L6-v2* de la sección anterior da 384; los de OpenAI, 1 536 (`text-embedding-3-small` y `ada-002`) o 3 072 (`text-embedding-3-large`). Cuidado con la cifra: no es la misma para el modelo grande y el pequeño.
+
+```python
+import numpy as np
+
+trozos = 60_000
+modelos = {"MiniLM (384)": 384, "BGE-base (768)": 768, "3-small (1536)": 1536, "3-large (3072)": 3072}
+bytes_num = {"float32": 4, "float16": 2, "int8": 1}
+print(f"{'modelo':<16}" + "".join(f"{b:>10}" for b in bytes_num))
+for nombre, d in modelos.items():
+    print(f"{nombre:<16}" + "".join(f"{trozos * d * n / 1e6:>8.0f} MB" for n in bytes_num.values()))
+# modelo             float32   float16      int8
+# MiniLM (384)          92 MB      46 MB      23 MB
+# BGE-base (768)       184 MB      92 MB      46 MB
+# 3-small (1536)       369 MB     184 MB      92 MB
+# 3-large (3072)       737 MB     369 MB     184 MB
+```
+
+Hay dos formas de recortar. La **cuantización** guarda cada número con menos bits (de `float32` a `int8`: cuatro veces menos). Y los modelos entrenados con la técnica *Matryoshka* permiten **quedarse con las primeras dimensiones** (`text-embedding-3` lo ofrece con el parámetro `dimensions`). No vale con cortar cualquier vector: en uno que no se entrenó así, las primeras dimensiones no resumen al resto. Lo comprobamos con vectores inventados (20 000 trozos de 256 números, agrupados en 200 temas) y 100 preguntas: se mide cuántos de los 5 trozos más parecidos coinciden con los de los vectores completos.
+
+```python
+rng = np.random.default_rng(0)
+n, d, temas = 20_000, 256, 200
+centros = rng.normal(size=(temas, d))
+tema = rng.integers(0, temas, n)
+X = centros[tema] + 1.0 * rng.normal(size=(n, d))          # cada trozo = su tema + ruido
+X /= np.linalg.norm(X, axis=1, keepdims=True)
+consultas = X[rng.choice(n, 100, replace=False)] + 0.3 * rng.normal(size=(100, d)) / np.sqrt(d)
+consultas /= np.linalg.norm(consultas, axis=1, keepdims=True)
+
+def mejores(Xi, Qi, k=5):
+    return np.argsort(-(Qi @ Xi.T), axis=1)[:, :k]
+
+ref = mejores(X, consultas)
+def acuerdo(otro):
+    return np.mean([len(set(a) & set(b)) / 5 for a, b in zip(ref, otro)])
+
+escala = np.abs(X).max()
+X8 = np.round(X / escala * 127).astype(np.int8)
+Q8 = np.round(consultas / escala * 127).astype(np.int8)
+print("int8 (4 veces menos):", round(acuerdo(mejores(X8.astype(np.float32), Q8.astype(np.float32))), 2))
+for dd in (128, 64, 32):
+    Xt = X[:, :dd] / np.linalg.norm(X[:, :dd], axis=1, keepdims=True)
+    Qt = consultas[:, :dd] / np.linalg.norm(consultas[:, :dd], axis=1, keepdims=True)
+    print(f"primeras {dd} dimensiones ({256 // dd} veces menos):", round(acuerdo(mejores(Xt, Qt)), 2))
+# int8 (4 veces menos): 0.98
+# primeras 128 dimensiones (2 veces menos): 0.5
+# primeras 64 dimensiones (4 veces menos): 0.34
+# primeras 32 dimensiones (8 veces menos): 0.27
+```
+
+| Recorte | Memoria | Aciertos del top-5 (vectores inventados) | Lectura |
+|---------|---------|------------------------------------------|---------|
+| `int8` | 4 veces menos | 98 % | Casi gratis: el orden de parecido apenas cambia |
+| Primeras 128 de 256 | 2 veces menos | 50 % | Con estos vectores, **no** vale: no se entrenaron para que las primeras dimensiones resuman |
+| Primeras 64 o 32 | 4 u 8 veces menos | 34 % y 27 % | Peor aún |
+
+Es una prueba con datos inventados, no una medida de ningún modelo real: lo que enseña es el método. Antes de recortar un índice, se mide con tus propias preguntas **cuántos de los trozos que importan siguen apareciendo**. En cuanto a la memoria, el índice rara vez es el cuello de botella en clase (60 000 trozos con 384 números ocupan 92 MB), pero con millones de trozos la elección de dimensiones y de bits decide cuánto cuesta el servidor.
+
+Se practica en [E196](ejercicios.html#bloque-av--un-manual-de-ingeniería-de-ia-lo-que-no-se-comprueba-e196): ocho afirmaciones de un manual de ingeniería de IA, entre ellas la de las dimensiones de `text-embedding-3-large`, la de la ventana de contexto y la de «temperatura 0».
 
 #### Evaluar una aplicación con LLM
 
@@ -10804,7 +10923,7 @@ Es un modelo simplificado (los pasos no son siempre independientes), pero explic
 
 | Biblioteca | Para qué destaca | Ojo |
 |------------|------------------|-----|
-| **LangGraph** | Flujos con **estado** dibujados como un grafo, con puntos de control y aprobación humana ([estado del agente](#estado-del-agente-reductores-puntos-de-control-y-reanudar)) | La más flexible y la que más hay que programar |
+| **LangGraph** | Flujos con **estado** dibujados como un grafo, con puntos de control y aprobación humana ([estado del agente](#estado-del-agente-reductores-puntos-de-control-y-reanudar)) | La más flexible y la que más hay que programar. Desde la versión 1.0 (octubre de 2025) los agentes de LangChain se ejecutan sobre el motor de LangGraph: no es «un LangChain avanzado», es la capa de más bajo nivel |
 | **CrewAI** | Equipos de agentes con **roles** (investigador, analista, redactor) | Fácil de empezar; da menos control sobre cada paso |
 | **OpenAI Agents SDK** | Agentes con herramientas, **traspasos** entre agentes y barreras de seguridad | Pensado para los modelos de OpenAI, aunque admite otros |
 | **LlamaIndex** | Agentes conectados a **documentos y datos** (RAG) | Su punto fuerte es la búsqueda en documentos, no el reparto entre agentes |

@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E196 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E197 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -8629,6 +8629,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *100+ Deep Learning Programs, From Basic to Advanced* (@thedataguy16, carrusel de 20 láminas con 111 programas de PyTorch 2.15; capturas de Instagram que no se publican) | La mayoría del contenido (autograd, tasa de aprendizaje, activaciones, *dropout*, normalización, inicialización, *early stopping*, CNN, LSTM, atención, autoencoder, transferencia, `state_dict`, exportar) ya estaba en 14.7 y en las UD3 y UD4. Añadido en 14.7: cuánta mejora es ruido al regularizar con pocos datos (varias semillas y error típico), contar los parámetros de una CNN y de un GPT pequeño, y `pos_weight` con su coste en avisos falsos. Fallos de la guía (mejoras de una imagen, un LSTM que empata con el Conv1D, una red que no gana a la logística, un 100 % en datos inventados) convertidos en ejercicio. El código de la guía usa PyTorch, no instalado aquí: las comprobaciones se hicieron con scikit-learn y Python | 14.7 y E193–E194 |
 | *3 ML Projects You Can Build With NASA Data* (PDF de Notion de 7 páginas; solo se recibió completo el proyecto 1, Exoplanet Finder; los proyectos 2 y 3 salieron vacíos) | Nuevo: curva de luz y tránsitos, clase rara, recuperación con pocos positivos, qué hace realmente AstroNet. Añadido en 14.7 «Buscar un planeta en una curva de luz» con estrellas inventadas, figura propia `transito_curva_luz.png` y ejercicio E195 | 14.7 y E195 |
 | *AI Engineering Handbook: SWE to AI Engineer* (@codeera.tech, PDF de 20 láminas, estilo cuaderno; solo imágenes, leídas página a página) | Casi todo ya estaba (RAG, *embeddings*, LoRA y QLoRA, RLHF, agentes, MLOps, métricas). Añadido: zero-shot, few-shot, mensaje de sistema y cadena de pensamiento en 14.8; por qué temperatura 0 no garantiza la misma respuesta; «Cuánto pesa un índice de vectores» (dimensiones, `int8`, recorte *Matryoshka*) en 14.19; LangGraph como motor de LangChain 1.0. Errores de la lámina (MAE con cuadrado, R² «de 0 a 1», «RAG sin alucinación», 1 536 dimensiones para `text-embedding-3-large`, contexto de GPT-4) usados en E196 | 14.8, 14.19 y E196 |
+| *GitHub Master Notes – Complete Learning Notes* (@cse_aspirant_v; 18 láminas en capturas, estilo cuaderno; la propia publicación indica «Contenido generado con IA») | Git básico, ramas, *pull requests*, *issues* y lo esencial de Actions ya estaban. Añadido en 14.19 («GitHub a fondo»): los cinco roles (con *Triage*), proteger ramas, `CODEOWNERS` con un comprobador probado, matriz y `needs` con un flujo comprobado, inyección por el título de una *pull request*, el token en la URL de `git clone`, el orden de las etiquetas, firma de *webhooks* y *GitHub Pages*; la versión de `actions/checkout` pasa a la 6. OIDC y fijar acciones por *commit* están en Ampliación. Ejercicio E197. Lo de AWS, Kubernetes y Maven del proyecto final queda como vocabulario | 14.19, Ampliación y E197 |
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
@@ -11005,7 +11006,7 @@ jobs:
   probas:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -11013,7 +11014,173 @@ jobs:
       - run: pytest -q
 ```
 
-Es **integración continua** (CI). Si además, cuando las pruebas pasan, se publica la nueva versión automáticamente, es **despliegue continuo** (CD). Las claves que necesite el flujo se guardan en *Settings → Secrets* del repositorio, no en el archivo. (El archivo YAML se ha comprobado con un analizador de YAML; el `Dockerfile` no se ha podido construir en el entorno de prueba. Las versiones de `actions/checkout` y `actions/setup-python` cambian: conviene mirar la última en su página de GitHub.)
+Es **integración continua** (CI). Si además, cuando las pruebas pasan, se publica la nueva versión automáticamente, es **despliegue continuo** (CD). Las claves que necesite el flujo se guardan en *Settings → Secrets* del repositorio, no en el archivo. (El archivo YAML se ha comprobado con un analizador de YAML; el `Dockerfile` no se ha podido construir en el entorno de prueba. Las versiones de `actions/checkout` y `actions/setup-python` cambian: en diciembre de 2026 la última de `checkout` es la 6, pero conviene mirar siempre la página de cada acción en GitHub.)
+
+#### GitHub a fondo: roles, ramas protegidas, dueños del código y flujos con cuidado
+
+Git guarda la historia; **GitHub añade las reglas del equipo**: quién puede cambiar qué, qué hay que cumplir antes de unir un cambio y qué se ejecuta solo. Cuatro ideas, de menos a más técnica.
+
+**1. Quién puede hacer qué.** En un repositorio de una organización hay cinco roles, de menos a más acceso. Los dos del medio se olvidan a menudo:
+
+| Rol | Pensado para | Detalle que conviene recordar |
+|---|---|---|
+| **Read** | Quien solo mira o comenta el proyecto | Puede abrir *issues* y enviar *pull requests* desde una copia (*fork*) |
+| **Triage** | Quien ordena *issues* y *pull requests* sin tocar el código | Etiquetar y asignar, pero no subir cambios |
+| **Write** | Quien sube cambios al proyecto | También puede crear y borrar los **secretos** de Actions |
+| **Maintain** | Quien lleva el repositorio sin acciones destructivas | Gestiona ajustes del día a día |
+| **Admin** | Quien responde del repositorio | Es el único rol que gestiona las reglas de protección de ramas y los *rulesets*; también borra el repositorio |
+
+Por eso el permiso *Write* no se reparte a la ligera: quien lo tiene puede cambiar los secretos que usa la automatización.
+
+**2. Proteger la rama `main`.** Una regla de protección hace que ya no se pueda subir directamente a `main`: el cambio llega en una *pull request*, con las revisiones y las pruebas que se exijan (y sin empujes forzados que reescriban la historia). GitHub tiene las **reglas de protección de rama**, de toda la vida, y los ***rulesets***, más recientes, con su propio sistema de excepciones. Los nombres exactos de los ajustes cambian de vez en cuando, así que se miran en *Settings* del repositorio, no de memoria.
+
+**3. `CODEOWNERS`: el dueño de cada parte.** Un archivo llamado `CODEOWNERS` (en `.github/`, en la raíz o en `docs/`; si hay varios, se usa el primero que GitHub encuentra en ese orden) dice a quién hay que pedir revisión cuando una *pull request* toca ciertos archivos. Cada línea es un patrón seguido de uno o más dueños, y **gana la última línea que coincide**. Un `*` no baja a las subcarpetas: `docs/*` cubre `docs/guia.md`, pero no `docs/api/guia.md`. Este comprobador sencillo, que **imita solo esas reglas** y no las de GitHub completas, lo muestra:
+
+```python
+import re
+
+def a_regex(patron):
+    ancla = patron.startswith("/")
+    patron = patron.lstrip("/")
+    es_dir = patron.endswith("/")
+    patron = patron.rstrip("/")
+    cuerpo = re.escape(patron).replace(r"\*\*", "§").replace(r"\*", "[^/]*").replace("§", ".*")
+    if es_dir:
+        cuerpo += "/.*"                          # un directorio y todo lo que hay dentro
+    if not ancla and "/" not in patron:
+        cuerpo = "(?:.*/)?" + cuerpo             # sin barra: en cualquier carpeta
+    return re.compile("^" + cuerpo + "$")
+
+def duenos(ruta, reglas):
+    resultado = None
+    for patron, equipo in reglas:                # gana la ÚLTIMA regla que coincide
+        if a_regex(patron).match(ruta):
+            resultado = equipo
+    return resultado
+
+reglas = [("*", "@devops-team"), ("/infra/", "@cloud-team"), ("/src/*", "@backend-team")]
+for ruta in ["README.md", "infra/red/vpc.tf", "src/app.py", "src/pagos/cobro.py"]:
+    print(f"{ruta:20s} → {duenos(ruta, reglas)}")
+# README.md            → @devops-team
+# infra/red/vpc.tf     → @cloud-team
+# src/app.py           → @backend-team
+# src/pagos/cobro.py   → @devops-team
+```
+
+La última línea es la sorpresa: con `/src/*`, el archivo `src/pagos/cobro.py` no es del equipo *backend*. Con `/src/` (barra al final) sí lo sería, y con el `*` general puesto **al final** mandaría sobre todo lo demás. Una persona solo puede ser dueña si tiene permiso de escritura, y para que su revisión sea **obligatoria** hay que activarlo en la regla de protección de la rama. (Probado el comprobador, no el comportamiento real de GitHub: para eso hay que usar un repositorio de prueba.)
+
+**4. Un flujo de Actions con cuidado.** Un flujo puede arrancar con muchos *eventos*: `push`, `pull_request`, `schedule` (a una hora fija) y `workflow_dispatch` (un botón para lanzarlo a mano). Una **matriz** repite el trabajo con todas las combinaciones, y `needs` obliga a esperar a otro trabajo:
+
+```yaml
+name: Probas
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:        # botón «Run workflow», a mano
+  schedule:
+    - cron: "0 6 * * 1"     # los lunes a las 6:00 (UTC)
+permissions:
+  contents: read            # el GITHUB_TOKEN solo puede leer el código
+jobs:
+  probas:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+  informe:
+    needs: probas           # espera a que acaben todas las pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Todo en verde"
+```
+
+Dos sistemas operativos por dos versiones de Python son **4 trabajos**, no 2 ni 3 (comprobado con un analizador de YAML). Y una variable de la matriz solo sirve si algún paso la usa: aquí `matrix.python` está en `setup-python`; si no estuviera, los cuatro trabajos harían exactamente lo mismo. Curiosidad: algunos analizadores de YAML leen la clave `on` como el valor «verdadero», porque en YAML antiguo `on` era un sí/no. GitHub no tiene ese problema.
+
+Otras piezas de Actions, en una línea cada una: un **artefacto** es un archivo que el flujo produce y se guarda para descargarlo o pasarlo a otro trabajo (un informe, un instalador); una **caché** guarda dependencias para no descargarlas en cada ejecución. Las dos se suben, pero una es un resultado y la otra, un atajo. Un **flujo reutilizable** es un flujo que otros llaman como si fuera una función.
+
+*Los permisos del `GITHUB_TOKEN`.* Cada ejecución recibe un token automático. Se le da el mínimo con `permissions:`, como en el ejemplo: si algo sale mal en el flujo, el daño queda acotado.
+
+*Los secretos y la nube.* Guardar en un secreto de GitHub la clave larga de un servicio en la nube funciona, pero esa clave **no caduca** y, si se filtra, vale hasta que alguien la cambie. La alternativa es **OIDC**: el flujo demuestra quién es y la nube le da credenciales **temporales** para un único papel. Es lo que explica la documentación de GitHub para desplegar en AWS sin guardar claves largas; el detalle está en la página de [Ampliación](ampliacion.html#desplegar-en-la-nube-sin-claves-largas-oidc).
+
+*Cuidado con el texto que no es tuyo.* El título de una *pull request* lo escribe otra persona. Si un paso lo pega dentro de la orden (`run: echo "${{ github.event.pull_request.title }}"`), el texto se convierte en **código**. Pasarlo por una variable de entorno lo deja como **dato**. Prueba con un título malicioso inventado (y con Bash, que es lo que ejecuta un paso `run` en Linux):
+
+```python
+import subprocess
+
+titulo = 'Arreglo"; echo "AQUÍ SE EJECUTA OTRA ORDEN"; echo "'
+
+# 1) Como «run: echo "${{ ... }}"»: el texto se pega en el guion y se ejecuta
+guion = f'echo "Título: {titulo}"'
+print(subprocess.run(["bash", "-c", guion], capture_output=True, text=True).stdout)
+# Título: Arreglo
+# AQUÍ SE EJECUTA OTRA ORDEN
+
+# 2) Con una variable de entorno: llega como dato
+print(subprocess.run(["bash", "-c", 'echo "Título: $TITULO"'], env={"TITULO": titulo},
+                     capture_output=True, text=True).stdout)
+# Título: Arreglo"; echo "AQUÍ SE EJECUTA OTRA ORDEN"; echo "
+```
+
+*Acciones de otros.* `uses: autor/accion@v6` apunta a una etiqueta que su autor puede mover. Fijarla a un **código de *commit*** (los 40 caracteres) garantiza que se ejecuta siempre lo mismo; es lo que hace la propia documentación de GitHub en sus ejemplos de despliegue. Lo mejor para un instituto: usar acciones de `actions/` o de empresas conocidas y revisarlas antes de actualizar.
+
+**Claves que se escapan.** Un token personal (*PAT*) metido en la dirección de un `git clone` queda escrito, en claro, en el archivo `.git/config` del repositorio (y en el historial de la terminal). Probado con un repositorio de prueba y un token falso:
+
+```text
+$ git remote add origin https://ghp_FAKE1234FAKE@github.com/usuario/repo.git
+$ grep url .git/config
+	url = https://ghp_FAKE1234FAKE@github.com/usuario/repo.git
+```
+
+Mejor, SSH o un gestor de credenciales; y si usas un token, los *fine-grained* (limitados a un repositorio y con caducidad) antes que los clásicos. Si una clave llega a subirse, **se revoca ya** y se crea otra: borrar el *commit* no basta, porque ya la han podido copiar. GitHub tiene un **escaneo de secretos** que avisa de las claves subidas por error y una **protección al subir** (*push protection*) que bloquea el `push`. En diciembre de 2026, según la documentación de GitHub, ambos funcionan gratis en los repositorios **públicos**; en los privados de una organización hacen falta el producto de pago *GitHub Secret Protection*.
+
+**Versiones y etiquetas.** Una etiqueta ligera (`git tag v1.2.0`) es solo un nombre que apunta a un *commit*; una anotada (`git tag -a v3.0.0 -m "..."`) es un objeto con autoría, fecha y mensaje, y es la que conviene para una versión. Con números de versión hay una trampa: el orden alfabético no es el orden de versiones.
+
+```text
+$ git tag                                   # alfabético
+v1.10.0 v1.10.1 v1.2.0 v1.9.0 v2.0.0
+$ git tag --sort=version:refname            # por versión
+v1.2.0 v1.9.0 v1.10.0 v1.10.1 v2.0.0
+$ git cat-file -t v1.2.0 ; git cat-file -t v3.0.0
+commit                                      # ligera: apunta directamente al commit
+tag                                         # anotada: es un objeto propio
+```
+
+**Webhooks: avisar a un servidor.** Un *webhook* hace que GitHub, cuando pasa algo (un `push`, una *issue*), envíe una petición `POST` con un JSON a la dirección que tú indiques. Esa dirección es pública: cualquiera podría enviarle un `POST` falso. Por eso, si configuras un **secreto**, GitHub firma cada envío con HMAC-SHA256 y lo manda en la cabecera `X-Hub-Signature-256` (con el formato `sha256=…`), y el nombre del evento va en `X-GitHub-Event`. Tu servidor recalcula la firma y compara; sin secreto no hay firma que comprobar.
+
+```python
+import hashlib, hmac, json
+
+secreto = b"clave-de-clase"
+cuerpo = json.dumps({"ref": "refs/heads/main", "repository": {"full_name": "uxia/biblioteca"},
+                     "commits": [{"id": "a1b2c3", "message": "Actualiza catálogo"}]}).encode()
+
+def firmar(cuerpo, secreto):
+    return "sha256=" + hmac.new(secreto, cuerpo, hashlib.sha256).hexdigest()
+
+def valido(cuerpo, cabecera, secreto):
+    if not cabecera:                              # webhook sin secreto: no hay firma
+        return False
+    return hmac.compare_digest(firmar(cuerpo, secreto), cabecera)   # compara en tiempo constante
+
+cabecera = firmar(cuerpo, secreto)
+print("original:", valido(cuerpo, cabecera, secreto))                         # original: True
+print("cuerpo cambiado:", valido(cuerpo.replace(b"main", b"dev"), cabecera, secreto))  # cuerpo cambiado: False
+print("clave equivocada:", valido(cuerpo, firmar(cuerpo, b"otra"), secreto))   # clave equivocada: False
+print("sin cabecera:", valido(cuerpo, None, secreto))                          # sin cabecera: False
+```
+
+Comparar con `hmac.compare_digest` y no con `==` evita que el tiempo de respuesta delate cuántos caracteres coinciden.
+
+**Una web gratis con GitHub Pages.** Un repositorio puede publicarse como página web en `https://usuario.github.io/repositorio/`. Esta misma web del curso se publica así. (No se ha probado aquí la configuración de Pages.)
 
 #### Arquitectura de una aplicación de IA
 

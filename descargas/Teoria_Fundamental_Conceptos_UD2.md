@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E198 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E199 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -4546,7 +4546,7 @@ Estos conceptos no se programan en el curso, pero conviene conocerlos para enten
 | **Nube** (Cloud Run, Azure, AWS) | Ejecutar ese contenedor en servidores que crecen según el número de usuarios |
 | **Infraestructura como código** (Terraform, OpenTofu) | Describir en archivos los servidores y servicios de la nube para crearlos, cambiarlos y borrarlos de forma repetible ([13.8](#138-infraestructura-como-código-terraform)) |
 | **CI/CD** (GitHub Actions) | Cada vez que se sube código, se ejecutan los tests y, si pasan, se publica automáticamente |
-| **Monitorización y deriva** (*drift*) | Los datos del mundo cambian (nuevos clientes, nuevas costumbres) y el modelo empeora sin avisar: hay que vigilar sus predicciones y reentrenarlo |
+| **Monitorización y deriva** (*drift*) | Los datos del mundo cambian (nuevos clientes, nuevas costumbres) y el modelo empeora sin avisar: hay que vigilar sus predicciones y reentrenarlo. Si cambian las **entradas** es deriva de datos; si cambia la **relación** entre entradas y respuesta correcta (un fraude con trucos nuevos), deriva de concepto |
 | **Versionado** (MLflow, DVC) | Guardar qué datos, qué código y qué parámetros produjeron cada versión del modelo |
 | **Seguridad** | Claves de acceso, límite de peticiones, no guardar contraseñas en el código y validar siempre la entrada |
 | **MLOps** | Todo lo anterior junto: DevOps aplicado al aprendizaje automático |
@@ -5807,6 +5807,8 @@ modelo.fit(train, validation_data=val, epochs=20, callbacks=[parar, registro])
 
 Es el mismo camino que [13.7](#137-del-notebook-a-la-app-desplegar-un-modelo) con scikit-learn: entrenar una vez, guardar, y cargar el modelo ya entrenado en la aplicación.
 
+Algunas guías todavía dicen que Keras «funciona sobre TensorFlow». Desde Keras 3 es **multi-backend**: el mismo código corre sobre TensorFlow, JAX o PyTorch, y se elige con la variable de entorno `KERAS_BACKEND`. Y PyTorch, que creó Meta, lo gobierna desde 2022 la PyTorch Foundation, dentro de la Linux Foundation (Meta sigue siendo el mayor contribuyente). Según la documentación oficial; no ejecutado aquí.
+
 > Código de PyTorch y TensorFlow revisado con la documentación oficial, pero no ejecutado en el entorno de prueba (las librerías no estaban instaladas): pruébalo en Google Colab, que ya las trae.
 
 #### La XOR: por qué hacen falta capas ocultas
@@ -5864,6 +5866,8 @@ normalizado = (lote - media) / np.sqrt(var + 1e-5)  # [[-1.225 -1.225] [0. 0.] [
 
 La normalización por lotes depende de los demás ejemplos del lote, así que al **predecir** no puede usarlos: con un lote de un solo ejemplo, todo daría 0. Por eso guarda durante el entrenamiento una media y una varianza acumuladas y usa esas al predecir. Si en PyTorch se olvida `model.eval()`, la red sigue en modo entrenamiento y las predicciones cambian según el lote: un error muy típico.
 
+Se repite que la normalización por lotes funciona porque «reduce el cambio de distribución de cada capa» (*internal covariate shift*). Es la explicación original, pero un trabajo del MIT de 2018 (Santurkar y otros, NeurIPS) concluye que no es la causa principal: lo que hace es **suavizar la superficie de la pérdida**. Lo seguro es que entrena más rápido y más estable; el porqué sigue discutido.
+
 #### Calendarios de la tasa de aprendizaje
 
 Al principio interesa avanzar rápido y al final, afinar. Por eso se suele **cambiar η durante el entrenamiento**:
@@ -5907,6 +5911,38 @@ Lo que se aprende de estos números:
 - Con 360 imágenes de validación, una exactitud del 85 % tiene un error típico de unos **1,9 puntos** (√(0,85·0,15/360)). Una sola imagen mueve la cifra 0,28 puntos. «+0,3 puntos» son **una imagen**.
 - Una `alpha` demasiado grande (1,0) sí cambia algo, pero **para peor**: frena tanto los pesos que la red no llega a ajustar.
 - Regla: una mejora vale cuando supera con holgura la dispersión entre semillas, no cuando sale en una ejecución. Las guías que muestran una sola ejecución («85,3 → 85,8 %») enseñan una **anécdota**.
+
+#### Convolución, correlación cruzada y *pooling*: qué se mueve y qué no
+
+Lo que una capa «convolucional» calcula en realidad es una **correlación cruzada**: desliza el filtro por la imagen **sin darle la vuelta** y suma los productos. La convolución matemática gira antes el filtro 180°. En una red da igual, porque los filtros se **aprenden** y la red aprende ya el filtro girado; solo importa con un filtro escrito a mano, como el de bordes de la UD3. Con la misma capa se ve otra cosa: mover la figura mueve el resultado.
+
+```python
+import numpy as np
+
+def correlar(img, k):
+    n, m = k.shape
+    f, c = img.shape[0] - n + 1, img.shape[1] - m + 1
+    return np.array([[(img[i:i + n, j:j + m] * k).sum() for j in range(c)] for i in range(f)])
+
+def maxpool(x, v=2):
+    return x.reshape(x.shape[0] // v, v, x.shape[1] // v, v).max(axis=(1, 3))
+
+k = np.array([[1, 0, -1], [2, 0, -2], [1, 0, -1]])     # filtro de bordes verticales (Sobel)
+raya = np.zeros((6, 6)); raya[:, 2] = 1                 # una raya vertical en la columna 2
+movida = np.zeros((6, 6)); movida[:, 3] = 1             # la misma raya, una columna a la derecha
+
+print(correlar(raya, k)[0])              # [-4.  0.  4.  0.]
+print(correlar(raya, k[::-1, ::-1])[0])  # [ 4.  0. -4.  0.]  filtro girado: el signo cambia
+print(correlar(movida, k)[0])            # [ 0. -4.  0.  4.]  el mismo patrón, una columna a la derecha
+
+a = np.zeros((4, 4)); a[0, 1] = 9        # un punto brillante
+b = np.zeros((4, 4)); b[0, 0] = 9        # movido un píxel, dentro de la misma ventana de 2 x 2
+c = np.zeros((4, 4)); c[0, 2] = 9        # movido un píxel, pero a otra ventana
+print((maxpool(a) == maxpool(b)).all())  # True
+print((maxpool(a) == maxpool(c)).all())  # False
+```
+
+Dos palabras que se confunden: la convolución es **equivariante** a las traslaciones (si la figura se mueve, el mapa de características se mueve igual) y el *pooling* añade una invarianza solo **aproximada** (la salida no cambia si el movimiento cae dentro de la ventana). Por eso «la CNN reconoce el objeto esté donde esté» es cierto a medias, y por eso en la práctica se añaden **aumentos de datos** con desplazamientos. El ejercicio [E199](ejercicios.html#bloque-ay--preguntas-de-entrevista-sobre-redes-neuronales-lo-que-la-respuesta-corta-no-dice-e199) lo practica.
 
 #### Contar los parámetros de una CNN
 
@@ -6072,6 +6108,8 @@ print(f"{np.abs(mal(W) - n).max() / np.abs(n).max():.1f}")  # 7.0: el gradiente 
 | **GAN** | Un generador crea falsificaciones y un discriminador intenta descubrirlas; mejoran compitiendo | Generar imágenes realistas, *deepfakes* ([UD3](ud3-vision.html)) |
 | **Difusión** | Aprende a quitar ruido paso a paso; para generar, parte de ruido puro | Generadores de imágenes a partir de texto; más estables que las GAN, pero más lentos |
 | **Redes de grafos (GNN)** | Cada nodo actualiza su información con la de sus vecinos ([14.17](#1417-redes-y-grafos-con-networkx)) | Moléculas, redes sociales, recomendaciones, tráfico |
+| **Red siamesa** | Dos copias de la misma red (con los **mismos pesos**) convierten dos entradas en vectores y se compara la distancia entre ellos | Decidir si dos firmas, dos frases o dos fotos «son lo mismo» con pocos ejemplos por clase |
+| **Poda y cuantización** | La poda quita los pesos casi nulos; la cuantización guarda los pesos con menos bits ([14.8](#148-ia-generativa-y-modelos-de-lenguaje-llm)) | Que el modelo quepa en un móvil o gaste menos, a cambio de perder algo de precisión |
 
 Los ejercicios [E80–E82](ejercicios.html#bloque-o--redes-neuronales-desde-cero-e80e82) practican la XOR, la normalización y la depuración.
 
@@ -8684,6 +8722,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *AI Engineering Handbook: SWE to AI Engineer* (@codeera.tech, PDF de 20 láminas, estilo cuaderno; solo imágenes, leídas página a página) | Casi todo ya estaba (RAG, *embeddings*, LoRA y QLoRA, RLHF, agentes, MLOps, métricas). Añadido: zero-shot, few-shot, mensaje de sistema y cadena de pensamiento en 14.8; por qué temperatura 0 no garantiza la misma respuesta; «Cuánto pesa un índice de vectores» (dimensiones, `int8`, recorte *Matryoshka*) en 14.19; LangGraph como motor de LangChain 1.0. Errores de la lámina (MAE con cuadrado, R² «de 0 a 1», «RAG sin alucinación», 1 536 dimensiones para `text-embedding-3-large`, contexto de GPT-4) usados en E196 | 14.8, 14.19 y E196 |
 | *GitHub Master Notes – Complete Learning Notes* (@cse_aspirant_v; 18 láminas en capturas, estilo cuaderno; la propia publicación indica «Contenido generado con IA») | Git básico, ramas, *pull requests*, *issues* y lo esencial de Actions ya estaban. Añadido en 14.19 («GitHub a fondo»): los cinco roles (con *Triage*), proteger ramas, `CODEOWNERS` con un comprobador probado, matriz y `needs` con un flujo comprobado, inyección por el título de una *pull request*, el token en la URL de `git clone`, el orden de las etiquetas, firma de *webhooks* y *GitHub Pages*; la versión de `actions/checkout` pasa a la 6. OIDC y fijar acciones por *commit* están en Ampliación. Ejercicio E197. Lo de AWS, Kubernetes y Maven del proyecto final queda como vocabulario | 14.19, Ampliación y E197 |
 | *Pandas in 30 Days: the 2027 plan for data analysts* (@thedataguy16; 12 láminas en capturas; plan de 30 días con una tabla de pedidos con trampas a propósito) | Casi todo ya estaba (filtros, `groupby`, `merge`, `pivot_table`, fechas, `cut`, `pct_change`, `crosstab`, `shift`). Añadido en 7.3: huecos que no avisan (`value_counts` y `groupby` con `dropna=False`, `sum` con `min_count`, `count` frente a `size`), `as_index=False`, el mejor de cada grupo con `sort_values` y `head(1)`, `keep` de `drop_duplicates`, empates de `rank` con `dense` y dos filas en la tabla de errores (`rename` con errata). Código de los 30 días ejecutado en Pandas 3: una errata (`revene`) y un recuento de 12 filas en vez de 11. Ejercicio E198 | 7.3 y E198 |
+| *Neural Networks – 150 Interview Questions & Answers* (@techyy_bandaa; 16 láminas en capturas; la propia publicación indica «Contenido de IA») | Casi todo ya estaba (neurona, activaciones, propagación, pérdidas, retropropagación, optimizadores, inicialización, *dropout*, normalización, CNN, RNN, atención, GAN, Keras y despliegue). Añadido en 14.7: correlación cruzada frente a convolución, equivarianza frente a invarianza y *pooling* (con código), el debate sobre el *internal covariate shift*, Keras 3 multi-backend y la PyTorch Foundation, redes siamesas, poda, y deriva de datos frente a deriva de concepto. Código de las diez afirmaciones y del ejemplo de correlación ejecutado con NumPy; Keras no se pudo ejecutar aquí. Ejercicio E199 | 14.7, 14.8 y E199 |
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |

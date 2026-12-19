@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E199 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E200 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -8723,6 +8723,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *GitHub Master Notes – Complete Learning Notes* (@cse_aspirant_v; 18 láminas en capturas, estilo cuaderno; la propia publicación indica «Contenido generado con IA») | Git básico, ramas, *pull requests*, *issues* y lo esencial de Actions ya estaban. Añadido en 14.19 («GitHub a fondo»): los cinco roles (con *Triage*), proteger ramas, `CODEOWNERS` con un comprobador probado, matriz y `needs` con un flujo comprobado, inyección por el título de una *pull request*, el token en la URL de `git clone`, el orden de las etiquetas, firma de *webhooks* y *GitHub Pages*; la versión de `actions/checkout` pasa a la 6. OIDC y fijar acciones por *commit* están en Ampliación. Ejercicio E197. Lo de AWS, Kubernetes y Maven del proyecto final queda como vocabulario | 14.19, Ampliación y E197 |
 | *Pandas in 30 Days: the 2027 plan for data analysts* (@thedataguy16; 12 láminas en capturas; plan de 30 días con una tabla de pedidos con trampas a propósito) | Casi todo ya estaba (filtros, `groupby`, `merge`, `pivot_table`, fechas, `cut`, `pct_change`, `crosstab`, `shift`). Añadido en 7.3: huecos que no avisan (`value_counts` y `groupby` con `dropna=False`, `sum` con `min_count`, `count` frente a `size`), `as_index=False`, el mejor de cada grupo con `sort_values` y `head(1)`, `keep` de `drop_duplicates`, empates de `rank` con `dense` y dos filas en la tabla de errores (`rename` con errata). Código de los 30 días ejecutado en Pandas 3: una errata (`revene`) y un recuento de 12 filas en vez de 11. Ejercicio E198 | 7.3 y E198 |
 | *Neural Networks – 150 Interview Questions & Answers* (@techyy_bandaa; 16 láminas en capturas; la propia publicación indica «Contenido de IA») | Casi todo ya estaba (neurona, activaciones, propagación, pérdidas, retropropagación, optimizadores, inicialización, *dropout*, normalización, CNN, RNN, atención, GAN, Keras y despliegue). Añadido en 14.7: correlación cruzada frente a convolución, equivarianza frente a invarianza y *pooling* (con código), el debate sobre el *internal covariate shift*, Keras 3 multi-backend y la PyTorch Foundation, redes siamesas, poda, y deriva de datos frente a deriva de concepto. Código de las diez afirmaciones y del ejemplo de correlación ejecutado con NumPy; Keras no se pudo ejecutar aquí. Ejercicio E199 | 14.7, 14.8 y E199 |
+| *7 Projects To Create If You Really Want To Learn AI* (@okaashish; guía de 26 págs. y carrusel de 9 láminas) | Casi nada nuevo en conceptos (RAG, agentes, MCP, ajuste del contexto y sobreajuste ya estaban). Añadido en 14.19 «Siete proyectos para aprender IA haciendo»: tabla de versión de aula sin cuentas comerciales ni datos personales; estilo medido con Python, tamaño de trozo y cita de página en RAG (TF‑IDF), épocas, prueba de 27 imágenes y clase «nada» (scikit‑learn), condición `SKIP` frágil en un flujo de correo, presupuesto de tiempo de un asistente de voz (figura propia `voz_presupuesto.png`) y la prueba a ciegas de 3 + 3. Todo el código ejecutado; Teachable Machine, n8n, ElevenLabs y Claude Code no se probaron aquí. Ejercicio E200 | 14.19 y E200 |
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
@@ -11274,6 +11275,217 @@ print("sin cabecera:", valido(cuerpo, None, secreto))                          #
 Comparar con `hmac.compare_digest` y no con `==` evita que el tiempo de respuesta delate cuántos caracteres coinciden.
 
 **Una web gratis con GitHub Pages.** Un repositorio puede publicarse como página web en `https://usuario.github.io/repositorio/`. Esta misma web del curso se publica así. (No se ha probado aquí la configuración de Pages.)
+
+#### Siete proyectos para aprender IA haciendo: qué enseña cada uno y cómo llevarlo a clase
+
+Hay guías que proponen aprender IA construyendo siete proyectos: un clon que escribe como tú, un chat con tus PDF, un modelo propio con la cámara, una app hecha por un agente de programación, un piloto automático del correo, un agente investigador y un asistente de voz. La idea es buena: cada proyecto obliga a entender **una** pieza. Pero están pensadas para personas adultas con cuentas de pago, claves de API y su propio correo. En clase hay que cambiar tres cosas: **sin cuentas comerciales** (las API y los asistentes comerciales piden ser mayor de edad), **sin datos personales reales** y **con el experimento por delante**, porque lo que enseña no es que funcione, sino por qué falla.
+
+| Proyecto | La pieza que enseña | Versión de aula | Dónde está en la web |
+|----------|---------------------|-----------------|----------------------|
+| Clon de estilo | Ingeniería del contexto: ejemplos y normas antes que adjetivos | Medir el estilo con Python (abajo) y probar con un modelo local o simulado | [Prompting](#prompting-cómo-pedir-bien), [ingeniería del contexto](#la-llamada-a-herramientas-por-dentro-y-la-ingeniería-del-contexto) |
+| Chat con tus PDF | RAG: trozos, búsqueda y cita de la página | Recuperación local con TF‑IDF (abajo) o con *embeddings* locales | [RAG paso a paso](#rag-paso-a-paso), [RAG mejorado](#rag-mejorado-trozos-con-solapamiento-reordenación-y-bases-vectoriales) |
+| Modelo propio con la cámara | Datos variados, épocas, sobreajuste, clase «nada» | Teachable Machine con la cámara del aula o el mismo experimento en scikit‑learn (abajo) | [Sobreajuste](#sobreajuste-y-cómo-evitarlo), [capa de salida](#capa-de-salida-y-función-de-pérdida-según-el-problema) |
+| App hecha por un agente | Encargo claro, plan antes de código, un cambio cada vez, causa antes que arreglo | La profesora o el profesor maneja el agente en el proyector; el alumnado escribe el encargo y revisa el plan | [Agentes que programan](#agentes-que-programan-y-agentes-que-usan-el-ordenador), [Git](#git-a-fondo-configurar-deshacer-historial-y-equipo) |
+| Piloto del correo | Disparador → modelo → condición → acción | Correos inventados y un modelo simulado (abajo); nunca el buzón de nadie | [Agentes con aprobación humana](#agentes-con-aprobación-humana-memoria-y-límites), [tríada letal](#la-llamada-a-herramientas-por-dentro-y-la-ingeniería-del-contexto) |
+| Agente investigador | Herramientas en bucle, citas que se pueden comprobar | El agente simulado de esta sección y la evaluación de trayectorias | [Patrones de agentes](#patrones-de-agentes-planificar-repartir-el-trabajo-y-revisar), [evaluar](#evaluar-una-aplicación-con-llm) |
+| Asistente de voz | Voz a texto → modelo → texto a voz, y el tiempo que suma cada paso | El presupuesto de tiempo (abajo); grabar voces de menores no hace falta para entenderlo | [IA multimodal](#ia-multimodal) |
+
+**1. El estilo se mide, no se adjetiva.** «Tono cercano» no le dice nada a un modelo. «Frases de unas cinco palabras, la mitad de las publicaciones empiezan con *Confeso* y todas acaban con una pregunta» sí. Con las publicaciones inventadas de Uxía para la revista del instituto:
+
+```python
+import re
+from statistics import mean
+
+# Diez publicacións inventadas de Uxía para a revista do instituto
+mostras = [
+    "Confeso: onte esquecín a chave do laboratorio. Outra vez.\nHoxe trouxen dúas. Por se acaso.\nE ti, que esqueces sempre?",
+    "Confeso que non me gustaba Python. Agora soño con listas.\nQue linguaxe che custou máis?",
+    "O robot do club xa xira á dereita. Á esquerda aínda non.\nPequenos pasos.\nCal foi o teu último pequeno paso?",
+    "Confeso: lin as instrucións despois de montalo.\nFuncionou igual. Case.\nLes ti as instrucións primeiro?",
+    "Mañá hai feira de ciencias. Levamos un sensor de humidade e moitos nervios.\nVés vernos?",
+    "Hoxe aprendín que un erro de sangría pode durar unha hora.\nUnha hora enteira.\nCanto durou o teu peor erro?",
+    "Confeso que o meu primeiro programa só dicía «ola».\nAínda o garda o ordenador.\nLembras o teu primeiro programa?",
+    "A impresora 3D fixo un dragón. Quería un vaso.\nQue fixo a túa máquina sen permiso?",
+    "Confeso: probei o código no ordenador do profe. Ía máis rápido.\nÉ trampa?",
+    "Remata o trimestre. Cansa, pero aprendemos moito.\nQue foi o mellor para ti?",
+]
+
+def frases(t):
+    return [f for f in re.split(r"[.!?…]+\s*", t.replace("\n", " ")) if f.strip()]
+
+palabras = [len(f.split()) for t in mostras for f in frases(t)]
+print(f"palabras por frase: media {mean(palabras):.1f}, máximo {max(palabras)}")
+print(f"abre con «Confeso»: {sum(t.startswith('Confeso') for t in mostras)} de {len(mostras)}")
+print(f"remata cunha pregunta: {sum(t.rstrip().endswith('?') for t in mostras)} de {len(mostras)}")
+print(f"liñas por publicación: media {mean(t.count(chr(10)) + 1 for t in mostras):.1f}")
+print(f"emojis ou cancelos: {sum(bool(re.search(r'[#\U0001F300-\U0001FAFF]', t)) for t in mostras)}")
+# palabras por frase: media 4.9, máximo 11
+# abre con «Confeso»: 5 de 10
+# remata cunha pregunta: 10 de 10
+# liñas por publicación: media 2.5
+# emojis ou cancelos: 0
+```
+
+Esas cinco líneas, más tres o cuatro ejemplos reales, son mejores instrucciones que un párrafo de adjetivos. El experimento que propone la guía (quitar los ejemplos y comparar) enseña lo mismo: **los ejemplos pesan más que las descripciones**, y una respuesta mala casi siempre es un contexto incompleto.
+
+**2. El trozo decide qué puede citar el RAG.** La guía pide guardar con cada trozo el archivo y la página, para que la respuesta diga de dónde sale. Con un «PDF» inventado de cuatro páginas y búsqueda TF‑IDF (sin descargar ningún modelo):
+
+```python
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+# Un «PDF» inventado: normas.pdf, unha cadea por páxina
+paxinas = [
+    "Normas do IES. Horario: as clases empezan ás 8:30 e rematan ás 14:50.",
+    "Cafetería: abre no recreo. Hai menú sen glute se se pide cun día de antelación.",
+    "Biblioteca: os préstamos duran 15 días. Pódense renovar unha vez se ninguén reservou o libro. "
+    "Quen devolva tarde non poderá levar outro libro durante unha semana.",
+    "Saídas: as excursións precisan a autorización asinada pola familia antes do venres.",
+]
+
+def trocear(paxinas, tamano, solape):
+    trozos = []
+    for num, texto in enumerate(paxinas, start=1):          # páxina 1, 2, 3...
+        pal = texto.split()
+        paso = max(1, tamano - solape)
+        for i in range(0, len(pal), paso):
+            trozos.append(("normas.pdf", num, " ".join(pal[i:i + tamano])))
+            if i + tamano >= len(pal):
+                break
+    return trozos
+
+pregunta = "Canto tempo podo ter un libro da biblioteca e pódese renovar?"
+for tamano, solape in [(6, 0), (12, 3), (400, 50)]:
+    trozos = trocear(paxinas, tamano, solape)
+    vec = TfidfVectorizer().fit([t for *_, t in trozos] + [pregunta])
+    sims = cosine_similarity(vec.transform([pregunta]), vec.transform([t for *_, t in trozos]))[0]
+    mellor = sims.argmax()
+    arquivo, pax, texto = trozos[mellor]
+    print(f"{tamano:>3} palabras: {len(trozos):>2} trozos · ({arquivo}, páxina {pax}) · «{texto[:60]}»")
+#   6 palabras: 13 trozos · (normas.pdf, páxina 3) · «Pódense renovar unha vez se ninguén»
+#  12 palabras:  8 trozos · (normas.pdf, páxina 3) · «Biblioteca: os préstamos duran 15 días. Pódense renovar unha»
+# 400 palabras:  4 trozos · (normas.pdf, páxina 3) · «Biblioteca: os préstamos duran 15 días. Pódense renovar unha»
+```
+
+Con trozos de 6 palabras la página es la buena, pero el trozo ya no dice **cuánto** dura el préstamo: el modelo tendría que inventarlo o callar. Con trozos enormes pasa lo contrario: en un PDF real, el trozo trae media página que no tiene nada que ver. Por eso la guía manda abrir «lo que he leído» debajo de cada respuesta: si la respuesta está mal, la causa casi siempre está en esos trozos.
+
+**3. Entrenar un modelo propio: qué mirar.** Teachable Machine entrena en el navegador una red sobre fotos de la cámara y guarda una parte de las muestras para medir (85 % para entrenar y 15 % para comprobar). Con 60 fotos por clase, eso deja **9** por clase. El mismo experimento con tres dígitos de scikit‑learn en vez de tres gestos:
+
+```python
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPClassifier
+
+# Tres «signos» = díxitos 0, 1 e 2 (imaxes de 8×8); 60 mostras de cada un, como na guía
+X, y = load_digits(return_X_y=True)
+rng = np.random.default_rng(0)
+idx = np.concatenate([rng.choice(np.where(y == k)[0], 60, replace=False) for k in (0, 1, 2)])
+X, y = X[idx] / 16, y[idx]
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.15, stratify=y, random_state=0)
+print("proba:", len(yte), "imaxes,", np.bincount(yte).tolist(), "por clase → cada fallo resta",
+      f"{100 / len(yte):.1f} puntos")
+
+red = MLPClassifier(hidden_layer_sizes=(32,), learning_rate_init=0.001, batch_size=16, random_state=0)
+for epoca in range(1, 301):
+    red.partial_fit(Xtr, ytr, classes=[0, 1, 2])
+    if epoca in (3, 50, 300):
+        print(f"{epoca:>3} épocas · adestramento {red.score(Xtr, ytr):.2f} · proba {red.score(Xte, yte):.2f}"
+              f" · perda {red.loss_:.3f}")
+
+# Sen clase «Nada»: unha imaxe de ruído tamén recibe un signo
+ruido = rng.uniform(0, 1, (1, 64))
+p = red.predict_proba(ruido)[0]
+print("ruído →", red.predict(ruido)[0], "con", f"{p.max():.0%}", "de confianza; as tres suman", round(p.sum(), 2))
+# proba: 27 imaxes, [9, 9, 9] por clase → cada fallo resta 3.7 puntos
+#   3 épocas · adestramento 0.72 · proba 0.81 · perda 0.928
+#  50 épocas · adestramento 1.00 · proba 1.00 · perda 0.027
+# 300 épocas · adestramento 1.00 · proba 1.00 · perda 0.001
+# ruído → 0 con 94% de confianza; as tres suman 1.0
+```
+
+Tres lecturas:
+
+- **Con 27 fotos de prueba, la exactitud va a saltos de 3,7 puntos.** Una diferencia de un fallo no demuestra nada.
+- **Pasar de 50 a 300 épocas no siempre muestra sobreajuste.** Aquí la tarea es fácil y la prueba sigue en 1,00. El sobreajuste se ve cuando la pérdida o la exactitud de **prueba** empeoran mientras las de entrenamiento siguen mejorando, y con pocas fotos de prueba puede quedar escondido.
+- **Sin una clase «nada», el modelo siempre elige un gesto.** La [softmax](#capa-de-salida-y-función-de-pérdida-según-el-problema) reparte el 100 % entre las clases que conoce: una imagen de ruido sale como «0» con un 94 % de confianza. Por eso la guía pide una clase *Nothing*, y por eso una confianza alta no significa que la respuesta sea buena.
+
+**4. El piloto del correo: la condición también falla.** El flujo es disparador (llega un correo) → modelo (resume o contesta `SKIP`) → condición (si no es `SKIP`, sigue) → acción (envía el resumen al móvil). La guía pone la condición «el texto **no es igual** a `SKIP`». Con respuestas inventadas del modelo:
+
+```python
+# Disparador → modelo → condición → acción, con respostas inventadas do modelo
+respostas_modelo = {
+    "Boletín de novidades":  "SKIP",
+    "Oferta de mochilas":    "SKIP.",                 # cun punto
+    "Recibo da cantina":     "skip",                  # en minúsculas
+    "Aviso automático":      "SKIP\n",                # cun salto de liña
+    "Titoría de Brais":      "📩 Titora: quere cambiar a reunión ao martes.\n⏰ Contestar hoxe",
+}
+
+def condicion_guia(texto):                 # «text is not equal to SKIP»
+    return texto != "SKIP"
+
+def condicion_robusta(texto):
+    return texto.strip().strip(".").upper() != "SKIP"
+
+for asunto, texto in respostas_modelo.items():
+    print(f"{asunto:<22} guía: {'envía' if condicion_guia(texto) else 'salta':<5} · "
+          f"robusta: {'envía' if condicion_robusta(texto) else 'salta'}")
+# Boletín de novidades   guía: salta · robusta: salta
+# Oferta de mochilas     guía: envía · robusta: salta
+# Recibo da cantina      guía: envía · robusta: salta
+# Aviso automático       guía: envía · robusta: salta
+# Titoría de Brais       guía: envía · robusta: envía
+```
+
+Un modelo no garantiza escribir **exactamente** `SKIP`. Lo seguro es normalizar el texto antes de comparar o, mejor, pedirle una [respuesta con esquema](#respuestas-del-modelo-con-un-esquema) (`{"mostrar": false}`) y comprobarla. Y hay algo que la guía no dice: el flujo envía **cada correo entero** a un servicio externo. Con correos de otras personas (alumnado, familias, clientes) eso es tratar datos personales, y junta las tres patas de la [tríada letal](#la-llamada-a-herramientas-por-dentro-y-la-ingeniería-del-contexto): datos privados, texto de fuera y una forma de enviar hacia fuera.
+
+**5. El asistente de voz: cada etapa suma.** Una vuelta de conversación pasa por cinco esperas. Con valores de ejemplo (no medidos):
+
+```python
+# Orzamento de tempo dunha volta de conversa (milisegundos, valores de exemplo)
+etapas = {"fin de quenda (silencio)": 300, "voz a texto": 150, "modelo: primeiro token": 450,
+          "texto a voz: primeiro son": 150, "rede (ida e volta)": 100}
+total = sum(etapas.values())
+for nome, ms in etapas.items():
+    print(f"{nome:<27} {ms:>4} ms {'█' * (ms // 50)}")
+print(f"{'total':<27} {total:>4} ms  ·  entre persoas, a pausa típica ronda os 200 ms")
+# fin de quenda (silencio)     300 ms ██████
+# voz a texto                  150 ms ███
+# modelo: primeiro token       450 ms █████████
+# texto a voz: primeiro son    150 ms ███
+# rede (ida e volta)           100 ms ██
+# total                       1150 ms  ·  entre persoas, a pausa típica ronda os 200 ms
+```
+
+![Presupuesto de tiempo de un asistente de voz: fin de turno 300 ms, voz a texto 150, modelo 450, texto a voz 150 y red 100; en total unos 1150 ms, frente a unos 200 ms entre personas](assets/img/voz_presupuesto.png)
+
+Entre personas, el hueco entre turnos ronda los 200 ms en muchos idiomas (Stivers y otros, *PNAS*, 2009). Por eso la guía pide un modelo **pequeño y rápido** y respuestas de una o dos frases: lo que más se nota es el tiempo hasta el **primer** sonido, no el total. Lo que sí hace bien la guía es dar al agente solo las herramientas de **consultar** y **crear** en el calendario, no las de cambiar ni borrar: cualquiera que hable con él podría usarlas.
+
+**6. «Mi amiga no distinguió mis publicaciones de las del clon.»** La guía da por bueno el clon si, con 3 publicaciones reales y 3 del clon, una amiga «no acierta de forma fiable». Si marca 3 como reales al azar:
+
+```python
+from itertools import combinations
+from fractions import Fraction
+from collections import Counter
+
+# 6 publicacións: 3 reais (0, 1, 2) e 3 do clon. A amiga marca 3 como «reais» ao chou.
+reais = {0, 1, 2}
+acertos = Counter()
+for escolla in combinations(range(6), 3):
+    bens = len(reais & set(escolla))
+    acertos[2 * bens] += 1                  # cada real ben marcada implica un clon ben marcado
+for k in sorted(acertos, reverse=True):
+    print(f"{k} de 6 ben: {Fraction(acertos[k], 20)}")
+# 6 de 6 ben: 1/20
+# 4 de 6 ben: 9/20
+# 2 de 6 ben: 9/20
+# 0 de 6 ben: 1/20
+```
+
+Acertar 4 de 6 le pasa a casi la mitad de quien adivina. Con seis publicaciones, la prueba solo distingue el «6 de 6»; para decir algo hacen falta más publicaciones y varias personas.
+
+Lo que esas guías no cuentan, y que conviene revisar antes de usarlas en clase, está en el ejercicio [E200](ejercicios.html#bloque-az--siete-proyectos-para-aprender-ia-lo-que-la-guía-no-cuenta-e200).
 
 #### Arquitectura de una aplicación de IA
 

@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E197 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E198 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -2857,6 +2857,57 @@ notas.dropna(subset=["mates", "física"])            # quitar a quien le falte a
 
 Antes de rellenar, conviene preguntarse **por qué falta**: si Xoán no tiene nota de mates porque no se presentó, rellenar con la mediana le inventa una nota de 6,5. A veces es mejor dejarlo como `NaN` o crear una columna «no presentado».
 
+**Huecos que no avisan.** Pandas no da error cuando falta un dato: lo salta. Es cómodo, pero puede hacer que un total no cuadre sin que lo notes. Ejemplo (inventado) con las ventas de la cooperativa del instituto: a Noa le falta la cantidad y a Iago le falta el aula.
+
+```python
+import pandas as pd
+
+ventas = pd.DataFrame({
+    "alumno":   ["Uxía", "Brais", "Noa", "Iago", "Sabela", "Xoán"],
+    "aula":     ["A1", "A1", "A2", None, "A2", "A2"],
+    "unidades": [3, 2, None, 4, 1, 2],
+    "precio":   [5, 5, 4, 6, 4, 4],
+})
+ventas["importe"] = ventas["unidades"] * ventas["precio"]     # NaN × 4 = NaN
+
+print(ventas["aula"].value_counts().to_dict())                # {'A2': 3, 'A1': 2}
+print(ventas["aula"].value_counts(dropna=False).to_dict())    # {'A2': 3, 'A1': 2, nan: 1}
+print(ventas["importe"].sum())                                # 61.0
+print(ventas.groupby("aula")["importe"].sum().to_dict())      # {'A1': 25.0, 'A2': 12.0}  suman 37, no 61
+print(ventas.groupby("aula", dropna=False)["importe"].sum().to_dict())   # {'A1': 25.0, 'A2': 12.0, nan: 24.0}
+
+a2 = ventas.loc[ventas["aula"] == "A2", "importe"]
+print(a2.sum(), a2.sum(min_count=3), a2.count(), a2.size)    # 12.0 nan 2 3
+print(ventas["importe"].isna().sum())                         # 1
+```
+
+Tres avisos de ese código:
+
+- `value_counts()` y `groupby()` **quitan las filas con la clave vacía**. La fila de Iago (24 de importe) desaparece de los grupos y por eso la suma por aula (37) no coincide con el total (61). Con `dropna=False` aparece un grupo `nan`.
+- `sum()` **se salta** los `NaN`. El importe de A2 sale 12, pero solo se han sumado 2 de los 3 pedidos. `count()` cuenta los datos que hay (2) y `size` las filas (3). Con `min_count=3`, la suma da `NaN` si hay menos de 3 datos, y así el hueco se ve.
+- Una cuenta con un `NaN` da `NaN`: `unidades * precio` no calcula nada para Noa. `cumsum()`, `mean()` y `max()` también se saltan los huecos.
+
+**Regla práctica:** antes de agrupar, mira `isna().sum()` y `value_counts(dropna=False)`; después de agrupar, comprueba que el reparto suma lo mismo que la tabla entera.
+
+**Quedarse con una fila por grupo, y puestos con empates.**
+
+```python
+resumen = ventas.groupby("aula", as_index=False)["importe"].sum()    # «aula» sigue siendo una columna
+print(resumen.values.tolist(), list(resumen.columns))               # [['A1', 25.0], ['A2', 12.0]] ['aula', 'importe']
+
+mejor = ventas.sort_values("importe", ascending=False).groupby("aula").head(1)    # la mejor venta de cada aula
+print(mejor[["aula", "alumno", "importe"]].values.tolist())         # [['A1', 'Uxía', 15.0], ['A2', 'Xoán', 8.0]]
+
+print(ventas.drop_duplicates("aula")["alumno"].tolist())                 # ['Uxía', 'Noa', 'Iago']
+print(ventas.drop_duplicates("aula", keep="last")["alumno"].tolist())    # ['Brais', 'Iago', 'Xoán']
+
+t = pd.Series([10, 20, 20, 30], index=["a", "b", "c", "d"])
+print(t.rank(ascending=False).tolist())                  # [4.0, 2.5, 2.5, 1.0]
+print(t.rank(ascending=False, method="dense").tolist())  # [3.0, 2.0, 2.0, 1.0]
+```
+
+`as_index=False` evita tener que hacer `reset_index()` después. `sort_values` seguido de `groupby(...).head(1)` es la forma más simple de sacar «el mejor de cada grupo»: ordena primero y luego coge la primera fila de cada uno. `drop_duplicates` se queda con la **primera** aparición (`keep="first"`); con `keep="last"` se queda con la última y con `keep=False` quita todas las repetidas. En `rank`, los empates reciben la **media** de los puestos (2,5 y 2,5); con `method="dense"` los puestos no se saltan (2 y 2, y el siguiente es 3).
+
 **Ordenar y quedarse con los primeros.**
 
 ```python
@@ -3065,6 +3116,8 @@ print(tabla.unstack(fill_value=0))                    # el segundo nivel pasa a 
 | `df[cond]["col"] = valor` | No cambia el original | `df.loc[cond, "col"] = valor` |
 | `cond1 and cond2` | `ValueError` | `(cond1) & (cond2)` |
 | `df.dropna()` sin guardar | El original sigue igual | `df = df.dropna()` |
+| `groupby` con la clave vacía | La fila desaparece y los grupos no suman el total | `dropna=False` y comparar con `df[col].sum()` |
+| `df.rename(columns={"cantidd": "x"})` con una errata | No hace nada y no avisa | `rename(..., errors="raise")` |
 | `inplace=True` | Funciona, pero se desaconseja y no ahorra memoria | Asignar el resultado: `df = df.rename(...)` |
 | `merge` con claves repetidas | Filas multiplicadas sin aviso | `validate="one_to_one"` |
 | Guardar sin `index=False` | Aparece una columna «Unnamed: 0» al volver a leer | `to_csv(..., index=False)` |
@@ -8630,6 +8683,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *3 ML Projects You Can Build With NASA Data* (PDF de Notion de 7 páginas; solo se recibió completo el proyecto 1, Exoplanet Finder; los proyectos 2 y 3 salieron vacíos) | Nuevo: curva de luz y tránsitos, clase rara, recuperación con pocos positivos, qué hace realmente AstroNet. Añadido en 14.7 «Buscar un planeta en una curva de luz» con estrellas inventadas, figura propia `transito_curva_luz.png` y ejercicio E195 | 14.7 y E195 |
 | *AI Engineering Handbook: SWE to AI Engineer* (@codeera.tech, PDF de 20 láminas, estilo cuaderno; solo imágenes, leídas página a página) | Casi todo ya estaba (RAG, *embeddings*, LoRA y QLoRA, RLHF, agentes, MLOps, métricas). Añadido: zero-shot, few-shot, mensaje de sistema y cadena de pensamiento en 14.8; por qué temperatura 0 no garantiza la misma respuesta; «Cuánto pesa un índice de vectores» (dimensiones, `int8`, recorte *Matryoshka*) en 14.19; LangGraph como motor de LangChain 1.0. Errores de la lámina (MAE con cuadrado, R² «de 0 a 1», «RAG sin alucinación», 1 536 dimensiones para `text-embedding-3-large`, contexto de GPT-4) usados en E196 | 14.8, 14.19 y E196 |
 | *GitHub Master Notes – Complete Learning Notes* (@cse_aspirant_v; 18 láminas en capturas, estilo cuaderno; la propia publicación indica «Contenido generado con IA») | Git básico, ramas, *pull requests*, *issues* y lo esencial de Actions ya estaban. Añadido en 14.19 («GitHub a fondo»): los cinco roles (con *Triage*), proteger ramas, `CODEOWNERS` con un comprobador probado, matriz y `needs` con un flujo comprobado, inyección por el título de una *pull request*, el token en la URL de `git clone`, el orden de las etiquetas, firma de *webhooks* y *GitHub Pages*; la versión de `actions/checkout` pasa a la 6. OIDC y fijar acciones por *commit* están en Ampliación. Ejercicio E197. Lo de AWS, Kubernetes y Maven del proyecto final queda como vocabulario | 14.19, Ampliación y E197 |
+| *Pandas in 30 Days: the 2027 plan for data analysts* (@thedataguy16; 12 láminas en capturas; plan de 30 días con una tabla de pedidos con trampas a propósito) | Casi todo ya estaba (filtros, `groupby`, `merge`, `pivot_table`, fechas, `cut`, `pct_change`, `crosstab`, `shift`). Añadido en 7.3: huecos que no avisan (`value_counts` y `groupby` con `dropna=False`, `sum` con `min_count`, `count` frente a `size`), `as_index=False`, el mejor de cada grupo con `sort_values` y `head(1)`, `keep` de `drop_duplicates`, empates de `rank` con `dense` y dos filas en la tabla de errores (`rename` con errata). Código de los 30 días ejecutado en Pandas 3: una errata (`revene`) y un recuento de 12 filas en vez de 11. Ejercicio E198 | 7.3 y E198 |
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |

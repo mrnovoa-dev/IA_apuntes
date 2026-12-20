@@ -5208,6 +5208,74 @@ Una recta predice un precio **negativo** para un piso de 30 m² (−67,4 mil eur
 
 Se practica en [E191 y E192](ejercicios.html#bloque-as--del-modelo-a-la-decisión-abandono-de-clientes-e191e192): leer el modelo y los datos con ojo crítico, y decidir a cuántos clientes llamar.
 
+#### Lo mismo sin programar: DashAI
+
+[DashAI](https://www.dash-ai.com/) es una aplicación de escritorio, libre ([licencia MIT](https://github.com/DashAISoftware/dashAI)), para hacer este mismo recorrido con ventanas y botones: cargar datos, explorarlos, transformarlos, entrenar varios modelos, compararlos y explicar sus predicciones. La desarrolla el Departamento de Ciencias de la Computación de la Universidad de Chile, con estudiantes de la UTFSM, y la apoyan CENIA, IMFD y ANID. Funciona en el propio ordenador, sin cuenta, y tiene la [documentación en castellano](https://docs.dash-ai.com/es/discover/overview). Por dentro usa las mismas librerías que esta web: scikit‑learn, Hugging Face, PyTorch y Keras.
+
+**Qué trae** (versión 0.11.0, de noviembre de 2026; recuento hecho instalándola aquí y consultando su lista de componentes):
+
+| Bloque | Qué hay | Dónde está en esta web |
+|--------|---------|------------------------|
+| Tareas | Clasificación de tablas, de texto y de imágenes, regresión, agrupamiento, series temporales y traducción; además, generación de texto, imágenes y RAG | [UD5](ud5-ml.html#2-tipos-de-aprendizaje-y-de-problemas), [UD3](ud3-vision.html), [UD4](ud4-lenguaje.html) |
+| Modelos | 76, casi todos los de scikit‑learn (de `LogisticRegression` a `HistGradientBoosting`, `KMeans` o `DBSCAN`), redes pequeñas (LeNet‑5, ResNet‑18) y Transformers (BERT, BETO en castellano, traductores Opus‑MT) | [Algoritmos](algoritmos.html) |
+| Partir y validar | 10 formas: *holdout*, *k*-fold estratificado, por grupos, temporal… | [UD5, sección 6](ud5-ml.html#6-sobreajuste-validación-cruzada-e-hiperparámetros) |
+| Preparar datos | 78 conversores: imputar, escalar, codificar, PCA, SMOTE, TF‑IDF, *embeddings* | [Pipeline de ML](#144-pipeline-completo-de-machine-learning-con-scikit-learn) |
+| Ajustar hiperparámetros | Optuna e HyperOpt | [UD5, sección 6](ud5-ml.html#6-sobreajuste-validación-cruzada-e-hiperparámetros) |
+| Medir y comparar | 25 métricas (exactitud equilibrada, MCC, ROC‑AUC, F1, MAE, silueta…), curvas y matrices de confusión, y 10 pruebas estadísticas para comparar modelos | [Línea base y métricas](ud5-ml.html#línea-base-y-métricas-para-clases-desequilibradas) |
+| Explicar | Kernel SHAP, LIME, contrafactuales (DiCE), Grad‑CAM, dependencia parcial e importancia por permutación | [UD5, sección 10](ud5-ml.html#10-sesgos-ética-y-explicabilidad) |
+| Datos de ejemplo | Seis conjuntos para empezar, como «students» (10 000 filas, ¿consigue prácticas o no?) o dígitos escritos a mano en castellano | — |
+
+**Cada botón es una línea de Python.** El valor de DashAI en clase es ver el proceso completo antes de programarlo, o comprobar después que el código da lo mismo:
+
+| En DashAI | En scikit‑learn |
+|-----------|-----------------|
+| Cargar un CSV y elegir la columna objetivo | `pd.read_csv(...)`, `X, y = df.drop(columns="objetivo"), df.objetivo` |
+| Elegir la partición (*holdout*, estratificada) | `train_test_split(X, y, stratify=y)` |
+| Añadir conversores (escalar, codificar) | `make_pipeline(StandardScaler(), ...)` o `ColumnTransformer` |
+| Elegir modelos y comparar en una sesión | un bucle `for modelo in [...]` con `fit` y `predict` |
+| Buscar hiperparámetros con Optuna | `GridSearchCV` u Optuna |
+| Ver métricas y matriz de confusión | `classification_report`, `ConfusionMatrixDisplay` |
+| Explicar con importancia por permutación | `permutation_importance` |
+
+**Lo que una herramienta sin código no decide por ti.** Elegir la métrica, compararla con una **línea base** y no dejar que el conjunto de prueba se cuele al preparar los datos sigue siendo trabajo de quien la usa. En el conjunto «students» de DashAI, el 83,6 % de las filas son «Placed»: un modelo que diga siempre «Placed» acierta el 83,6 % sin aprender nada. Con datos inventados del mismo estilo:
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.dummy import DummyClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import balanced_accuracy_score
+from sklearn.model_selection import train_test_split
+
+# Datos inventados: ¿consigue prácticas de empresa o non? (como o exemplo «students» de DashAI)
+rng = np.random.default_rng(1)
+n = 2000
+df = pd.DataFrame({"nota_media": rng.normal(6.5, 1.3, n).clip(3, 10).round(1),
+                   "proxectos": rng.integers(0, 6, n),
+                   "horas_extra": rng.integers(0, 40, n)})
+punt = 1.2 * (df.nota_media - 6.5) + 0.5 * (df.proxectos - 2.5) + rng.normal(0, 1, n)
+df["practicas"] = np.where(punt > -1.0, "si", "non")
+print(df.practicas.value_counts(normalize=True).round(3).to_dict())
+
+X, y = df.drop(columns="practicas"), df.practicas
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, stratify=y, random_state=0)
+for modelo in [DummyClassifier(strategy="most_frequent"), RandomForestClassifier(random_state=0)]:
+    p = modelo.fit(Xtr, ytr).predict(Xte)
+    print(f"{type(modelo).__name__:<24} exactitude {(p == yte).mean():.3f} · equilibrada {balanced_accuracy_score(yte, p):.3f}")
+# {'si': 0.68, 'non': 0.32}
+# DummyClassifier          exactitude 0.680 · equilibrada 0.500
+# RandomForestClassifier   exactitude 0.828 · equilibrada 0.797
+```
+
+La línea base acierta el 68 % y el bosque el 82,8 %: la mejora real son 15 puntos, no 83. En DashAI se hace lo mismo añadiendo `DummyClassifier` a la sesión y eligiendo la exactitud equilibrada.
+
+**Antes de instalarla en el aula:**
+
+- **Tamaño.** `pip install dashai` pide Python 3.11 o posterior y descarga PyTorch y Transformers: aquí ocupó **7,4 GB**. Hay instaladores para Windows, macOS (Apple Silicon) y Linux, y con ellos no hace falta tener Python. Conviene instalarla una vez en los equipos del aula, no en clase.
+- **Modelos generativos.** Se descargan aparte y pesan mucho: Qwen2.5 0,5B, 0,7 GB; Llama 3.1 8B, 4,9 GB; Stable Diffusion 3.5 Large, 71,6 GB. Para la UD5 no hacen falta.
+- **Datos.** Todo se queda en el ordenador (una base SQLite en la carpeta del usuario). Aun así, en clase, datos inventados o abiertos, nunca los del alumnado.
+- **Para qué no sirve.** No sustituye a programar: es para ver el recorrido completo y comparar modelos deprisa. La UD2 y la UD5 siguen pidiendo escribir el código.
+
 ---
 
 ### 14.5 Catálogo de gráficos de Seaborn para EDA
@@ -8724,6 +8792,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *Pandas in 30 Days: the 2027 plan for data analysts* (@thedataguy16; 12 láminas en capturas; plan de 30 días con una tabla de pedidos con trampas a propósito) | Casi todo ya estaba (filtros, `groupby`, `merge`, `pivot_table`, fechas, `cut`, `pct_change`, `crosstab`, `shift`). Añadido en 7.3: huecos que no avisan (`value_counts` y `groupby` con `dropna=False`, `sum` con `min_count`, `count` frente a `size`), `as_index=False`, el mejor de cada grupo con `sort_values` y `head(1)`, `keep` de `drop_duplicates`, empates de `rank` con `dense` y dos filas en la tabla de errores (`rename` con errata). Código de los 30 días ejecutado en Pandas 3: una errata (`revene`) y un recuento de 12 filas en vez de 11. Ejercicio E198 | 7.3 y E198 |
 | *Neural Networks – 150 Interview Questions & Answers* (@techyy_bandaa; 16 láminas en capturas; la propia publicación indica «Contenido de IA») | Casi todo ya estaba (neurona, activaciones, propagación, pérdidas, retropropagación, optimizadores, inicialización, *dropout*, normalización, CNN, RNN, atención, GAN, Keras y despliegue). Añadido en 14.7: correlación cruzada frente a convolución, equivarianza frente a invarianza y *pooling* (con código), el debate sobre el *internal covariate shift*, Keras 3 multi-backend y la PyTorch Foundation, redes siamesas, poda, y deriva de datos frente a deriva de concepto. Código de las diez afirmaciones y del ejemplo de correlación ejecutado con NumPy; Keras no se pudo ejecutar aquí. Ejercicio E199 | 14.7, 14.8 y E199 |
 | *7 Projects To Create If You Really Want To Learn AI* (@okaashish; guía de 26 págs. y carrusel de 9 láminas) | Casi nada nuevo en conceptos (RAG, agentes, MCP, ajuste del contexto y sobreajuste ya estaban). Añadido en 14.19 «Siete proyectos para aprender IA haciendo»: tabla de versión de aula sin cuentas comerciales ni datos personales; estilo medido con Python, tamaño de trozo y cita de página en RAG (TF‑IDF), épocas, prueba de 27 imágenes y clase «nada» (scikit‑learn), condición `SKIP` frágil en un flujo de correo, presupuesto de tiempo de un asistente de voz (figura propia `voz_presupuesto.png`) y la prueba a ciegas de 3 + 3. Todo el código ejecutado; Teachable Machine, n8n, ElevenLabs y Claude Code no se probaron aquí. Ejercicio E200 | 14.19 y E200 |
+| [DashAI](https://www.dash-ai.com/) (Universidad de Chile; web, [repositorio](https://github.com/DashAISoftware/dashAI) y [documentación](https://docs.dash-ai.com/es/discover/overview), consultados el 20-12-2026) | Aplicación libre (MIT) para hacer ML sin programar. Añadido en 14.4 «Lo mismo sin programar: DashAI»: qué trae (recuento de componentes de la versión 0.11.0, instalada aquí), cada botón con su línea de scikit‑learn, línea base con datos inventados (código ejecutado) y avisos para instalarla en el aula (7,4 GB con pip; modelos generativos aparte). Solo se arrancó y se leyó su lista de componentes: no se entrenó ningún modelo con la interfaz | 14.4 |
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |

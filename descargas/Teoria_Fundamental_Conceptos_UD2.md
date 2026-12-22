@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E201 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E202 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -3432,6 +3432,39 @@ E25-E27: ETL+EDA        →     Pipeline completo
                   - Validación cruzada
                   - Ajuste de hiperparámetros
 ```
+
+### 10.6 Seis matices de los algoritmos clásicos
+
+Las fichas de regresión, KNN, k-means, Naive Bayes, SVM y boosting están en [Algoritmos](algoritmos.html). Estos son los seis puntos donde un resumen rápido suele quedarse corto. Todo el código se ha ejecutado.
+
+**1. La recta de mínimos cuadrados tiene fórmula cerrada (ecuación normal).** Con una columna de unos para el término independiente, `(XᵀX)·θ = Xᵀy`. El descenso del gradiente llega al mismo resultado, pero con una tasa de aprendizaje demasiado alta se dispara.
+
+```python
+import numpy as np
+x = np.array([1, 2, 3, 4, 5.0]); y = np.array([2.0, 3.1, 3.9, 5.2, 5.8])
+X = np.column_stack([np.ones_like(x), x])
+theta = np.linalg.solve(X.T @ X, X.T @ y)
+print(theta.round(2))        # [1.09 0.97]  → y = 1,09 + 0,97·x
+# El descenso del gradiente (tasa 0,05, 2000 pasos) da lo mismo; con tasa 0,5 diverge
+```
+
+**2. En muchas dimensiones, «cerca» y «lejos» se parecen (maldición de la dimensión).** KNN y k-means usan distancias. Con 500 puntos al azar, el cociente entre la distancia al más cercano y al más lejano sube con las columnas:
+
+| Columnas | 2 | 10 | 100 | 1000 |
+|---|---|---|---|---|
+| más cercano / más lejano | 0,02 | 0,18 | 0,74 | 0,90 |
+
+Con tantas columnas casi todos los puntos quedan «a la misma distancia». Hay que reducir columnas o elegir las que importan.
+
+**3. En k-means, la inercia siempre baja al subir k.** Con 60 puntos en 3 grupos: k=1 → 357,5; k=3 → 90,1; k=10 → 25,9; k=60 → 0,0. Elegir el k de menor inercia llevaría a un grupo por punto. Se busca el «codo» de la curva o se compara con la silueta.
+
+**4. Boosting: el «residuo» es el gradiente negativo solo con error cuadrático.** Cada árbol nuevo ajusta `y − F` si la pérdida es el error cuadrático (se comprobó que a mano coincide con `GradientBoostingRegressor`). Con pérdida logarítmica, lo que se ajusta es `y − p`, con `p = sigmoide(F)`: para y=1 y F=2, `y − F` = −1,0 pero `y − p` = 0,119.
+
+**5. Bosque aleatorio: «subconjunto aleatorio» es una muestra con reemplazo.** Cada árbol ve en torno al 63,2 % de filas distintas (simulado: 0,632); el 36,8 % restante son sus datos «fuera de la bolsa» (OOB), que sirven para evaluarlo. Además, en cada corte solo se mira un subconjunto de columnas (`max_features`).
+
+**6. SVM con núcleo RBF: escalar y ajustar gamma.** Con dos lunas y una columna multiplicada por 1000, la exactitud en prueba es 0,84 sin escalar y 0,96 con `StandardScaler`. Y gamma importa: con 0,01 → 0,77 en prueba; con 1 → 0,97; con 100 → 0,93; con 10 000 → 1,00 en entrenamiento pero 0,53 en prueba (memoriza).
+
+**Naive Bayes y las copias.** La palabra «independientes» es incompleta: lo que se supone es independencia **dada la clase**. Si una variable se repite, el modelo la cuenta varias veces: con una copia, P(spam) = 0,627; con cinco copias de la misma palabra, sube a 0,99. Las probabilidades de Naive Bayes sirven para ordenar, no para fiarse del número.
 
 ---
 
@@ -8970,6 +9003,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *Neural Networks – 150 Interview Questions & Answers* (@techyy_bandaa; 16 láminas en capturas; la propia publicación indica «Contenido de IA») | Casi todo ya estaba (neurona, activaciones, propagación, pérdidas, retropropagación, optimizadores, inicialización, *dropout*, normalización, CNN, RNN, atención, GAN, Keras y despliegue). Añadido en 14.7: correlación cruzada frente a convolución, equivarianza frente a invarianza y *pooling* (con código), el debate sobre el *internal covariate shift*, Keras 3 multi-backend y la PyTorch Foundation, redes siamesas, poda, y deriva de datos frente a deriva de concepto. Código de las diez afirmaciones y del ejemplo de correlación ejecutado con NumPy; Keras no se pudo ejecutar aquí. Ejercicio E199 | 14.7, 14.8 y E199 |
 | *7 Projects To Create If You Really Want To Learn AI* (@okaashish; guía de 26 págs. y carrusel de 9 láminas) | Casi nada nuevo en conceptos (RAG, agentes, MCP, ajuste del contexto y sobreajuste ya estaban). Añadido en 14.19 «Siete proyectos para aprender IA haciendo»: tabla de versión de aula sin cuentas comerciales ni datos personales; estilo medido con Python, tamaño de trozo y cita de página en RAG (TF‑IDF), épocas, prueba de 27 imágenes y clase «nada» (scikit‑learn), condición `SKIP` frágil en un flujo de correo, presupuesto de tiempo de un asistente de voz (figura propia `voz_presupuesto.png`) y la prueba a ciegas de 3 + 3. Todo el código ejecutado; Teachable Machine, n8n, ElevenLabs y Claude Code no se probaron aquí. Ejercicio E200 | 14.19 y E200 |
 | *MLOps Complete Notes* (@codedsoul_05; 42 páginas en PDF, estilo cuaderno) | Casi todo el vocabulario ya estaba en 13.7 (despliegue, Docker, CI/CD, nube, deriva, MLflow y DVC en una frase). Añadido en 13.7 «MLOps con herramientas»: tabla pregunta-herramienta, huella de datos, alias y campeón-retador, sesgo entre entrenamiento y servicio, PSI y KS con muchos datos, sombra, canario y A/B, riesgo de cargar `.joblib` ajenos y el `selector` de Kubernetes. Código ejecutado con NumPy, SciPy y scikit-learn; MLflow, DVC, Evidently, Great Expectations y Kubernetes no se pudieron ejecutar aquí. Errores de la fuente (nombre del modelo, etapas obsoletas, API antigua, manifiesto incompleto) en el ejercicio E201 | 13.7 y E201 |
+| *9 láminas de algoritmos de ML* (@codingknowledge; infografías de regresión lineal a gradient boosting; contenido de apariencia generada con IA) | Casi todo ya estaba en [Algoritmos](algoritmos.html). Se añadió la sección 10.6 con seis matices y el ejercicio E202 | 10.6 · E202 |
 | [DashAI](https://www.dash-ai.com/) (Universidad de Chile; web, [repositorio](https://github.com/DashAISoftware/dashAI) y [documentación](https://docs.dash-ai.com/es/discover/overview), consultados el 20-12-2026) | Aplicación libre (MIT) para hacer ML sin programar. Añadido en 14.4 «Lo mismo sin programar: DashAI»: qué trae (recuento de componentes de la versión 0.11.0, instalada aquí), cada botón con su línea de scikit‑learn, línea base con datos inventados (código ejecutado) y avisos para instalarla en el aula (7,4 GB con pip; modelos generativos aparte). Solo se arrancó y se leyó su lista de componentes: no se entrenó ningún modelo con la interfaz | 14.4 |
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |

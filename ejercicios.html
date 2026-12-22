@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ejercicios · IA Apuntes</title>
-<meta name="description" content="Los 191 ejercicios del curso
-(E1–E202), de la UD2 a la UD5, con enunciado, pistas, solución explicada
+<meta name="description" content="Los 192 ejercicios del curso
+(E1–E203), de la UD2 a la UD5, con enunciado, pistas, solución explicada
 y variantes, más ejercicios «prompt → código» del libro de J. F.
 Puentes.">
 <!-- cabeza -->
@@ -989,6 +989,14 @@ BB · Nueve algoritmos de ML: lo que la ficha no dice (E202)</a>
 id="toc-e202--ocho-frases-de-un-carrusel-de-algoritmos-">E202 · Ocho
 frases de un carrusel de algoritmos 🔴</a></li>
 </ul></li>
+<li><a href="#bloque-bc--cicd-lo-que-las-200-preguntas-no-avisan-e203"
+id="toc-bloque-bc--cicd-lo-que-las-200-preguntas-no-avisan-e203">Bloque
+BC · CI/CD: lo que las 200 preguntas no avisan (E203)</a>
+<ul>
+<li><a href="#e203--diez-respuestas-de-entrevista-sobre-cicd-"
+id="toc-e203--diez-respuestas-de-entrevista-sobre-cicd-">E203 · Diez
+respuestas de entrevista sobre CI/CD 🔴</a></li>
+</ul></li>
 <li><a href="#cómo-se-encadenan" id="toc-cómo-se-encadenan">Cómo se
 encadenan</a></li>
 </ul></li>
@@ -1031,7 +1039,7 @@ sobre GitHub como plataforma (Bloque AW), y 1 sobre Pandas en treinta
 días (Bloque AX), y 1 sobre preguntas de entrevista de redes neuronales
 (Bloque AY), y 1 sobre una guía de siete proyectos de IA (Bloque AZ), y
 1 sobre unos apuntes de MLOps (Bloque BA), y 1 sobre un carrusel de
-algoritmos de ML (Bloque BB). Cada uno tiene <strong>enunciado</strong>,
+algoritmos de ML (Bloque BB), y 1 sobre unos apuntes de CI/CD (Bloque BC). Cada uno tiene <strong>enunciado</strong>,
 <strong>conceptos</strong>, una <strong>pista</strong> y la
 <strong>solución explicada</strong> (plegadas: ábrelas solo después de
 intentarlo) y un <strong>reto extra</strong>.</p>
@@ -1590,6 +1598,14 @@ Expectations 1.0</td>
 <td>E202</td>
 <td>con teoría 10.6 «Seis matices de los algoritmos clásicos»</td>
 <td>ocho frases de un carrusel de algoritmos</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>BC · CI/CD: lo que las 200 preguntas no avisan</td>
+<td>UD2</td>
+<td>E203</td>
+<td>con teoría 14.11 «Qué pruebas y cuántas» y 14.19 «Del push a producción»</td>
+<td>diez respuestas de entrevista sobre CI/CD</td>
 <td></td>
 </tr>
 </tbody>
@@ -9366,6 +9382,75 @@ matices.</p>
 <code>GridSearchCV</code> sobre <code>C</code> y <code>gamma</code> y
 compara la exactitud en prueba con la del <code>SVC()</code> por
 defecto.</p>
+<h2 id="bloque-bc--cicd-lo-que-las-200-preguntas-no-avisan-e203">Bloque
+BC · CI/CD: lo que las 200 preguntas no avisan (E203)</h2>
+<p>Un ejercicio de revisión crítica a partir de unos apuntes de 200
+preguntas de entrevista sobre CI/CD, en estilo cuaderno. Están bien
+ordenados y casi todo es correcto, pero cada respuesta ocupa dos líneas
+y algunas se quedan cortas justo donde un equipo se equivoca. Se
+comprueba con la teoría <a
+href="teoria.html#qué-pruebas-y-cuántas-la-pirámide-de-pruebas">«Qué
+pruebas y cuántas»</a>, <a
+href="teoria.html#del-push-a-producción-construir-una-vez-desplegar-con-cuidado-y-medir">«Del
+push a producción»</a> y <a
+href="teoria.html#github-a-fondo-roles-ramas-protegidas-dueños-del-código-y-flujos-con-cuidado">«GitHub
+a fondo»</a>.</p>
+<h3 id="e203--diez-respuestas-de-entrevista-sobre-cicd-">E203 · Diez
+respuestas de entrevista sobre CI/CD 🔴</h3>
+<p><strong>Enunciado.</strong> Para cada respuesta, di si es
+<strong>correcta</strong>, <strong>incompleta</strong> o
+<strong>peligrosa</strong> (porque quien la sigue al pie de la letra
+puede causar un problema), con una prueba (código en Python, cálculo o
+enlace a la documentación oficial con la fecha de consulta) y cómo la
+escribirías bien.</p>
+<ol type="1">
+<li>«Los secretos son variables cifradas que se ocultan en los
+registros.»</li>
+<li>«Una puerta de calidad típica: pruebas en verde, cobertura ≥ 80 % y
+ninguna vulnerabilidad crítica.»</li>
+<li>«Las pruebas inestables se apartan, se arregla la causa y los
+reintentos solo se usan como parche corto.» (Calcula con 5 pruebas
+inestables que fallan el 2 % de las veces).</li>
+<li>«<code>cron: '30 2 * * *'</code> lanza el flujo a las 8:00 de la
+India, porque se escribe en UTC.» (¿Y en Marín, en enero y en julio? ¿Se
+lanza siempre?)</li>
+<li>«Los repositorios privados tienen minutos gratis al mes según el
+plan: 2 000 en el gratuito.»</li>
+<li>«Etiqueta las imágenes con el SHA del <em>commit</em> y no
+despliegues nunca <code>latest</code>.»</li>
+<li>«En un despliegue en sombra, la versión nueva recibe una copia del
+tráfico real y sus respuestas se tiran: así se compara sin riesgo.»</li>
+<li>«Si se sube una clave a Git: primero se cambia, porque ya está
+comprometida, y después se limpia del historial. Borrar el archivo no
+basta.»</li>
+<li>«Una matriz puede crear hasta 256 trabajos por ejecución.» (Una
+matriz de 4 sistemas, 5 versiones de Python, 3 bases de datos y 5
+versiones de pandas, ¿cabe?)</li>
+<li>«Las métricas DORA son frecuencia de despliegue, tiempo de espera de
+los cambios, tasa de fallos, tiempo de recuperación y tasa de
+retrabajo.»</li>
+</ol>
+<p><strong>Pista:</strong> para 1, codifica un secreto inventado en
+base64 y aplica <code>linea.replace(secreto, "***")</code>; para 2,
+escribe una función con un error en el caso límite y dos pruebas que la
+cubran al 100 %; para 4, usa <code>zoneinfo</code> con
+<code>Asia/Kolkata</code> y <code>Europe/Madrid</code>, y busca qué pasa
+con los flujos programados en repositorios públicos sin actividad; para
+5, mira la página de facturación de GitHub Actions; para 6, simula un
+registro con un diccionario etiqueta → huella; para 7, piensa en un
+botón «Pagar» o «Enviar correo»; para 9, usa
+<code>itertools.product</code>.</p>
+<p><strong>Criterios:</strong> las diez con veredicto y prueba; la
+versión corregida de las incompletas y las peligrosas; para 4 y 5, la
+fuente oficial con la fecha de consulta; y una frase sobre qué tipo de
+respuesta de entrevista caduca antes (precios, límites, nombres de
+productos) y cuál no (ideas como la pirámide de pruebas).</p>
+<div class="sol-lock" data-label="Solución" data-iv="MOhhHViBR+TLKHQg" data-ct="Tq/N1ZeYNr8Kw5i3wrsp26YcKoVRtvbSX+8w7sUZnzIAAlAbRmw94/G5+xQdImxCGr3fOmuSdn6UBVmriV1PRfOpue8XVGAKwXAYV/SDdREnoggl7Mvv2x36gFK5rQwQ61SDDUG00KKMsnLbB26J4RxtQe6TL+7gc7eDwjjGayfIzR6YL+QiDR20zwywDarxPB1oxXMFmkfzIuCv8iJ7+bqgGruHt9qQW1VD4JxlhbYbRilWYe1eIneIT5lugiwThTtxG6PgA2Y2mzjQ8G+nA4wVNLn0EsRMSA6QeB9MY6mXOGWIWduVUNLgplTQ4s6ueuKIdIMPI3dNUMX8v5TpvLGQPMMNb8y7S97BggLlP+2Vqguvd71duj4Mnth+8HKIbheKfWePa6nahKTZYkO6N7KgbuXjFmADepsVXHatocY7KH8+wkMPW4TlshiLn/OgFuJ1XOkeuxzwA2QhvQv/iCkLWj4vDUdAXyjLChAiYQD8a5tStTOYzp1wvTHbX7PJ64/itPOSsy65v+4982mQr5ck8mJBlYJ/Z2HDuGHi6cQVw25yhHdT7PQjpsHvbRJgPEjbV439OoMADJYEyd4OzWiCIRPsXNueZ7BFLYR4qYaAQcP9V5IirQpqu7zWS6dhxQFz5YyHqCW7eip8HnLNPOorcF8vrBC5wPQHbBrm04jEnoayIl48S3HikiUNIxaVjOQT0xg3incg7jYwYU2Tuu8q9VatOBCyBMyKBlv6N1syb6sQl8rVa57jIQBV/TrjNDFz47uOB4yccN8RSDLFk3P/33tk53+W5Vddxa9PmKlUF2CbID/ilXYUps55ghpmLOQyghgWZFFIDREHj1osw/E0nraPJ9Ti1JOUgzDBLsE8BjbjM3159a2gi0+htgJJllLs3hwhj7TsEsVh8TlXTQVDGdvOpc65FSNSi0D+cy83ojn1hGfPe1MHUE0L5ZFfBTscC+kKDYUiXUOlSQxhSLJlg8LP+NIb2DircOfs79XVNGyi+QnFBHFNzyRT9RAA9yg7ptAsGFADrnwULS+aMXhMsAF3p0Qd4pSyOetipImw3mAI42DpApXOvA7bPF+IK9K933KEz9mw/4DrphN9sOZHDWw1HcEZgJuKtgahKJVTtv+29jpuXdF4mdBHjIvI+ZjW3dJ9IJIOWun24mIS+ahr+95JWjZFesm7cFiI9iJ3Q7NSGfBhDzEmpNJ6npb32LVlzN8MI6UcbZd+xXwy5/2kEZ7e74sauHYCdZikSfBvP60TB3PbHiHIkqwzNHOY6k3s+etmv8dEFXhqUhRDCajJ2RJ8j3FGSsxlAyBCZOHvB5nIcjUi0BIhdyyNzZMPM6A5GHOyZxcEXXcHhI9tp9H35AWPDRB2MhIC+oBDiwdul6S38UxARbaUBHeab1FUqpoGpbDTfsUE3C9oIhUGBARYcsW4m+t+BhEmARr/kvghqw3lbit4aVzvURW/78n+m4/jhPOktdl6N0YVtrgwKra+16mPSKsNGWsvlNKixIL7Q3ACC2V13EkLaNxDUDMw1IOy0dwLIznOPXv1FqlKgSvPB0D5wqBsIg6CX7Y6zrZlXiwpgafQ1mnkKz/vrBuDRrASX1Cbus5IOYYoCBgcR6C+wT+Dmxkz9vhQ525Ih684OKF7o3WjN75ZGN7kQijKPEEx8QkIqLq64J1U82eVvrMCDzN1A4gdi37onXEmujAEY35R+8CXDXLX3EF/IGazsosSsqqTymNNiisEYbeKbFd0RId7d85koFs3yFhEWH0E0Iawl+QjkvBchXQbLtdlSaLrR0PlCmNA4ZRRf6ApnJSbSWKouPdMOE4rCue280Yd20qO2z/4osN5ehgVnMqhD/A+X/l/0/2wDZ/Jqjrp5STTKdMPGk4QSsOSKu+03Ef9ivjT24dbpvE6WnmeJADtoJPzGx1C/7NC4r7Va5yuH2G5N2DcmzQYMSjhcYN/ZmwP/jn0bzz92Nft66UKgNbEwSlfn+EJmTGiemRIV9uD7WL52QgfqKXB3hdLGA+Chw/nrX6pWfXbrF95kRXRvHEi4V9w5A0/P+PBVtgv8Fhj1xuO3BOzRpUsPsyLKiF+71Q5FxoZP6NMjLd7zhjjjLhHi7okgYNbJcQHHaIKioBRwLSEqFw5g/HD8rKGqABI4zFiWiSX1c3kVpZVtHbX4K0r9tBw9yNJTU0uz2Qb0Wvl6UvqlA2ZHwZgyLeL/1DEQLdoRd8/hwoIl+6IIC7KDcdYbHZuG2KCOwgxhpMdPeiqVhWxyxvLxqvR4vxD3Vmvo9Woa0IjX9LW901s7kX7WpWV4bWx0eiurrQvoKDXd8AsirOxOp25RJRGVLZYKsUwXu8aMB+W0Vr3Tyun53AbYDkXNcjBGydwsHX7lKb9RtEUZhQikyzCFVqQ9pBVdbh8Qc4RDF+EX+xESlfTA5rpS/ZEOjeaXgCVpTa/wG1OioOm4aC7yyKNHTLOow1RdNgzWJvlVmzr7yu7cRokuCydQ5BPkFAJShfkebGTxu9qGTeBOWHOYYvmh9B/Hs6pybGsGe+fDfN+iNEU82UJ7ocPQ06Di9d/06bpFRuE0VcfczARaGB8KDKqs1J6Hw+KsaTnOFu5UsERK4+yIIqTLYcNM6Gt5eTvP3knasJpMNhw6GbG6iPSUvMsVXqHyRbPDorh9082mO3woViBtqtlzPgwiUrZh4A/gCxo5kT8bC63ag3nPqi8HFq0Jtkx+eUSowrLEmkyYJJCWQefoQ1cC9lgqWjHBvPWQPZqByES/9MGDC2CvRjIivG7qwwRVdP09D/oi9ZVpiaqeBnGd2aB8ppt0JX5yCpOgxQPBTp5YGVI5qwZfSc0k9OPuGpcLWrotjPyGtNsKUTdx0ZxJeuNi2APO1NR7uX3qpSYcWwSyBWBHkCcuYe0YwlhmPFeioR25z8QfN10en+tp/FVrxQmVhMKmtQFG7HHONQyJVU/vkBO7tJJEv5S+LFxGToeeOnZWQwr6/brcnocqbgwbidPc3ZDB1NO+gv9AHQ/zJrBLZQ011xru1C2WPV3p7A/S/dqQ7xPnJRpEwTMa1LXiNZCfTQXNU2WjperyvP379Nx3FmAYY6BIxy4uiHyElwjkomU43xi8wPDybU/ZqRGE5+HbDWD5ZGGkGjMs0VpvCDTZoHdWSAEII8j0tOk1pPuogd3STMzKbvgWQw8jPr1HFq57J3tvnnPFyFe+fPdC14U4RAVXqYWtOX6Rskynd5JUArJq28eLlMsMUBCp0TdWvLHJ5U1LDalXlJ3Jdgsn+/4nrHcvwBC3b+YY6op8vtsrzXJ6XcU6l2CI95DWkguTwizogFn1om3HBbVWDuDAjo3r7NhkyXNO3Vy/Gp6rnBAJHRSgQ5hixntX4Q0USVMOksRT2cA/zXh1j+sMXLUHHokBBIflFrSbDdpmJtCuvKAsyXGk5dL8Sfjjk1vcKhaRiIsd733G3aKJl+yZSt42yCLgNh4kworkbsElpiH/I0i4fiSUnHOFJa0rW6+DRZJ5j4fO6mJnkFmdZyGGCO17DTC5q70OcL4XOrZ9ZwP0C4ESYkj5qb/B3lIOoVGt7CMy/Wgn8cMVxTpB+w7zOdmYPkXhVqomIzZ7+V6XMf/BzfDO+G/2StEgWeK4pj/KAGWdcNa19fXd00ZBSroqz5629+n53rCwfLnVgmaGOi1HfLyObLhuiVGiLLq/e3SPab4hNybMnDummrnm8t8aQETHBmy3usutIg2ygabCeOHjCG8Xugr0h8BNj9Op+3EH561T6cc3Ntzvt7vYxaiDtikJMXUZHt/ZUPRd/NNf+nH74ODwEccrac8IYHr2fcMIi09yLnZIJhq/f2EIYRuo+TqppehmKIyy2E+GfTNIzNxJpwiK2KsJX/PuX+j12tp4mtit9RHnzdAxgql4BJs/KPyasrY+zFp+2qClFcE9tKNTKzeDD0kxSJRTFZzmXuANhyhbTErleCwKgWkTrhPeNuHFZYUo5c3oE+3+Y/McRStXMKDBi3Uz34KuZ/KPOrIeBJ1nn3WjHyjsqci9W+Gbe9cYi2HgcuOVdNMbDA1G2IS07c2KMcEVcx1D772xUqbQfthWgidCQ+wO9xMouI8Qc9J1h21haqu3edrif1twkTdKPkxYigvjP5popogR5Jbs5tjTEDrXa5gqxOUBW/zw3EAi8ZBgDbOxmVt3GglP5HGinTfOcaG8LJCuG6T6OUXWAmMyfWzKo3wkSQIAbtJbjVgZ2XXirDySOvh4jYc96enCQPKYLpTf7GHeUCrwwMcwcxgeoBPODR0kRC4H9FVumIhpr+HHi/xJzP5Y+CJUxGkeNmNgyH7/cLI2C2tzI4hFco7GaQywNBB7xpFTaWdf/SyK85Vlhtu2odmXm2QfmBJ+TfJ2p9MkXc66M6U24vwakwn+WWRmQmU5l7nh59rYI/CNKAOutu/VNL9IGKphwcZMy51xUJ2WAGgPI6yAZ3LYLcIRgrGh+ahVdKYEEuSwD4Vse/Jd0TIq1xZ4oBkXbw7shnreBPE45eWMIG4EWMneMhwMVJPq0aq2ND5byUdHGArlsCgYl6BdZFGCgBiTPxH65G7A8vQESLlxb4IpiQCCBlGYRo9s/TdtvvspMbscRk6GGOghk8fSUzNILvOzWRPQMNCp/tmLcBEUVhYJiMlmdW+IYZgLj6GJZgOYtEyMIsZN3+pCwoWeZdUk8eUx+nXaaEgVtvh38S4McFhLNCnlkKePyjt1XUagr2+xuRRRWNZ9/TGexMgaV8A4G84pqPUKPG89M0OQrLqy6BYqjT4OqlOkyN2Ysu9SxzezoSNjZL8xMACr5WnlownlwmdVS+c86KM13Xr4Byc7AbZ1Kh03NSIBPlE69VKN3WO9YNqluajSOPt4l4MFGMlaPpqxEcDuOXUv3G1G6iJxM+pxmGVNcM6Q8ZxoHmd7RaGIghzhWA2Sca4KLcFyyKtTspPJf1DWO1JJ0pl09KQqv5urrWKDkkJLbH/TUzHjgw5FT7+USuhfxKT99u7mCd8tMkTDpNVD5pwm80SGm3j6ubfGHhwzCRr2vthxvROOcghKFzoh9WnPxL7crfsX/cQgH1Ras5B2qhfxpnS0gw8/ti2xIhhIZz7wTp0gAHzslkkRxOU2JEm/9uwMaqPD1yuBpnVFm2n++Eh9O6FdcDtXhJZMCbAtaGf4jC/9czdNOi3mIAGrykGWWik/t7mN76o7b9qCdfIXtO+/JQwp6Y67UkWLvAAu1FswH86kNbaDzuwT1wJNIGepT6tUdSTQn8ww7gJn8fAHmgLHrbMj7/3ibFgtHN+/0dg8wW1sCoqBOuJdz+1pOm4HBv4GLBRaiyYR2XieY+diknc0cwieNhhe0h0qQen3rDE7C1KW79txDaYSvY9uRaoBtciZq7liIfOfrJPP4+IM9oPENhOY6YP/qyKsspQiNFX9T1SPfsdKSPX0MjyD61dSqMIBXhdkHd+jhlkW8uPfzFawTdYPBoncHZIY6DO7cGyN+mQljz33cuuDo5PRdjle0DuueBP6LaaTN64lS0dMtBKHTPH5rar1jza9aXSGcB/JPuPunAd7zjEu3hIX+nh4j5Y7Ei1lE1JuDJOsRTWuLU/sfeEIpupFf0pnLc6NnlVtVJPavYnYUKsNq5/M7E+afZq4Kq7AEF0wo35L/d5/bfMswfJI4tazUIgtuW2WCRfvXqN2BcUJohh45hPvLySjWpRSbjvGyToxYjqwbFCdoakcOCqXwjhH1ihWVUxtueWXPI/COo4iZm9rOMqwWCgBBLQwxTO5/+icH18YksAgqyM/gFRim1wjdu/fXtaaC3WiYPpp9HG4VojsoHxEy66BV5VjJ5QA25eaJN3XUwbpDeJRCZNysLoBAc+ZVyCpEBcSRRyrLU1kwdfqaR7NGBUBny6TDAn+PnyxAcfcMJtEY9CoOlKHj7524NLh0ufNZc0h8/vwR03boO7CiW14gcwboBu91CDW1XWapcjMM/j9gzXFlXOcaUIfPingvzKySwCoT7QO3lEbs5jvbh2G7Yb0N9UJqekdVnQB+Wa+zQFAQS2vJGo35E6qQIWAnIq9bXf0rP9YpAmmHa1u9uxL562aFTdXZz+hqWm3uK07D70kIrK4ENDWOGHVhnhSLrmQwB3+emIh3ue7colqiBNow1KDjSaE+jXhCucguebTHSW222qmjRkkH9lcHiPixx92CWfooEsG6J/1XQaXSxgNFcUBP4jcvS64usabH4U/fvaGpfA59VZlziu4pZjBCij5MXqYJefgUkBXuBgPm4C1bQjP09MBE/1zQYfsE5439yxBmYVOUkCDwM/FUVvdk9dAhYI+Z7l6mMetN2c2nRlCthzdRZpHv9IxyZmIMFMfRRQfKy2BkrBhoZSFcnre0y/tZhmaGU4RRDexEoFp2f9Zah1My0YV9G87ClCazaFzUNIMA1iraVH/Tj0mIJkM1zW7WzgSmaOL+9z7drmuSR+ybhtu9Lop9N7ARwEYvFgpNUYhOQjIkUQWDFdJnTdqGvAMHlDhAdAfQv8MvGy+Lp7MR23XrHU26HxQ2e0zeD/Gg4TiDQNdWPh8edJ3p8t6p4sKQ6FFP6/yGquhp9xTZ6sZrLfeV2xbkrXhjwJvQSY7PjUsQYlIkpqP3V5jiP+UHqsO9HzlPDfwOjKO5Ss+1Oa9iJheWfuq2fjjiyf4MHeGIxwfjwVIm/UbIXSh8/o3HcPLod1vjOJCgnKd8BtrLBt7MMwdtQILD1AF6+6wb4eQUj3RS3iwfclQR60pvmsW5eTW1TXcWF1S48spDptbYyTZIm/G6oU/2qsIhWnXYnrrXjijDkuwK4nL+9z0llq75pt31AO4TfR6xGTGhu+PnRildi2TnPfG4cCuy+tVF4BLwpuydQg/43pDc/v5bieBsNX0bH534uHhOeiPgfEWL83lLMaFOyYTgQ6g8Ft7hlW52kTmE0ZlnDxJgFXrIIrlU94GCsZfAtRV84ig+L4W7hyKGgTTcScERUAetdP9WmEnif1Z7C437dXDLvf2DNa20wIYPEEtmgCmYUL0XnsMiiwWM9xPA0z4iVFfPwzf7HW/spawAbKPXQjM/+obdzMMa0FuP2htkfeQvpolVxo4rMIfYA5wKqTkC/I9fWgyRw73pUN2D9wxvIvc+LmjmL2FRXnsI0v4qOGfuwl7SZAuukcElEjoRJi5oaaw1t8yPgeFjoIYI8hEW/MGgKDloB+CgKukY2QhXyHBrWae0uPkSmb9wN0rceqoBRiNgUkFm3yRTkQe1gMeXXgIAk+RGaryt102Cwja1UUWjzgZPMokhy2j029Tp005fS4xVb9/qZS8Mt2cb30moWzqNG8z+aK7uYJttD3UqlUpeOX8s5tarNu1vo+GphKMdR+gDeXiUu9L/4AblGK/dDWNXI9J7Xap+Ctb3z5PkbSWLjyqjXsuRj2Q9zcT4E0JziggVxE9WvQ8G6L3OsXkK/eCiPjyBmDPetxKmfmYAbvifc7gZ8v7NiEVu4BTO0f5SaIAx0deVCjuOE4HG8beQORzNVP6HTiLUEr500q3RekgS7abWpxEUmxaiLM3gximVFjs7WUaItg3PVE2ApFTOhCa2qlQNQQJ1U7R9dzZvesDVFnpriOtkJmp0jl7Rhz+j4xDweElTTe9B+PXXOqKvRNTdvaYdlqBtnYh1fqMnbqNj5XIsiBacBztbgc1VjDWtk4ml4sJYFIxbXICSovBRzxeGseyHVyH/PGFw6UYjyoVBeRuzcqdq0guYW9YqQnOeG+cdnoXcHu7Kp1VFdT/L2k+7s5/ZlJpcXto0DRWty6kcjU4DocJiUbERmLyVBGId6ybuq5V2fbfHyradQzzRThCpcWdQVFNqXVu43IYj+vk+GQMDbTh+kDl52uLMAJWo6cWPYLTIopduLh3No4WZc2fdLU9vWtoSvtSEf62DDv+QkhWlmZcPw5RSJ4AcgritorWJOYK4UUTVHI1qPue2uET4YK8+M4q2KWZF6Q4SyMbk2ihGbGUcFSmFrz266ek8VEqJs2vPHii47bkiwJZCP7FfB6d4VJ0iyps/X6hwPtPfbLmbdfg6kyNijrVgo2rL9ISvRAq0lgDG2D8dsUFyYB3AzsKk66GGmFlWO13eQPWXZ5MfZZlvsjkOXENDr2G9fdHjDUuU+ZaTk6FSer6TNItre6H8NsR0BuQonj8XXgdXbkLH3TSa8X1WUEl/qigo5cydHISyMohCBmoUGu5Uo/NckL7d04zVcGkkAo0dcTQCctIlD8uZlME79AuguUB0z/cgLD0HuG/jkF8xZ5DM6+BPoV2sV+wXqVb4HAB2k8voGL8/U5bwf1+fY+v3JV9+Czjw=="></div>
+
+<p><strong>Reto extra.</strong> La lámina de la estrategia azul-verde
+dice «volver atrás = mover el interruptor». ¿Sigue siendo cierto si la
+versión verde ya ha cambiado la estructura de la base de datos que
+comparten las dos? Explica cómo lo resuelve «ampliar y recoger».</p>
 <h2 id="cómo-se-encadenan">Cómo se encadenan</h2>
 <table>
 <thead>

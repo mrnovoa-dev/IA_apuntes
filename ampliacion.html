@@ -88,6 +88,8 @@ lo básico</a></li>
 <li><a href="#desplegar-en-la-nube-sin-claves-largas-oidc"
 id="toc-desplegar-en-la-nube-sin-claves-largas-oidc">Desplegar en la
 nube sin claves largas: OIDC</a></li>
+<li><a href="#cicd-a-escala-otras-herramientas-kubernetes-y-gitops"
+id="toc-cicd-a-escala-otras-herramientas-kubernetes-y-gitops">CI/CD a escala: otras herramientas, Kubernetes y GitOps</a></li>
 </ul></li>
 <li><a href="#7-estadística-para-modelos-lineales-vif-y-box-cox"
 id="toc-7-estadística-para-modelos-lineales-vif-y-box-cox">7.
@@ -246,7 +248,7 @@ deshacer; esto es para repositorios grandes o de empresa</td>
 href="teoria.html#git-a-fondo-configurar-deshacer-historial-y-equipo">teoría</a>)</td>
 <td>«Git &amp; GitHub: 200 Interview Questions», @abhi_techhub (nov.
 2026); «GitHub Master Notes», @cse_aspirant_v (dic. 2026: despliegue en
-la nube con OIDC)</td>
+la nube con OIDC); «CI/CD Pipeline Notes: 200 Interview Questions», @codedsoul_05 (dic. 2026: CI/CD a escala)</td>
 </tr>
 <tr class="odd">
 <td><a
@@ -1015,6 +1017,119 @@ clúster de Kubernetes) es <strong>vocabulario de DevOps</strong>: encaja
 con lo de «Docker y GitHub Actions» de la <a
 href="teoria.html#docker-y-github-actions-el-mínimo-que-funciona">teoría</a>,
 pero queda fuera del curso y no se ha probado aquí.</p>
+<h3 id="cicd-a-escala-otras-herramientas-kubernetes-y-gitops">CI/CD a
+escala: otras herramientas, Kubernetes y GitOps</h3>
+<p>Lo que una entrevista de DevOps da por sabido y el curso no necesita.
+La teoría llega hasta <a
+href="teoria.html#del-push-a-producción-construir-una-vez-desplegar-con-cuidado-y-medir">«Del
+push a producción»</a>; esto es el vocabulario del paso siguiente, para
+reconocerlo al leerlo. Nada de esta tabla se ha ejecutado aquí.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Término</th>
+<th>Qué es, en una frase</th>
+<th>Equivale en el curso a…</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>GitLab CI/CD</strong></td>
+<td>La integración continua de GitLab: el flujo vive en
+<code>.gitlab-ci.yml</code>, organizado en etapas (<code>stages</code>)
+y trabajos, y lo ejecutan los <em>GitLab Runners</em></td>
+<td>Un flujo de GitHub Actions</td>
+</tr>
+<tr class="even">
+<td><strong>Jenkins</strong></td>
+<td>Servidor de automatización libre y autoalojado, con miles de
+complementos; el flujo se escribe en un <code>Jenkinsfile</code></td>
+<td>Lo mismo, pero lo mantienes tú</td>
+</tr>
+<tr class="odd">
+<td><strong>Ejecutor autoalojado</strong> (<em>self-hosted
+runner</em>)</td>
+<td>Un ordenador tuyo que ejecuta los trabajos. En un repositorio
+<strong>público</strong> es arriesgado: cualquiera puede abrir una
+<em>pull request</em> que ejecute código en esa máquina</td>
+<td>El ordenador de GitHub, pero en tu casa</td>
+</tr>
+<tr class="even">
+<td><strong>Kubernetes</strong></td>
+<td>Orquestador de contenedores: mantiene N copias (<em>pods</em>) de la
+app y las actualiza de forma gradual (<code>maxSurge</code>,
+<code>maxUnavailable</code>)</td>
+<td>El despliegue gradual de la teoría</td>
+</tr>
+<tr class="odd">
+<td><strong>Helm</strong> y <strong>Kustomize</strong></td>
+<td>Plantillas de los archivos YAML de Kubernetes, con valores distintos
+para preproducción y producción</td>
+<td>Variables de entorno por entorno</td>
+</tr>
+<tr class="even">
+<td><strong>GitOps</strong> (Argo CD, Flux)</td>
+<td>El repositorio dice qué debe estar funcionando y un agente dentro
+del clúster lo <strong>copia</strong> (<em>pull</em>). Si alguien cambia
+algo a mano, lo detecta (<em>deriva</em>) y lo devuelve. Volver atrás es
+<code>git revert</code></td>
+<td>Un <em>pipeline</em> que despliega, pero al revés: el clúster va a
+buscar</td>
+</tr>
+<tr class="odd">
+<td><strong>Infraestructura como código</strong> (Terraform, OpenTofu,
+Pulumi)</td>
+<td>Servidores y redes descritos en archivos; el <em>pipeline</em>
+muestra el <strong>plan</strong> en la <em>pull request</em> y lo
+<strong>aplica</strong> al unir</td>
+<td>Un <code>requirements.txt</code> para la nube</td>
+</tr>
+<tr class="even">
+<td><strong>SBOM</strong> (SPDX, CycloneDX)</td>
+<td>La lista de todos los paquetes que lleva un artefacto. Cuando sale
+una vulnerabilidad nueva, dice en segundos a qué afecta</td>
+<td>Un <code>pip freeze</code> muy completo</td>
+</tr>
+<tr class="odd">
+<td><strong>Firma de artefactos</strong> (Sigstore, <code>cosign</code>)
+y <strong>SLSA</strong></td>
+<td>Firmar la imagen para demostrar que salió de tu <em>pipeline</em>;
+SLSA es una escala de niveles para que el proceso de construcción sea
+verificable</td>
+<td>La huella (<em>digest</em>), con firma</td>
+</tr>
+<tr class="even">
+<td><strong><code>pull_request_target</code></strong></td>
+<td>Un evento de Actions que se ejecuta <strong>con</strong> los
+secretos y permiso de escritura del repositorio. Si además descarga y
+ejecuta el código de la <em>pull request</em> de otra persona, le
+entrega las claves. Con el evento <code>pull_request</code> normal, las
+<em>pull requests</em> de <em>forks</em> no reciben secretos</td>
+<td>Lo contrario de «mínimo privilegio»</td>
+</tr>
+<tr class="odd">
+<td><strong>Política como código</strong> (OPA Gatekeeper, Kyverno)</td>
+<td>Reglas que se comprueban solas antes de desplegar: «ningún
+contenedor como administrador»</td>
+<td>Una puerta de calidad para la configuración</td>
+</tr>
+<tr class="even">
+<td><strong>Docker dentro de Docker</strong> (DinD)</td>
+<td>Construir imágenes dentro de un contenedor de CI; necesita modo
+privilegiado, por eso se usan constructores sin privilegios (Buildah,
+BuildKit sin <em>root</em>)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Un caso real que explica por qué todo esto importa: en marzo de 2025
+alguien movió las etiquetas de la acción
+<code>tj-actions/changed-files</code> a un código que copiaba los
+secretos en los registros (CVE-2025-30066); se cuenta en la <a
+href="teoria.html#github-a-fondo-roles-ramas-protegidas-dueños-del-código-y-flujos-con-cuidado">teoría</a>.
+Fuente de esta tabla: «CI/CD Pipeline Notes: 200 Interview Questions»,
+@codedsoul_05 (dic. 2026), contrastada con la documentación de cada
+proyecto.</p>
 <h2 id="7-estadística-para-modelos-lineales-vif-y-box-cox">7.
 Estadística para modelos lineales: VIF y Box-Cox</h2>
 <p><strong>Multicolinealidad.</strong> Si dos variables dicen casi lo

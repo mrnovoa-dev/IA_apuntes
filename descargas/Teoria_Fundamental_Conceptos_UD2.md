@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E202 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E203 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -7347,6 +7347,65 @@ def test_lista_vacia():
 
 Para empezar sin instalar nada, `assert` dentro del propio script ya sirve: `assert media([4, 6]) == 5`.
 
+#### Qué pruebas y cuántas: la pirámide de pruebas
+
+Un solo tipo de prueba no basta. Se combinan varios, de los más pequeños y rápidos a los más grandes y lentos. Ejemplos con la app de notas del instituto:
+
+| Tipo | Qué comprueba | Ejemplo | Tarda |
+|------|---------------|---------|-------|
+| **Unitaria** | Una función sola | `media([5, 7, 9]) == 7` | Milisegundos |
+| **De integración** | Dos piezas juntas | La función que guarda una nota y la base de datos SQLite | Segundos |
+| **De extremo a extremo** (*E2E*) | La app entera, como la usaría una persona | Entrar, poner un 7 a Brais y ver que sale en el boletín (Playwright, Cypress) | Minutos |
+| **De humo** (*smoke*) | Que la app arranca y responde, justo después de publicarla | Abrir la página principal y la API de notas | Segundos |
+| **De regresión** | Que lo que ya funcionaba sigue funcionando | Volver a pasar todas las pruebas tras cada cambio | Lo que sumen |
+
+La **pirámide de pruebas** dice en qué proporción: **muchas unitarias** en la base (baratas y precisas: si fallan, dicen dónde), menos de integración y **pocas de extremo a extremo** en la punta (lentas y frágiles: fallan por un botón que cambió de sitio). Y en ese orden se ejecutan: primero lo rápido (estilo con `ruff`, unitarias), para que el aviso llegue en minutos. Se llama **fallar pronto** (*fail fast*).
+
+**Las pruebas inestables.** Una prueba *inestable* (*flaky*) unas veces pasa y otras falla **sin que cambie el código**: depende de la hora, de la red, del orden de las pruebas o de un `sleep` corto. Pocas ya hacen daño:
+
+```python
+# Probabilidad de que la batería salga en rojo SIN que nadie haya roto nada
+fallo = 0.02                                   # cada prueba inestable falla el 2 % de las veces
+for inestables in [1, 5, 20]:
+    rojo = 1 - (1 - fallo) ** inestables
+    con_reintento = 1 - (1 - fallo ** 2) ** inestables   # solo falla si falla dos veces seguidas
+    print(f"{inestables:2d} inestables: rojo {rojo:5.1%} · con un reintento {con_reintento:5.2%}")
+#  1 inestables: rojo  2.0% · con un reintento 0.04%
+#  5 inestables: rojo  9.6% · con un reintento 0.20%
+# 20 inestables: rojo 33.2% · con un reintento 0.80%
+```
+
+Con 20, una de cada tres ejecuciones sale en rojo por nada, y el equipo deja de creerse el rojo. Reintentar lo tapa casi del todo, y por eso es peligroso: el fallo sigue ahí. Lo correcto es **apartar** la prueba (marcarla para que no bloquee), **arreglar la causa** y usar el reintento solo como parche corto.
+
+**La cobertura no dice si el código está bien.** La *cobertura* es el porcentaje de líneas que las pruebas **ejecutan**, no de las que **comprueban** bien. Este ejemplo llega al 100 % y tiene un error:
+
+```python
+# notas.py
+def aprobado(nota):
+    return nota > 5          # error: un 5 también aprueba
+
+# test_notas.py
+from notas import aprobado
+
+def test_aprueba():
+    assert aprobado(7)
+
+def test_suspende():
+    assert not aprobado(3)
+```
+
+```text
+$ coverage run --source=. -m pytest -q
+2 passed
+$ coverage report -m --include=notas.py
+Name       Stmts   Miss  Cover   Missing
+notas.py       2      0   100%
+$ python -c "from notas import aprobado; print(aprobado(5))"
+False
+```
+
+(Ejecutado con `coverage` 7.18 y `pytest` 9.1.) Faltaba la prueba del **caso límite**, el 5. Una cobertura baja avisa de código sin probar; una alta no garantiza nada. Por eso exigir «cobertura ≥ 80 %» como única puerta invita a escribir pruebas que ejecutan sin comprobar.
+
 #### Bases de datos con `sqlite3` (incluido en Python)
 
 SQLite guarda una base de datos completa en **un solo archivo**. Es ideal para el Laboratorio 1 (sistema de gestión, sesiones 47–52).
@@ -9004,6 +9063,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *7 Projects To Create If You Really Want To Learn AI* (@okaashish; guía de 26 págs. y carrusel de 9 láminas) | Casi nada nuevo en conceptos (RAG, agentes, MCP, ajuste del contexto y sobreajuste ya estaban). Añadido en 14.19 «Siete proyectos para aprender IA haciendo»: tabla de versión de aula sin cuentas comerciales ni datos personales; estilo medido con Python, tamaño de trozo y cita de página en RAG (TF‑IDF), épocas, prueba de 27 imágenes y clase «nada» (scikit‑learn), condición `SKIP` frágil en un flujo de correo, presupuesto de tiempo de un asistente de voz (figura propia `voz_presupuesto.png`) y la prueba a ciegas de 3 + 3. Todo el código ejecutado; Teachable Machine, n8n, ElevenLabs y Claude Code no se probaron aquí. Ejercicio E200 | 14.19 y E200 |
 | *MLOps Complete Notes* (@codedsoul_05; 42 páginas en PDF, estilo cuaderno) | Casi todo el vocabulario ya estaba en 13.7 (despliegue, Docker, CI/CD, nube, deriva, MLflow y DVC en una frase). Añadido en 13.7 «MLOps con herramientas»: tabla pregunta-herramienta, huella de datos, alias y campeón-retador, sesgo entre entrenamiento y servicio, PSI y KS con muchos datos, sombra, canario y A/B, riesgo de cargar `.joblib` ajenos y el `selector` de Kubernetes. Código ejecutado con NumPy, SciPy y scikit-learn; MLflow, DVC, Evidently, Great Expectations y Kubernetes no se pudieron ejecutar aquí. Errores de la fuente (nombre del modelo, etapas obsoletas, API antigua, manifiesto incompleto) en el ejercicio E201 | 13.7 y E201 |
 | *9 láminas de algoritmos de ML* (@codingknowledge; infografías de regresión lineal a gradient boosting; contenido de apariencia generada con IA) | Casi todo ya estaba en [Algoritmos](algoritmos.html). Se añadió la sección 10.6 con seis matices y el ejercicio E202 | 10.6 · E202 |
+| *CI/CD Pipeline Notes: 200 Interview Questions* (@codedsoul_05; 20 láminas en capturas, estilo cuaderno) | Casi todo ya estaba en 14.19 (Docker, GitHub Actions, matriz, caché, secretos, OIDC, fijar acciones a un *commit*) y en 13.7 (canario, sombra, A/B). Añadido: la pirámide de pruebas, las pruebas inestables y la cobertura; y «Del push a producción» (artefacto único, etiqueta frente a huella, clave de caché, cuatro estrategias de despliegue con figura propia, interruptores de función, vuelta atrás y métricas DORA), con el caso real de `tj-actions` (marzo de 2025). GitLab CI, Jenkins, Kubernetes, GitOps y la cadena de suministro, en Ampliación. Diez respuestas revisadas en E203 | 14.11 «Qué pruebas y cuántas»; 14.19 «Del push a producción»; Ampliación 6; ejercicio E203 |
 | [DashAI](https://www.dash-ai.com/) (Universidad de Chile; web, [repositorio](https://github.com/DashAISoftware/dashAI) y [documentación](https://docs.dash-ai.com/es/discover/overview), consultados el 20-12-2026) | Aplicación libre (MIT) para hacer ML sin programar. Añadido en 14.4 «Lo mismo sin programar: DashAI»: qué trae (recuento de componentes de la versión 0.11.0, instalada aquí), cada botón con su línea de scikit‑learn, línea base con datos inventados (código ejecutado) y avisos para instalarla en el aula (7,4 GB con pip; modelos generativos aparte). Solo se arrancó y se leyó su lista de componentes: no se entrenó ningún modelo con la interfaz | 14.4 |
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
@@ -11505,7 +11565,7 @@ print(subprocess.run(["bash", "-c", 'echo "Título: $TITULO"'], env={"TITULO": t
 # Título: Arreglo"; echo "AQUÍ SE EJECUTA OTRA ORDEN"; echo "
 ```
 
-*Acciones de otros.* `uses: autor/accion@v6` apunta a una etiqueta que su autor puede mover. Fijarla a un **código de *commit*** (los 40 caracteres) garantiza que se ejecuta siempre lo mismo; es lo que hace la propia documentación de GitHub en sus ejemplos de despliegue. Lo mejor para un instituto: usar acciones de `actions/` o de empresas conocidas y revisarlas antes de actualizar.
+*Acciones de otros.* `uses: autor/accion@v6` apunta a una etiqueta que su autor puede mover. Fijarla a un **código de *commit*** (los 40 caracteres) garantiza que se ejecuta siempre lo mismo; es lo que hace la propia documentación de GitHub en sus ejemplos de despliegue. No es un miedo teórico: en marzo de 2025 alguien movió las etiquetas de la acción `tj-actions/changed-files`, usada en miles de repositorios, a un código que copiaba los secretos en los registros de cada ejecución (CVE-2025-30066). Quien la tenía fijada a un *commit* anterior no se vio afectado. Lo mejor para un instituto: usar acciones de `actions/` o de empresas conocidas y revisarlas antes de actualizar.
 
 **Claves que se escapan.** Un token personal (*PAT*) metido en la dirección de un `git clone` queda escrito, en claro, en el archivo `.git/config` del repositorio (y en el historial de la terminal). Probado con un repositorio de prueba y un token falso:
 
@@ -11556,6 +11616,140 @@ print("sin cabecera:", valido(cuerpo, None, secreto))                          #
 Comparar con `hmac.compare_digest` y no con `==` evita que el tiempo de respuesta delate cuántos caracteres coinciden.
 
 **Una web gratis con GitHub Pages.** Un repositorio puede publicarse como página web en `https://usuario.github.io/repositorio/`. Esta misma web del curso se publica así. (No se ha probado aquí la configuración de Pages.)
+
+#### Del push a producción: construir una vez, desplegar con cuidado y medir
+
+Las secciones anteriores llegan hasta «las pruebas pasan». Un *pipeline* de CI/CD sigue: **empaqueta**, lo prueba en un entorno de **preproducción** (*staging*, una copia lo más parecida posible a la real) y lo **publica**. Continuous **Delivery** deja la última puerta a una persona, que aprueba; continuous **Deployment** publica solo si todo pasa. Cinco ideas, cada una con su prueba.
+
+**1. Construir una vez y promover lo mismo.** El resultado de construir (una imagen de Docker, un instalador) es un **artefacto**. Se construye **una vez** y ese mismo artefacto pasa de pruebas a preproducción y a producción. Si se reconstruye en cada paso, lo que se publica no es exactamente lo que se probó. Para saber qué artefacto es, no basta su nombre: una **etiqueta** (`app:latest`, `app:3f9c2a1`) es un cartel que se puede mover; la **huella** (*digest*, `sha256:…`) se calcula con el contenido y no cambia nunca.
+
+```python
+import hashlib
+
+def digest(contenido):                       # la huella de una imagen: depende solo de su contenido
+    return "sha256:" + hashlib.sha256(contenido).hexdigest()[:12]
+
+registro = {}                                # etiqueta → huella, como en un registro de imágenes
+def subir(etiqueta, contenido):
+    registro[etiqueta] = digest(contenido)
+
+subir("app:3f9c2a1", b"version del lunes")
+subir("app:latest", b"version del lunes")
+ayer = registro["app:3f9c2a1"]
+subir("app:latest", b"version del martes")    # latest se mueve sola
+subir("app:3f9c2a1", b"reconstruida el martes")  # ...y una etiqueta con el SHA también se puede pisar
+print("latest     →", registro["app:latest"])
+print("3f9c2a1    →", registro["app:3f9c2a1"], "(antes", ayer + ")")
+print("la huella del lunes sigue siendo", digest(b"version del lunes"))
+# latest     → sha256:2045728a77ed
+# 3f9c2a1    → sha256:7b55054c1da4 (antes sha256:dd80346b16c3)
+# la huella del lunes sigue siendo sha256:dd80346b16c3
+```
+
+Por eso no se despliega `latest` (no se sabe qué código hay ni a qué volver) y, para lo crítico, se despliega por huella (`app@sha256:…`). Las versiones para personas siguen el **versionado semántico** `MAYOR.MENOR.PARCHE`: se sube el parche al arreglar un error, el menor al añadir algo compatible y el mayor al romper algo (`2.4.1 → 2.5.0 → 3.0.0`; su orden, en [«Versiones y etiquetas»](#github-a-fondo-roles-ramas-protegidas-dueños-del-código-y-flujos-con-cuidado)).
+
+**2. La clave de la caché.** La caché guarda las bibliotecas descargadas para la próxima ejecución. Hay que saber cuándo vale: se usa como **clave** la huella del archivo de dependencias. Si el archivo no cambia, se reutiliza; si cambia una sola versión, se descarga de nuevo.
+
+```python
+import hashlib
+
+def clave_cache(lockfile, so="Linux", python="3.12"):
+    h = hashlib.sha256(lockfile.encode()).hexdigest()[:10]
+    return f"pip-{so}-{python}-{h}"
+
+lunes  = "pandas==2.3.3\nscikit-learn==1.7.2\n"
+martes = "pandas==2.3.3\nscikit-learn==1.8.0\n"     # se actualiza una biblioteca
+print(clave_cache(lunes))
+print(clave_cache(lunes))                            # mismo archivo → misma clave → se reutiliza
+print(clave_cache(martes))                           # archivo distinto → clave nueva → se descarga
+# pip-Linux-3.12-7ceb2924eb
+# pip-Linux-3.12-7ceb2924eb
+# pip-Linux-3.12-0cbbedf2be
+```
+
+Es lo que hace `actions/cache` con `hashFiles('requirements.txt')`. Con una clave fija (`pip-cache`) se reutilizarían bibliotecas viejas aunque el archivo cambiase.
+
+**3. Pasar a la versión nueva sin apagar nada.** Hay cuatro formas habituales:
+
+![Cuatro gráficas del porcentaje de usuarios en la versión nueva a lo largo del tiempo. Recrear: de 0 a 100 % con un hueco sin servicio en medio. Gradual: sube en rampa. Azul-verde: salta de 0 a 100 % de golpe. Canario: sube por escalones de 5, 25, 50 y 100 %, con pausas para mirar los errores.](assets/img/cicd_estrategias.png)
+
+| Estrategia | Cómo | Para volver atrás | Coste |
+|------------|------|-------------------|-------|
+| **Recrear** | Se para la versión vieja y se arranca la nueva | Repetir al revés | Hay un rato sin servicio |
+| **Gradual** (*rolling*) | Se cambian las copias del servidor de pocas en pocas | Otra actualización gradual | Durante un rato conviven las dos versiones |
+| **Azul-verde** | Dos entornos completos; un interruptor pasa todo el tráfico al nuevo | Volver a mover el interruptor: segundos | El doble de servidores mientras dura |
+| **Canario** | Una parte pequeña de usuarios primero (1 %, 5 %…) y se sube si las métricas van bien | Mandar el 0 % a la nueva | Hacen falta buenas métricas |
+
+El canario, la versión en **sombra** y la prueba **A/B** ya salieron con los modelos en [MLOps con herramientas](#mlops-con-herramientas-del-experimento-al-modelo-en-producción). Ojo con la sombra: la respuesta de la versión nueva se tira, pero lo que **hace** (escribir en la base de datos, mandar un correo, cobrar) ocurre de verdad, y dos veces si nadie lo impide.
+
+**Desplegar no es lanzar.** Con un **interruptor de función** (*feature flag*) el código nuevo llega a producción apagado y se enciende después, para unos pocos o para todos, sin volver a desplegar. Lo importante es que cada persona caiga **siempre del mismo lado**; si no, vería la función aparecer y desaparecer:
+
+```python
+import hashlib
+
+def ve_lo_nuevo(usuario, funcion, porcentaje):
+    """Interruptor de función: el mismo usuario cae siempre del mismo lado."""
+    n = int(hashlib.sha256(f"{funcion}:{usuario}".encode()).hexdigest(), 16) % 100
+    return n < porcentaje
+
+alumnado = [f"alumno{i:04d}" for i in range(2000)]
+for pct in [0, 10, 50, 100]:
+    print(f"{pct:3d} % → {sum(ve_lo_nuevo(a, 'buscador', pct) for a in alumnado):4d} de 2000")
+print(ve_lo_nuevo("uxia", "buscador", 10), ve_lo_nuevo("uxia", "buscador", 10), ve_lo_nuevo("uxia", "buscador", 50))
+#   0 % →    0 de 2000
+#  10 % →  207 de 2000
+#  50 % → 1005 de 2000
+# 100 % → 2000 de 2000
+# False False True
+```
+
+Al subir del 10 al 50 %, quien ya la veía la sigue viendo (si `n < 10`, también `n < 50`). Con `random.random() < 0.10` en cada visita no pasaría.
+
+**4. Cuando sale mal.** **Volver atrás** (*rollback*) es desplegar otra vez el artefacto anterior, que sigue guardado: por eso se conservan y se despliegan por huella. **Arreglar hacia delante** (*roll forward*) es publicar enseguida una corrección; un arreglo urgente fuera del calendario normal es un **parche en caliente** (*hotfix*), y pasa por el mismo *pipeline*. Las bases de datos complican volver atrás: si la versión nueva borra una columna, la vieja ya no funciona. Se hace en dos tiempos, **ampliar y recoger**: primero se añade la columna nueva, se despliega el código que la usa y, más adelante, se quita la vieja.
+
+**5. Medir cómo entrega un equipo: las métricas DORA.** El grupo de investigación DORA usa cinco medidas. Tres miden la **velocidad**: con qué **frecuencia** se despliega, cuánto **tarda un cambio** desde el *commit* hasta producción y cuánto se tarda en **recuperarse** de un despliegue fallido (antes se llamaba *MTTR*; se rebautizó en 2023). Dos miden la **estabilidad**: la **tasa de fallos** de cambio y la **tasa de retrabajo** (despliegues no planificados para arreglar otro; se añadió en 2024). Con el registro inventado de la app de la biblioteca:
+
+```python
+from datetime import datetime as dt
+from statistics import median
+
+# Despliegues inventados de la app de la biblioteca del instituto, en noviembre
+# (commit = cuándo se escribió el cambio · despliegue = cuándo llegó a producción)
+despliegues = [
+    # commit            despliegue          ¿falló?  arreglado            ¿era un parche no planificado?
+    ("2026-11-02 09:10", "2026-11-02 12:40", False, None,               False),
+    ("2026-11-04 16:00", "2026-11-05 10:15", True,  "2026-11-05 11:05", False),
+    ("2026-11-05 10:50", "2026-11-05 11:05", False, None,               True),
+    ("2026-11-09 11:30", "2026-11-09 13:00", False, None,               False),
+    ("2026-11-12 08:45", "2026-11-13 09:30", False, None,               False),
+    ("2026-11-16 12:00", "2026-11-16 17:20", True,  "2026-11-17 09:20", False),
+    ("2026-11-17 08:30", "2026-11-17 09:20", False, None,               True),
+    ("2026-11-19 10:00", "2026-11-19 11:10", False, None,               False),
+    ("2026-11-23 09:00", "2026-11-23 10:30", False, None,               False),
+    ("2026-11-26 15:15", "2026-11-27 08:50", False, None,               False),
+]
+f = lambda s: dt.strptime(s, "%Y-%m-%d %H:%M")
+n = len(despliegues)
+horas = lambda a, b: (f(b) - f(a)).total_seconds() / 3600
+
+print(f"frecuencia de despliegue: {n} en noviembre, unos {n / 30 * 7:.1f} por semana")
+print(f"tiempo de espera de un cambio (mediana): {median(horas(c, d) for c, d, *_ in despliegues):.1f} h")
+fallos = [x for x in despliegues if x[2]]
+print(f"tasa de fallos de cambio: {len(fallos)}/{n} = {len(fallos) / n:.0%}")
+print("recuperación de cada fallo:", [f"{horas(d, r):.1f} h" for _, d, _, r, _ in fallos])
+print(f"tasa de retrabajo: {sum(x[4] for x in despliegues)}/{n} = {sum(x[4] for x in despliegues) / n:.0%}")
+# frecuencia de despliegue: 10 en noviembre, unos 2.3 por semana
+# tiempo de espera de un cambio (mediana): 2.5 h
+# tasa de fallos de cambio: 2/10 = 20%
+# recuperación de cada fallo: ['0.8 h', '16.0 h']
+# tasa de retrabajo: 2/10 = 20%
+```
+
+Dos avisos. Con diez despliegues, un fallo más o menos mueve la tasa 10 puntos; y el segundo fallo tardó 16 horas porque pasó la noche: la media (8,4 h) no cuenta la historia. Y estas medidas sirven para que un equipo **mejore**, no para comparar equipos ni ponerles nota: en cuanto una medida se convierte en objetivo, se aprende a maquillarla (desplegar cambios vacíos sube la frecuencia).
+
+**Rapidez.** Un objetivo clásico es que todo el *pipeline* tarde **unos 10 minutos**. Si tarda una hora, la gente junta muchos cambios en uno para no esperar, y se pierde la ventaja de los cambios pequeños. Para acelerarlo: caché, trabajos **en paralelo**, probar solo lo que cambió (en repositorios grandes) y fallar pronto. Herramientas de otras empresas (GitLab CI, Jenkins), Kubernetes, GitOps y la seguridad de la cadena de suministro (SBOM, firmas) están en [Ampliación](ampliacion.html#cicd-a-escala-otras-herramientas-kubernetes-y-gitops).
+
+Se practica en el [ejercicio E203](ejercicios.html#e203--diez-respuestas-de-entrevista-sobre-cicd-).
 
 #### Siete proyectos para aprender IA haciendo: qué enseña cada uno y cómo llevarlo a clase
 

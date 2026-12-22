@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E200 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E201 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -4549,7 +4549,7 @@ Estos conceptos no se programan en el curso, pero conviene conocerlos para enten
 | **Monitorización y deriva** (*drift*) | Los datos del mundo cambian (nuevos clientes, nuevas costumbres) y el modelo empeora sin avisar: hay que vigilar sus predicciones y reentrenarlo. Si cambian las **entradas** es deriva de datos; si cambia la **relación** entre entradas y respuesta correcta (un fraude con trucos nuevos), deriva de concepto |
 | **Versionado** (MLflow, DVC) | Guardar qué datos, qué código y qué parámetros produjeron cada versión del modelo |
 | **Seguridad** | Claves de acceso, límite de peticiones, no guardar contraseñas en el código y validar siempre la entrada |
-| **MLOps** | Todo lo anterior junto: DevOps aplicado al aprendizaje automático |
+| **MLOps** | Todo lo anterior junto: DevOps aplicado al aprendizaje automático ([con herramientas y código](#mlops-con-herramientas-del-experimento-al-modelo-en-producción)) |
 
 > **Conexión con la ética** (UD1, UD5): un modelo desplegado toma decisiones sobre personas reales. La **deriva** puede volverlo injusto con el tiempo aunque al principio funcionase bien. Por eso se vigila y se documenta.
 
@@ -4561,7 +4561,184 @@ Estos conceptos no se programan en el curso, pero conviene conocerlos para enten
 - [ ] `requirements.txt` con versiones; sin contraseñas ni datos personales en el repositorio.
 - [ ] La app explica qué hace el modelo, su precisión y sus límites.
 
-> Ejemplos de 13.7 comprobados (entrenar, guardar, cargar, predecir y los dos tests). Streamlit y FastAPI no se pudieron ejecutar en el entorno de prueba: ejecútalos en local o en Colab tras `pip install streamlit fastapi uvicorn`.
+#### MLOps con herramientas: del experimento al modelo en producción
+
+**MLOps** no es un programa: es poder contestar tres preguntas sobre un modelo que ya está funcionando. *¿Con qué datos, código y parámetros se hizo? ¿Quién lo cambió y cuándo? ¿Qué pasa cuando deja de funcionar?* Cada pregunta tiene una herramienta habitual. Ninguna se instala en el curso; lo que sí se puede hacer es entender la idea con unas pocas líneas de Python.
+
+| Pregunta | Herramienta habitual | Idea |
+|----------|----------------------|------|
+| ¿Con qué datos se entrenó? | **DVC** | Git guarda un archivo pequeño con la huella de los datos y los datos van a un almacén aparte |
+| ¿Con qué parámetros y qué resultado dio? | **MLflow** (seguimiento) | Cada ejecución queda registrada con sus parámetros, métricas y archivos |
+| ¿Qué versión es la que está en producción? | Registro de modelos (**MLflow**) | Cada versión tiene un número y un **alias** (por ejemplo `champion`) que apunta a una de ellas |
+| ¿Los datos de hoy valen? | **Great Expectations** y comprobaciones propias | Reglas sobre la tabla (sin nulos, rangos posibles) antes de entrenar o predecir |
+| ¿Se usan las mismas variables al entrenar y al servir? | Almacén de variables (**Feast**) | Una sola definición de cada variable para los dos momentos |
+| ¿Quién lo ejecuta cada noche? | Orquestadores (**Airflow**, **Kubeflow**) | Tareas encadenadas, con reintentos y aviso si fallan |
+| ¿Se publica con cuidado? | Despliegue en sombra, canario, A/B | La versión nueva recibe poco tráfico, o solo copias, antes de sustituir a la vieja |
+| ¿Se estropea con el tiempo? | **Evidently** y paneles propios | Comparar los datos de hoy con los de entrenamiento |
+| ¿Se reentrena solo? | Entrenamiento continuo (*continuous training*) | Si la vigilancia salta, un flujo reentrena, evalúa y propone la versión nueva |
+
+Estas herramientas no se ejecutaron aquí (no están instaladas). Lo que sigue **sí** se ejecutó, con NumPy, SciPy y scikit-learn.
+
+**1. Los datos tienen huella.** DVC no guarda el CSV en Git: guarda un puntero con la huella del contenido. Si cambia un dato, cambia la huella, aunque el tamaño sea el mismo, así que el tamaño no sirve para comparar versiones.
+
+```python
+import hashlib
+
+def huella(texto):
+    return hashlib.md5(texto.encode()).hexdigest()
+
+v1 = "id,gasto\n1,10\n2,20\n3,30\n"
+v2 = "id,gasto\n1,10\n2,20\n3,31\n"          # un solo dato cambiado
+print(huella(v1)[:8], huella(v2)[:8], len(v1), len(v2))
+# e1701aea 913baca2 24 24
+```
+
+**2. Campeón y retador.** El alias es un puntero que se mueve de una versión a otra: así se promueve o se vuelve atrás sin tocar el código de la app. El modelo en uso es el *campeón* (`champion`); el nuevo es el *retador*. Para sustituirlo, el retador debe ganar **sobre los mismos datos de prueba** y con un margen que no sea ruido. Dos modelos igual de buenos, probados cada uno con 500 casos distintos, se separan un punto o más a favor del retador el 32,8 % de las veces. El nombre del modelo es un texto: con una errata, el registro no lo encuentra.
+
+```python
+import numpy as np
+
+registro = {"churn-model": {"exactitud": {1: 0.90, 2: 0.91}, "alias": {"champion": 1}}}
+
+def promover(nombre, version, margen=0.02):
+    r = registro[nombre]
+    campeon = r["alias"]["champion"]
+    if r["exactitud"][version] - r["exactitud"][campeon] >= margen:
+        r["alias"]["champion"] = version
+    return r["alias"]["champion"]
+
+print(promover("churn-model", 2))            # champion actual tras el intento
+
+try:
+    registro["churnmodel"]                   # nombre con errata
+except KeyError as e:
+    print("KeyError", e)
+
+# Dos modelos IGUAL de buenos, cada uno probado con 500 casos distintos
+rng = np.random.default_rng(0)
+campeon = rng.binomial(500, 0.90, 4000) / 500
+retador = rng.binomial(500, 0.90, 4000) / 500
+print(round(float(np.mean(retador - campeon >= 0.01)), 3))
+# 1
+# KeyError 'churnmodel'
+# 0.328
+```
+
+**3. Sesgo entre entrenamiento y servicio.** Es el fallo más callado: la variable «compras en los últimos 30 días» se calcula con `< 30` al entrenar y con `<= 30` en la app. Nadie ve un error, pero el modelo recibe otra variable.
+
+```python
+import numpy as np
+
+dias = np.array([0, 5, 10, 29, 30, 31, 45])   # días desde cada compra hasta hoy
+print(int((dias < 30).sum()), int((dias <= 30).sum()))
+# 4 5
+```
+
+La solución es **una sola función** para los dos momentos (eso es lo que ofrece un almacén de variables) y comparar la distribución de cada variable en producción con la de entrenamiento.
+
+**4. Medir la deriva.** El índice de estabilidad de la población (**PSI**) compara cuánta gente cae en cada tramo ahora y antes: cuanto mayor, más distinta es la distribución. Por convención, menos de 0,1 se lee como estable, entre 0,1 y 0,25 como cambio moderado y más de 0,25 como cambio grande. No es una ley: son umbrales de uso habitual. Que cambien las entradas no implica que el modelo falle, y que no cambien no implica que acierte.
+
+```python
+def psi(ref, act, cortes=10):
+    bordes = np.quantile(ref, np.linspace(0, 1, cortes + 1))
+    bordes[0], bordes[-1] = -np.inf, np.inf
+    r = np.histogram(ref, bordes)[0] / len(ref)
+    a = np.histogram(act, bordes)[0] / len(act)
+    r, a = np.clip(r, 1e-6, None), np.clip(a, 1e-6, None)
+    return float(((a - r) * np.log(a / r)).sum())
+
+rng = np.random.default_rng(1)
+X = rng.normal(0, 1, (5000, 2));  y = (X[:, 0] > 0).astype(int)
+modelo = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X, y)
+
+Xd = rng.normal(0, 1, (5000, 2)); Xd[:, 0] += 0.8          # cambian las entradas
+yd = (Xd[:, 0] > 0).astype(int)                            # la regla sigue igual
+Xc = rng.normal(0, 1, (5000, 2))                           # entradas iguales
+yc = (Xc[:, 0] <= 0).astype(int)                           # la regla se invierte
+print("datos   ", round(psi(X[:, 0], Xd[:, 0]), 2), round(modelo.score(Xd, yd), 2))
+print("concepto", round(psi(X[:, 0], Xc[:, 0]), 2), round(modelo.score(Xc, yc), 2))
+# datos    0.62 1.0
+# concepto 0.0 0.0
+```
+
+En la deriva de datos el PSI es alto y el árbol sigue acertando, porque la regla no ha cambiado. En la de concepto el PSI es 0 y acierta cero de cada cero: la entrada es igual, pero ahora la respuesta correcta es la contraria. Por eso se vigila **también** la métrica real, cuando llegan las etiquetas.
+
+**5. Cuidado con los contrastes con muchos datos.** Con 200 000 casos, el test de Kolmogórov-Smirnov detecta cualquier diferencia, también las que no importan. Un desplazamiento de 0,02 desviaciones da un valor *p* minúsculo y un PSI casi nulo.
+
+```python
+def psi(ref, act, cortes=10):
+    bordes = np.quantile(ref, np.linspace(0, 1, cortes + 1))
+    bordes[0], bordes[-1] = -np.inf, np.inf
+    r = np.histogram(ref, bordes)[0] / len(ref)
+    a = np.histogram(act, bordes)[0] / len(act)
+    r, a = np.clip(r, 1e-6, None), np.clip(a, 1e-6, None)
+    return float(((a - r) * np.log(a / r)).sum())
+
+rng = np.random.default_rng(2)
+ref = rng.normal(0.00, 1, 200_000)
+act = rng.normal(0.02, 1, 200_000)           # un desplazamiento de 0,02 desviaciones
+ks = stats.ks_2samp(ref, act)
+print(f"p = {ks.pvalue:.0e}  D = {ks.statistic:.4f}  PSI = {psi(ref, act):.4f}")
+# p = 1e-10  D = 0.0108  PSI = 0.0008
+```
+
+Una alerta útil mira el **tamaño** de la diferencia (`D`, PSI) y no solo si es «significativa».
+
+**6. Canario, sombra y A/B.** En **sombra**, la versión nueva recibe copias del tráfico y su respuesta no se usa. En **canario**, atiende de verdad a una parte pequeña de usuarios. En **A/B**, se reparte para comparar resultados. El reparto debe ser **por usuario**: si se sortea en cada petición, el mismo usuario ve las dos versiones.
+
+```python
+def nueva_version(usuario, porcentaje=5):
+    h = int(hashlib.sha256(str(usuario).encode()).hexdigest(), 16)
+    return h % 100 < porcentaje
+
+# Un usuario hace 20 peticiones. Con sorteo en cada petición, ¿cuántos ven las dos versiones?
+rng = np.random.default_rng(3)
+mezcla = np.mean([0 < (rng.random(20) < 0.05).sum() < 20 for _ in range(20_000)])
+print(round(float(mezcla), 2))
+print(sum(nueva_version(u) for u in range(100_000)) / 1000, nueva_version(7) == nueva_version(7))
+# 0.64
+# 5.062 True
+```
+
+Con 20 peticiones por usuario y un sorteo del 5 %, el 64 % de los usuarios ven las dos versiones. Con la huella del identificador, cada usuario ve siempre la misma y el reparto sale en torno al 5 %.
+
+**7. Un archivo de modelo es código.** `joblib` guarda con el formato `pickle` de Python, y cargarlo puede ejecutar lo que el autor quiera. Se cargan solo archivos propios o de una fuente de confianza; para compartir, hay formatos que guardan solo números (como ONNX o los pesos de las librerías de redes). Aparte, el archivo exige la misma versión de scikit-learn: por eso se guarda con `requirements.txt` y versiones fijas.
+
+```python
+class Trampa:
+    def __reduce__(self):                      # lo que debe ejecutarse al cargar
+        return (print, ("esto se ejecuta al cargar el archivo",))
+
+ruta = os.path.join(tempfile.mkdtemp(), "modelo.joblib")
+joblib.dump(Trampa(), ruta)
+print("guardado")
+joblib.load(ruta)
+# guardado
+# esto se ejecuta al cargar el archivo
+```
+
+**8. Kubernetes.** Un `Deployment` (`apps/v1`) necesita `spec.selector`, y sus etiquetas deben coincidir con las de la plantilla. Un manifiesto «corto» sin él lo rechaza el servidor. El comprobador de abajo solo ilustra la regla y no sustituye a `kubectl` (no ejecutado aquí).
+
+```python
+def faltan(manifiesto):
+    spec = manifiesto["spec"]
+    etiquetas = spec["template"]["metadata"]["labels"]
+    if "selector" not in spec:
+        return ["spec.selector"]
+    ok = all(etiquetas.get(k) == v for k, v in spec["selector"]["matchLabels"].items())
+    return [] if ok else ["las etiquetas no coinciden"]
+
+corto = yaml.safe_load("spec:\n  replicas: 3\n  template:\n    metadata:\n      labels: {app: churn}\n")
+bien = yaml.safe_load("spec:\n  selector: {matchLabels: {app: churn}}\n  template:\n    metadata:\n      labels: {app: churn}\n")
+print(faltan(corto), faltan(bien))
+# ['spec.selector'] []
+```
+
+**Qué cambia con el tiempo (comprobado en la documentación en diciembre de 2026, no ejecutado aquí).** MLflow sustituyó las etapas del registro (*Staging*, *Production*) por **alias** y etiquetas desde la versión 2.9. En Great Expectations 1.0 desapareció `from_pandas`: se trabaja con un contexto y un *validator*. Evidently renovó su API: mira la documentación de la versión que instales. Todo esto caduca: los ejemplos de un tutorial de hace un año suelen fallar.
+
+**LLMOps** es lo mismo con otras piezas: versionar los *prompts*, evaluar las respuestas con un conjunto fijo antes de cada cambio y vigilar el coste y las alucinaciones. Se ve en [14.19](#1419-de-prototipo-a-aplicación-herramientas-de-ingeniería-de-ia).
+
+> Ejemplos de 13.7 comprobados (entrenar, guardar, cargar, predecir, los dos tests y los ocho fragmentos de MLOps). Streamlit y FastAPI no se pudieron ejecutar en el entorno de prueba: ejecútalos en local o en Colab tras `pip install streamlit fastapi uvicorn`.
 
 ### 13.8 Infraestructura como código: Terraform
 
@@ -8792,6 +8969,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *Pandas in 30 Days: the 2027 plan for data analysts* (@thedataguy16; 12 láminas en capturas; plan de 30 días con una tabla de pedidos con trampas a propósito) | Casi todo ya estaba (filtros, `groupby`, `merge`, `pivot_table`, fechas, `cut`, `pct_change`, `crosstab`, `shift`). Añadido en 7.3: huecos que no avisan (`value_counts` y `groupby` con `dropna=False`, `sum` con `min_count`, `count` frente a `size`), `as_index=False`, el mejor de cada grupo con `sort_values` y `head(1)`, `keep` de `drop_duplicates`, empates de `rank` con `dense` y dos filas en la tabla de errores (`rename` con errata). Código de los 30 días ejecutado en Pandas 3: una errata (`revene`) y un recuento de 12 filas en vez de 11. Ejercicio E198 | 7.3 y E198 |
 | *Neural Networks – 150 Interview Questions & Answers* (@techyy_bandaa; 16 láminas en capturas; la propia publicación indica «Contenido de IA») | Casi todo ya estaba (neurona, activaciones, propagación, pérdidas, retropropagación, optimizadores, inicialización, *dropout*, normalización, CNN, RNN, atención, GAN, Keras y despliegue). Añadido en 14.7: correlación cruzada frente a convolución, equivarianza frente a invarianza y *pooling* (con código), el debate sobre el *internal covariate shift*, Keras 3 multi-backend y la PyTorch Foundation, redes siamesas, poda, y deriva de datos frente a deriva de concepto. Código de las diez afirmaciones y del ejemplo de correlación ejecutado con NumPy; Keras no se pudo ejecutar aquí. Ejercicio E199 | 14.7, 14.8 y E199 |
 | *7 Projects To Create If You Really Want To Learn AI* (@okaashish; guía de 26 págs. y carrusel de 9 láminas) | Casi nada nuevo en conceptos (RAG, agentes, MCP, ajuste del contexto y sobreajuste ya estaban). Añadido en 14.19 «Siete proyectos para aprender IA haciendo»: tabla de versión de aula sin cuentas comerciales ni datos personales; estilo medido con Python, tamaño de trozo y cita de página en RAG (TF‑IDF), épocas, prueba de 27 imágenes y clase «nada» (scikit‑learn), condición `SKIP` frágil en un flujo de correo, presupuesto de tiempo de un asistente de voz (figura propia `voz_presupuesto.png`) y la prueba a ciegas de 3 + 3. Todo el código ejecutado; Teachable Machine, n8n, ElevenLabs y Claude Code no se probaron aquí. Ejercicio E200 | 14.19 y E200 |
+| *MLOps Complete Notes* (@codedsoul_05; 42 páginas en PDF, estilo cuaderno) | Casi todo el vocabulario ya estaba en 13.7 (despliegue, Docker, CI/CD, nube, deriva, MLflow y DVC en una frase). Añadido en 13.7 «MLOps con herramientas»: tabla pregunta-herramienta, huella de datos, alias y campeón-retador, sesgo entre entrenamiento y servicio, PSI y KS con muchos datos, sombra, canario y A/B, riesgo de cargar `.joblib` ajenos y el `selector` de Kubernetes. Código ejecutado con NumPy, SciPy y scikit-learn; MLflow, DVC, Evidently, Great Expectations y Kubernetes no se pudieron ejecutar aquí. Errores de la fuente (nombre del modelo, etapas obsoletas, API antigua, manifiesto incompleto) en el ejercicio E201 | 13.7 y E201 |
 | [DashAI](https://www.dash-ai.com/) (Universidad de Chile; web, [repositorio](https://github.com/DashAISoftware/dashAI) y [documentación](https://docs.dash-ai.com/es/discover/overview), consultados el 20-12-2026) | Aplicación libre (MIT) para hacer ML sin programar. Añadido en 14.4 «Lo mismo sin programar: DashAI»: qué trae (recuento de componentes de la versión 0.11.0, instalada aquí), cada botón con su línea de scikit‑learn, línea base con datos inventados (código ejecutado) y avisos para instalarla en el aula (7,4 GB con pip; modelos generativos aparte). Solo se arrancó y se leyó su lista de componentes: no se entrenó ningún modelo con la interfaz | 14.4 |
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |

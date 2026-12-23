@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E204 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E205 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -6427,6 +6427,34 @@ print("ruido marcado como anomalía:", (raras > umbral).mean())          # 1.0: 
 
 **GAN (red generativa antagónica).** Dos redes compiten: el **generador** convierte ruido en falsificaciones y el **discriminador** intenta distinguirlas de los datos reales. El generador nunca ve las imágenes reales: aprende solo del error del discriminador. Producen imágenes muy nítidas, pero el entrenamiento es inestable (a veces el generador se queda haciendo siempre lo mismo, el «colapso de modos»). Hoy los generadores de imágenes usan sobre todo **difusión**, más estable. Las GAN están detrás de muchos *deepfakes*: [UD3, impacto social](ud3-vision.html).
 
+#### Familias de modelos generativos: qué aprende cada una
+
+Un modelo **discriminativo** aprende a contestar «dado esto, ¿qué etiqueta le toca?» (spam o no spam, gato o perro). Un modelo **generativo** aprende **cómo son los datos mismos**, para poder crear ejemplos nuevos y parecidos a los de entrenamiento. Hay varias familias, que se distinguen por **cómo** generan:
+
+| Familia | Cómo genera | Ejemplos | Punto fuerte | Punto débil |
+|---------|-------------|----------|--------------|-------------|
+| **Autorregresivos** | Un trozo cada vez, según todo lo ya escrito | Los LLM de tipo GPT, Llama o Claude (texto y código); PixelCNN (imágenes) | Texto muy coherente | Lentos: no se puede saltar ningún paso |
+| **VAE** | Toma un punto del espacio latente y lo decodifica | VAE, β-VAE | Espacio continuo y ordenado | Resultados algo borrosos |
+| **GAN** | Un generador engaña a un discriminador | StyleGAN, CycleGAN | Imágenes nítidas | Entrenamiento inestable |
+| **Difusión** | Parte de ruido y lo limpia paso a paso | Stable Diffusion, DALL·E | Calidad y variedad altas, entrena estable | Muchos pasos: lenta |
+| **Flujos normalizantes** | Transforma una distribución sencilla en la de los datos con operaciones que se pueden deshacer | RealNVP, Glow | Calcula la probabilidad exacta de cada dato | Arquitectura rígida y complicada |
+| **Basados en energía** | Aprenden una «energía» baja para lo verosímil y alta para el ruido | EBM | Valen para muchos tipos de datos | Muestrear de ellos es caro |
+
+Las dos últimas filas son de ampliación: no hacen falta para el curso, pero salen en muchos resúmenes. Una trampa frecuente: **BERT no es autorregresivo**. Es un modelo **solo codificador** (*encoder-only*) que se entrena rellenando palabras tapadas mirando a **los dos lados**; sirve para entender texto (clasificar, buscar, extraer), pero no escribe un texto largo token a token. Los modelos que escriben son **solo decodificador** (GPT, Llama) o de **codificador y decodificador** (T5, para traducir y resumir). La diferencia se ve en la **máscara de atención**: el autorregresivo solo puede mirar atrás; el codificador, a todos lados.
+
+```python
+import numpy as np
+n = 4                                      # cuatro tokens
+print(np.tril(np.ones((n, n), dtype=int)))  # autorregresivo: cada fila solo ve hasta su posición
+print(np.ones((n, n), dtype=int))           # codificador (BERT): todas las filas ven todo
+# [[1 0 0 0]
+#  [1 1 0 0]
+#  [1 1 1 0]
+#  [1 1 1 1]]
+```
+
+El [E205](ejercicios.html#bloque-be--ia-generativa-lo-que-las-18-láminas-no-avisan-e205) revisa una lámina que mete a BERT entre los autorregresivos.
+
 #### Transferencia de aprendizaje: no empezar de cero
 
 ![Un modelo preentrenado con millones de fotos se reutiliza congelando sus capas (bordes, texturas, partes, objetos) y cambiando solo la última por una nueva de 2 clases](assets/img/dl_transferencia.png)
@@ -6712,6 +6740,47 @@ for nombre, puntuacion in (("orden 1", en_fila), ("orden 2", en_bloques)):
 
 Conclusión para clase: temperatura 0 sirve para respuestas **casi** repetibles. Si el programa necesita el mismo resultado siempre, se guarda la respuesta (caché) o se comprueba con un test que admita variaciones. Es un efecto del servidor y de los números decimales, no del modelo.
 
+#### Más allá del muestreo: búsqueda en haz y perplejidad
+
+**Búsqueda en haz** (*beam search*). El método voraz elige en cada paso el token más probable, pero **lo mejor paso a paso no es siempre lo mejor en conjunto**. La búsqueda en haz mantiene varias secuencias a la vez (el «ancho del haz») y al final se queda con la de mayor probabilidad total. Con un mini-modelo inventado:
+
+```python
+MODELO = {
+    (): {"A": 0.6, "O": 0.4},                                   # primera palabra
+    ("A",): {"biblioteca": 0.4, "aula": 0.3, "cantina": 0.3},   # tras «A»
+    ("O",): {"patio": 0.9, "ximnasio": 0.1},                    # tras «O»
+}
+def voraz(largo=2):
+    sec, p = (), 1.0
+    for _ in range(largo):
+        tok, pt = max(MODELO[sec].items(), key=lambda kv: kv[1])
+        sec, p = sec + (tok,), p * pt
+    return sec, p
+def haz(ancho, largo=2):
+    haces = [((), 1.0)]
+    for _ in range(largo):
+        nuevos = [(s + (t,), p * pt) for s, p in haces for t, pt in MODELO[s].items()]
+        haces = sorted(nuevos, key=lambda x: -x[1])[:ancho]
+    return haces
+print(voraz())    # (('A', 'biblioteca'), 0.24)
+print(haz(2)[0])  # (('O', 'patio'), 0.36)
+```
+
+El voraz empieza por «A» (0,6) y se queda con 0,24; el haz de ancho 2 también explora «O» (0,4), que lleva a «patio» con 0,9, y encuentra 0,36. Un haz de ancho 1 es el voraz. La búsqueda en haz va bien en **traducción y resúmenes**, donde hay una salida «correcta» que se parece a la mayoría. En conversación y escritura creativa tiende a frases **repetitivas y previsibles**, y por eso ahí se prefiere muestrear con temperatura y top-p.
+
+**Perplejidad.** Mide **lo sorprendido que está un modelo** ante un texto: si da probabilidades altas a los tokens que de verdad vienen, la perplejidad es baja. Es la exponencial de la media del `−log p`:
+
+```python
+import math
+def perplejidad(probs):
+    return math.exp(-sum(math.log(p) for p in probs) / len(probs))
+A = [0.5, 0.4, 0.6, 0.3, 0.5]     # probabilidad que da el modelo A a cada token real
+B = [0.2, 0.1, 0.3, 0.1, 0.2]     # y la que da el modelo B
+print(round(perplejidad(A), 2), round(perplejidad(B), 2))   # 2.23 6.08
+```
+
+Un 2,23 se lee como «vacila como si tuviera unas 2 opciones por token»; el B, como si tuviera 6. **Solo se pueden comparar** perplejidades medidas con el **mismo texto y el mismo tokenizador**: partiendo el mismo texto en 10 trozos en lugar de 5, el mismo modelo sale con 1,49 en lugar de 2,23. Y una perplejidad baja no dice que el modelo sea veraz ni útil: dice que predice bien el texto, nada más. Para saber si un modelo sirve **para tu tarea** hace falta una batería propia (ver [Evaluar una aplicación con LLM](#evaluar-una-aplicación-con-llm)); las notas de los exámenes públicos de modelos (MMLU, HumanEval y similares) orientan, pero los ejemplos pueden haberse filtrado en el entrenamiento (**contaminación**) y miden tareas que quizá no son la tuya.
+
 #### RAG paso a paso
 
 **RAG** (*Retrieval-Augmented Generation*) da al modelo los documentos correctos **antes** de que responda. Tiene dos fases:
@@ -6755,6 +6824,40 @@ print(prompt)       # esto es lo que recibiría el LLM
 TF-IDF solo encuentra **palabras iguales** («préstamos» con «préstamos», pero no con «préstamo»), y por defecto ignora las de una letra («a», «e», «o»: 14.4); un modelo de *embeddings* encuentra también **significados parecidos** («cuánto puedo tener un libro» con «préstamos de 15 días»). Las bases de datos vectoriales (FAISS, Chroma, Qdrant, Milvus, Weaviate, pgvector…) hacen esta búsqueda rápida con millones de fragmentos y guardan **metadatos** (fuente, fecha) para filtrar y citar.
 
 **Lo que RAG no arregla:** si la recuperación trae el fragmento equivocado, el modelo responderá con seguridad a partir de él; y el modelo puede ignorar el contexto. Por eso se evalúa por separado **si recupera bien** y **si responde bien**, y se pide que cite el fragmento usado.
+
+#### Cuando el RAG básico falla: técnicas avanzadas
+
+Si el RAG de [arriba](#rag-paso-a-paso) responde mal, el primer paso es averiguar **en qué fase falla**: ¿no trae el fragmento correcto, trae demasiado ruido, o el fragmento llega sin lo que le da sentido? Cada técnica avanzada ataca una de esas averías:
+
+| Problema | Técnica | Qué hace | Coste |
+|----------|---------|----------|-------|
+| La pregunta del usuario es vaga o corta | Reescribir la consulta | Un modelo la amplía con sinónimos o la aclara antes de buscar | Una llamada más |
+| Una sola búsqueda se deja cosas fuera | Varias consultas | Genera varias versiones de la pregunta, busca con todas y mezcla los resultados (por ejemplo, con RRF) | Varias búsquedas |
+| Falla con códigos o nombres exactos | Búsqueda híbrida | Mezcla palabras clave (BM25) y parecido de significado ([14.19](#1419-de-prototipo-a-aplicación-herramientas-de-ingeniería-de-ia), «Búsqueda híbrida») | Dos índices |
+| Llegan trozos parecidos pero no los mejores | Reordenar | Un modelo que lee pregunta y fragmento **juntos** puntúa de nuevo los primeros resultados | Más lento y caro |
+| El fragmento pequeño pierde lo que le rodea | Padre e hijo | Se busca con fragmentos pequeños y se entrega el párrafo grande que los contiene | Más texto en el *prompt* |
+| Llega demasiado texto | Comprimir el contexto | Se resume o se filtra lo recuperado antes de dárselo al modelo | Una llamada más |
+| Hay varias fuentes de datos | Enrutar | Un paso decide **dónde** buscar (manuales, base de datos, internet) | Una llamada más |
+
+Hay otras, más avanzadas (el propio modelo decide si lo recuperado basta y lo repite si no; o se recupera de un **grafo** de relaciones entre personas, cosas y fechas). Son de ampliación. La regla es la de siempre: **empieza simple y añade una técnica solo si la batería de pruebas demuestra que falla justo ahí**, porque cada una añade tiempo y gasto.
+
+**Padre e hijo, con un ejemplo.** En las normas inventadas del centro, el fragmento pequeño que mejor responde a «¿cuántos libros puedo llevarme?» es una sola frase, y se queda sin la excepción que viene justo después:
+
+```python
+import re
+DOC = [
+ "Préstamos. Cada alumno puede llevarse tres libros durante 15 días. Salvo los libros de la sección de referencia, que no salen del centro. La renovación se pide en el mostrador.",
+ "Portátiles. Se reservan con un día de antelación. El alumnado de 1.º de Bachillerato puede llevarlos a casa los fines de semana. Se devuelven el lunes antes de las 9:00.",
+]
+def palabras(t): return set(re.findall(r"\w+", t.lower()))
+hijos = [(i, f.strip()) for i, p in enumerate(DOC) for f in re.split(r"(?<=\.)\s+", p) if len(f) > 25]
+q = "cuantos libros puedo llevarme"
+i, hijo = max(hijos, key=lambda h: len(palabras(q) & palabras(h[1])))
+print(hijo)                                   # Cada alumno puede llevarse tres libros durante 15 días.
+print("referencia" in hijo, "referencia" in DOC[i])   # False True
+```
+
+Con el fragmento hijo, el modelo contestaría «tres libros» sin avisar de la excepción. Con el **padre** (el párrafo entero) sí tiene la excepción delante. Por eso el tamaño «ideal» de fragmento no es un número fijo: depende de los documentos, y se decide midiendo ([E205](ejercicios.html#bloque-be--ia-generativa-lo-que-las-18-láminas-no-avisan-e205), frase 5).
 
 #### ¿Prompt, RAG o ajuste fino?
 
@@ -9063,6 +9166,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *7 Projects To Create If You Really Want To Learn AI* (@okaashish; guía de 26 págs. y carrusel de 9 láminas) | Casi nada nuevo en conceptos (RAG, agentes, MCP, ajuste del contexto y sobreajuste ya estaban). Añadido en 14.19 «Siete proyectos para aprender IA haciendo»: tabla de versión de aula sin cuentas comerciales ni datos personales; estilo medido con Python, tamaño de trozo y cita de página en RAG (TF‑IDF), épocas, prueba de 27 imágenes y clase «nada» (scikit‑learn), condición `SKIP` frágil en un flujo de correo, presupuesto de tiempo de un asistente de voz (figura propia `voz_presupuesto.png`) y la prueba a ciegas de 3 + 3. Todo el código ejecutado; Teachable Machine, n8n, ElevenLabs y Claude Code no se probaron aquí. Ejercicio E200 | 14.19 y E200 |
 | *MLOps Complete Notes* (@codedsoul_05; 42 páginas en PDF, estilo cuaderno) | Casi todo el vocabulario ya estaba en 13.7 (despliegue, Docker, CI/CD, nube, deriva, MLflow y DVC en una frase). Añadido en 13.7 «MLOps con herramientas»: tabla pregunta-herramienta, huella de datos, alias y campeón-retador, sesgo entre entrenamiento y servicio, PSI y KS con muchos datos, sombra, canario y A/B, riesgo de cargar `.joblib` ajenos y el `selector` de Kubernetes. Código ejecutado con NumPy, SciPy y scikit-learn; MLflow, DVC, Evidently, Great Expectations y Kubernetes no se pudieron ejecutar aquí. Errores de la fuente (nombre del modelo, etapas obsoletas, API antigua, manifiesto incompleto) en el ejercicio E201 | 13.7 y E201 |
 | *9 láminas de algoritmos de ML* (@codingknowledge; infografías de regresión lineal a gradient boosting; contenido de apariencia generada con IA) | Casi todo ya estaba en [Algoritmos](algoritmos.html). Se añadió la sección 10.6 con seis matices y el ejercicio E202 | 10.6 · E202 |
+| *AI Complete Notes* (@theautomationengineer, de Achal Singh; 18 láminas distintas en estilo cuaderno, en inglés) | Casi todo ya estaba (LLM, tokens, *embeddings*, atención, temperatura y top-p, RAG, LoRA y QLoRA, llamada a funciones, agentes, evaluación y barreras). Se añadió la tabla de familias de modelos generativos y la diferencia entre autorregresivo y codificador, la búsqueda en haz, la perplejidad, la contaminación de los exámenes públicos, las técnicas de RAG avanzado con el ejemplo padre e hijo, y el ejercicio E205 con ocho frases de las láminas que fallan | 14.7, 14.8, E205 |
 | *Machine Learning Notes* (@codewithayansh; 15 láminas en estilo cuaderno con explicación en «hinglish»; contenido marcado como de IA) | Todo el temario básico (tipos de ML, flujo, preprocesado, evaluación, sobreajuste, ajuste de hiperparámetros, aplicaciones) ya estaba en 10, 14.4 y UD5. Se añadió el ejercicio E204 con los fallos de las láminas | E204 |
 | *CI/CD Pipeline Notes: 200 Interview Questions* (@codedsoul_05; 20 láminas en capturas, estilo cuaderno) | Casi todo ya estaba en 14.19 (Docker, GitHub Actions, matriz, caché, secretos, OIDC, fijar acciones a un *commit*) y en 13.7 (canario, sombra, A/B). Añadido: la pirámide de pruebas, las pruebas inestables y la cobertura; y «Del push a producción» (artefacto único, etiqueta frente a huella, clave de caché, cuatro estrategias de despliegue con figura propia, interruptores de función, vuelta atrás y métricas DORA), con el caso real de `tj-actions` (marzo de 2025). GitLab CI, Jenkins, Kubernetes, GitOps y la cadena de suministro, en Ampliación. Diez respuestas revisadas en E203 | 14.11 «Qué pruebas y cuántas»; 14.19 «Del push a producción»; Ampliación 6; ejercicio E203 |
 | [DashAI](https://www.dash-ai.com/) (Universidad de Chile; web, [repositorio](https://github.com/DashAISoftware/dashAI) y [documentación](https://docs.dash-ai.com/es/discover/overview), consultados el 20-12-2026) | Aplicación libre (MIT) para hacer ML sin programar. Añadido en 14.4 «Lo mismo sin programar: DashAI»: qué trae (recuento de componentes de la versión 0.11.0, instalada aquí), cada botón con su línea de scikit‑learn, línea base con datos inventados (código ejecutado) y avisos para instalarla en el aula (7,4 GB con pip; modelos generativos aparte). Solo se arrancó y se leyó su lista de componentes: no se entrenó ningún modelo con la interfaz | 14.4 |

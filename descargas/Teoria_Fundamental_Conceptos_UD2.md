@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E206 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E207 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -6415,6 +6415,153 @@ print(f"{np.abs(mal(W) - n).max() / np.abs(n).max():.1f}")  # 7.0: el gradiente 
 | No mezclar los datos (ordenados por clase) | Cada lote tiene una sola clase; la pérdida sube y baja |
 | Fuga de datos entre entrenamiento y prueba | Resultados demasiado buenos que desaparecen con datos nuevos |
 
+#### Seis proyectos desde cero y la comprobación de cada uno
+
+Una buena forma de entender las matemáticas de la IA es programar seis modelos pequeños, en este orden, porque cada uno usa el anterior. Lo que más ayuda no es el proyecto, sino **saber qué número debe salir** para comprobar que va bien. Las seis comprobaciones, con dónde está cada idea en esta web:
+
+| # | Proyecto | Comprobación | Dónde |
+|---|----------|--------------|-------|
+| 1 | Regresión logística con NumPy | Con todos los pesos a 0, la primera pérdida es ln 2 ≈ 0,693 (la probabilidad sale 0,5 para todos) | [Lista de comprobación](#cuando-la-red-no-aprende-lista-de-comprobación), punto 1 |
+| 2 | Optimizadores: descenso del gradiente, momento y Adam | Con β = 0, el momento debe dar **exactamente** el mismo camino que el descenso del gradiente | [Momento y Adam](#optimizadores-momento-y-adam) |
+| 3 | Un motor de derivadas automáticas (como *micrograd*) | Con `y = a·b + a`, `a = 2` y `b = 3`: dy/da = 4 y dy/db = 2 | Abajo, apartado 1 |
+| 4 | Vectores de palabras (*word2vec*) | Palabras que se usan igual acaban cerca. Con un texto pequeño hay mucho ruido | Abajo, apartado 2 |
+| 5 | Un mini GPT con atención | Pérdida inicial cerca de ln(nº de caracteres) y, con la máscara causal, cambiar un carácter posterior no cambia las salidas anteriores | Abajo, apartado 3; [familias de modelos generativos](#familias-de-modelos-generativos-qué-aprende-cada-una) |
+| 6 | Un modelo de difusión con puntos en 2D | En el último paso de ruido, media ≈ 0 y desviación ≈ 1 | Abajo, apartado 4 |
+
+Los vídeos y repositorios que se suelen recomendar para cada uno (StatQuest, 3Blue1Brown, el *micrograd* y el *nanoGPT* de Andrej Karpathy…) están en inglés y son para ampliar: en clase basta con los apartados siguientes.
+
+**1. Derivadas automáticas: por qué se suman los gradientes.** Cada número recuerda de qué operación salió; la retropropagación es la regla de la cadena recorrida de atrás hacia delante. Si un valor se usa **dos veces**, recibe dos contribuciones y hay que **sumarlas**. Es el error más típico al programarlo:
+
+```python
+class Valor:
+    """Un número que recuerda de qué operación salió (como en micrograd)."""
+    def __init__(self, dato, hijos=(), acumular=True):
+        self.dato, self.grad, self.hijos, self._atras = dato, 0.0, hijos, lambda: None
+        self.acumular = acumular
+
+    def _suma_grad(self, g):
+        if self.acumular:
+            self.grad += g        # correcto: un valor usado dos veces recibe las dos contribuciones
+        else:
+            self.grad = g         # error típico: la segunda contribución borra la primera
+
+    def __add__(self, otro):
+        sal = Valor(self.dato + otro.dato, (self, otro), self.acumular)
+        def atras():
+            self._suma_grad(sal.grad); otro._suma_grad(sal.grad)
+        sal._atras = atras
+        return sal
+
+    def __mul__(self, otro):
+        sal = Valor(self.dato * otro.dato, (self, otro), self.acumular)
+        def atras():
+            self._suma_grad(otro.dato * sal.grad); otro._suma_grad(self.dato * sal.grad)
+        sal._atras = atras
+        return sal
+
+    def backward(self):
+        orden, vistos = [], set()
+        def visitar(v):                         # orden topológico: primero los hijos
+            if id(v) not in vistos:
+                vistos.add(id(v))
+                for h in v.hijos:
+                    visitar(h)
+                orden.append(v)
+        visitar(self)
+        self.grad = 1.0
+        for v in reversed(orden):               # la regla de la cadena, de atrás hacia delante
+            v._atras()
+
+for acumular in (True, False):
+    a, b = Valor(2.0, acumular=acumular), Valor(3.0, acumular=acumular)
+    y = a * b + a                              # a aparece dos veces
+    y.backward()
+    print(f"acumular={acumular!s:5}  y={y.dato}  dy/da={a.grad}  dy/db={b.grad}")
+# acumular=True   y=8.0  dy/da=4.0  dy/db=2.0
+# acumular=False  y=8.0  dy/da=3.0  dy/db=2.0
+```
+
+dy/da = b + 1 = 4: la parte de `a·b` aporta 3 y la de `+ a` aporta 1. Sin sumar, se queda la última que llega. Es la misma razón por la que PyTorch **acumula** los gradientes y hay que llamar a `optimizer.zero_grad()` en cada paso.
+
+**2. Vectores de palabras con muestreo negativo.** Se toman las parejas de palabras que aparecen cerca (palabra central y contexto) y, por cada pareja real, unas cuantas inventadas al azar. Después se entrena para distinguirlas con P(real) = σ(contexto · centro): es la misma cuenta que la regresión logística, con una diferencia importante: **los dos vectores se aprenden**, no son datos fijos.
+
+```python
+import numpy as np
+frases = ["el gato bebe leche", "el perro bebe agua", "el gato come pescado", "el perro come carne",
+          "la niña lee un libro", "el niño lee un cuento", "la niña escribe un cuento", "el niño escribe un libro"] * 30
+vocab = sorted({p for f in frases for p in f.split()}); idx = {p: i for i, p in enumerate(vocab)}
+pares = [(idx[f.split()[i]], idx[f.split()[j]]) for f in frases for i in range(len(f.split()))
+         for j in range(len(f.split())) if i != j and abs(i - j) <= 2]          # ventana de 2 palabras
+
+rng = np.random.default_rng(0)
+V, d, k, eta = len(vocab), 8, 3, 0.05
+C = rng.normal(0, 0.1, (V, d))      # vector de cada palabra como «centro»
+X = rng.normal(0, 0.1, (V, d))      # vector de cada palabra como «contexto»
+sig = lambda z: 1 / (1 + np.exp(-z))
+for epoca in range(30):
+    for c, x in rng.permutation(pares):
+        for o, etiqueta in [(x, 1)] + [(rng.integers(V), 0) for _ in range(k)]:   # 1 par real y k falsos
+            g = sig(C[c] @ X[o]) - etiqueta         # el mismo gradiente que la regresión logística
+            C[c], X[o] = C[c] - eta * g * X[o], X[o] - eta * g * C[c]
+
+E = C / np.linalg.norm(C, axis=1, keepdims=True)
+for p in ["gato", "leche", "libro", "lee"]:
+    sim = E @ E[idx[p]]
+    vecinos = [vocab[i] for i in np.argsort(-sim) if vocab[i] != p][:2]
+    print(p, "→", vecinos)
+# gato → ['perro', 'carne']
+# leche → ['pescado', 'el']
+# libro → ['cuento', 'niño']
+# lee → ['escribe', 'libro']
+```
+
+*Gato* queda junto a *perro*, *libro* junto a *cuento* y *lee* junto a *escribe*: nadie se lo dijo, solo se usan en los mismos sitios. Pero también hay ruido (*el* junto a *leche*) con un texto tan pequeño. Los LLM no usan *word2vec*: aprenden sus propios vectores de **tokens** (trozos de palabra) durante el entrenamiento, aunque la idea de fondo es la misma ([cómo lee un LLM](#cómo-lee-un-llm-tokens-y-embeddings)).
+
+**3. La pérdida inicial de un mini GPT.** Con 65 caracteres distintos, un modelo que reparte la probabilidad por igual tiene pérdida ln 65 ≈ 4,17. Pero eso solo pasa si las puntuaciones de salida empiezan **casi a cero**:
+
+```python
+import numpy as np
+rng = np.random.default_rng(0)
+V = 65                                        # caracteres distintos, como en el texto de Shakespeare
+print(f"ln({V}) = {np.log(V):.2f}")
+for escala in [0.0, 0.02, 1.0]:              # tamaño de las puntuaciones (logits) al empezar
+    z = rng.normal(0, 1, (20000, V)) * escala
+    y = rng.integers(0, V, 20000)
+    logp = z - np.log(np.exp(z).sum(1, keepdims=True))
+    print(f"logits con desviación {escala:4}: pérdida inicial {-logp[np.arange(20000), y].mean():.2f}")
+# ln(65) = 4.17
+# logits con desviación  0.0: pérdida inicial 4.17
+# logits con desviación 0.02: pérdida inicial 4.17
+# logits con desviación  1.0: pérdida inicial 4.66
+```
+
+Con pesos iniciales grandes, la red empieza «segura» de respuestas al azar y la pérdida sale medio punto más alta. No es un error del código, sino de la inicialización ([inicialización de los pesos](#inicialización-de-los-pesos)). La segunda comprobación, la de la máscara causal, se hace cambiando el último carácter de la entrada: las salidas de las posiciones anteriores deben quedar idénticas.
+
+**4. Difusión: a dónde llega el ruido.** El proceso hacia delante mezcla cada dato con ruido: `xₜ = √ᾱₜ · x₀ + √(1 − ᾱₜ) · ε`. Con el calendario lineal habitual (1000 pasos), en el último paso casi no queda nada del dato:
+
+```python
+import numpy as np
+T = 1000
+beta = np.linspace(1e-4, 0.02, T)            # calendario lineal de ruido (el del artículo DDPM)
+abar = np.cumprod(1 - beta)
+print(f"ᾱ al final = {abar[-1]:.1e}, √ᾱ = {np.sqrt(abar[-1]):.4f}")
+
+rng = np.random.default_rng(0)
+t = np.linspace(0, 4 * np.pi, 2000)
+espiral = np.c_[t * np.cos(t), t * np.sin(t)]            # puntos en espiral, sin normalizar
+for nombre, x0 in [("espiral normalizada", (espiral - espiral.mean(0)) / espiral.std(0)),
+                   ("píxeles de 0 a 255", rng.integers(0, 256, (2000, 2)).astype(float))]:
+    xT = np.sqrt(abar[-1]) * x0 + np.sqrt(1 - abar[-1]) * rng.normal(size=x0.shape)
+    print(f"{nombre:20s} → media {xT.mean():5.2f}  desviación {xT.std():.2f}")
+# ᾱ al final = 4.0e-05, √ᾱ = 0.0064
+# espiral normalizada  → media  0.01  desviación 0.99
+# píxeles de 0 a 255   → media  0.84  desviación 1.11
+```
+
+«Media 0 y desviación 1, sea cual sea la forma de partida» solo se cumple si los datos están **normalizados**. Con píxeles de 0 a 255, el 0,6 % que queda del dato sigue moviendo la media. Por eso las imágenes se pasan antes a valores entre −1 y 1.
+
+Las frases cortas de estas guías esconden condiciones: se practica en [E207](ejercicios.html#bloque-bg--seis-proyectos-desde-cero-y-un-libro-de-agentes-las-condiciones-que-faltan-e207).
+
 #### Otras arquitecturas
 
 | Arquitectura | Idea | Para qué |
@@ -9211,6 +9358,8 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
+| *6 projects to understand the math behind AI* (@jganesh.ai, PDF de 3 págs.; seis proyectos desde cero con su comprobación) | Ya estaban la pérdida inicial ln C, el momento y Adam, la retropropagación, la máscara causal y la difusión. Se añadió en 14.7 «Seis proyectos desde cero y la comprobación de cada uno»: tabla de comprobaciones, un motor de derivadas con la suma de gradientes, *word2vec* con muestreo negativo, la pérdida inicial según la escala de los pesos y el ruido final de la difusión según se normalicen o no los datos. Sus frases sin condiciones, en E207 | 14.7 · E207 |
+| *Agentic AI: from LLMs to autonomous AI agents* (@abhi_techhub con Simpliaxis, PDF de 11 págs. en imagen; leído como imagen, sin la página de publicidad) | Todo estaba ya en 14.19 (agentes, RAG, herramientas, MCP, multiagente, aprobación humana). Sus datos caducados (modelos y ventanas de contexto, Operator) y sus promesas sin condiciones, en E207 | E207 |
 | *100 Python programs for data analyst work* (PDF de 18 págs.; 100 programas cortos con su salida) | Contrastados ejecutándolos: casi todo ya estaba. Añadidos el método del cuartil en el IQR, `calendar.monthrange` y dos trampas con datos que faltan. El patrón de correo del PDF rechaza direcciones válidas (`ana@mail.co.uk`, `a-b@mail.com`): ya lo avisa el «Con cuidado» de las expresiones regulares | secciones 5 y 6 |
 | *100 Python programs for Machine Learning and AI* (PDF de 12 págs.; 100 programas con su salida, de NumPy a RAG de juguete) | Los 100 ejecutados: todas las salidas coinciden. Casi todo ya estaba en la UD5 y la UD4. Añadido en 14.4 el apartado «Lo que la salida de un programa corto no cuenta» (nota de entrenamiento, reparto afortunado, elegir con el test, PCA sin escalar, alpha, `contamination`, palabras de una letra en TF-IDF, XOR) y avisos en el RAG de 14.19. Las explicaciones del PDF son mínimas: ninguna comenta estos límites | 14.4 y 14.19 |
 | «6 GitHub Repos That Teach You AI Agents» (@marina.wyss, PDF de 1 pág.) | Seis repositorios para aprender agentes, revisados uno a uno (licencia, cuentas que piden, idioma). Dos tienen licencia propia y el PDF no lo dice | 14.16 |

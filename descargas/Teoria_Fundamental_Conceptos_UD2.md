@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E205 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E206 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -5418,6 +5418,43 @@ Una recta predice un precio **negativo** para un piso de 30 m² (−67,4 mil eur
 
 Se practica en [E191 y E192](ejercicios.html#bloque-as--del-modelo-a-la-decisión-abandono-de-clientes-e191e192): leer el modelo y los datos con ojo crítico, y decidir a cuántos clientes llamar.
 
+#### Un proyecto de ML en 19 láminas: lo que se reproduce y lo que no se cuenta
+
+Un carrusel de @thedatayguy16, «Machine Learning Complete Notes» (se vieron 19 de sus 20 láminas, en inglés), lleva un proyecto de abandono de clientes de principio a fin: mirar los datos, limpiar, partir, fijar una línea base, preparar con un `Pipeline`, ajustar una regresión logística y un árbol, comparar seis modelos, ver el sobreajuste, medir con matriz de confusión, mover el umbral, afinar, cazar una fuga, explicar con importancia por permutación, guardar el modelo, una regresión y K-means. **Casi todo está en esta web** (arriba, en la [UD5](ud5-ml.html#2-tipos-de-aprendizaje-y-de-problemas) y en [Algoritmos](algoritmos.html)). Lo que lo distingue de otros carruseles es que **publica el código que genera sus datos**, y eso permite repetirlo: se ejecutó entero con scikit-learn 1.9.1, pandas 3.0.5 y NumPy 2.5.3, y salieron todas sus cifras (2040 filas, 122 huecos, línea base 0,77, regresión logística 0,838 con AUC 0,858, árbol 0,807, seis modelos entre 0,800 y 0,826, bosque afinado 0,831 frente a 0,840 de la logística, fuga 0,945 que cae a 0,77, silueta 0,406). El carrusel dice usar scikit-learn 1.10 (publicada el 10 de diciembre de 2026) y sus cifras salen iguales con la 1.9.1; la 1.10 trae además una novedad en árboles y bosques (más abajo).
+
+No hay errores de cálculo. Lo que falla es lo que **no se cuenta** o se cuenta a medias. Los ejemplos de aquí usan un servicio de libros electrónicos ficticio, no sus datos.
+
+**Valores ausentes: qué modelos los admiten sin rellenar.** La lámina 5 dice que «la mayoría de los modelos no leen huecos» y la 9 pasa un árbol con huecos sin rellenar nada. Las dos tienen razón a medias:
+
+```python
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier, HistGradientBoostingClassifier
+from sklearn.tree import DecisionTreeClassifier
+
+rng = np.random.default_rng(4)
+X = rng.normal(size=(300, 2))
+y = (X[:, 0] + rng.normal(0, .5, 300) > 0).astype(int)
+X[rng.choice(300, 30, False), 0] = np.nan                       # 30 huecos en la primera columna
+for m in (LogisticRegression(), KNeighborsClassifier(), GradientBoostingClassifier(),
+          DecisionTreeClassifier(max_depth=3), RandomForestClassifier(50), HistGradientBoostingClassifier()):
+    try:
+        m.fit(X, y); print(f"{type(m).__name__:30} acepta huecos")
+    except ValueError:
+        print(f"{type(m).__name__:30} da error")
+# LogisticRegression, KNeighborsClassifier y GradientBoostingClassifier: da error
+# DecisionTreeClassifier, RandomForestClassifier y HistGradientBoostingClassifier: acepta huecos
+```
+
+Los árboles (desde scikit-learn 1.3), los bosques aleatorios (1.4) y `HistGradientBoosting` admiten huecos: en cada corte prueban a mandarlos a la izquierda y a la derecha y se quedan con el lado que mejor separa. Si en el entrenamiento **no había** huecos en esa columna, los que lleguen después van al hijo con más filas (en la demostración, 144 a la izquierda frente a 126: van a la izquierda). Que un modelo los admita no es lo mismo que sea mejor: se compara con el `SimpleImputer` dentro del `Pipeline` y se mira la validación cruzada. Y que falte un dato puede ser información; `SimpleImputer(add_indicator=True)` añade una columna que dice «aquí había un hueco». La 1.10 añade que árboles y bosques admitan **columnas categóricas** directamente, con límites de categorías y de tipo de objetivo (no ejecutado aquí: la versión instalada es la 1.9.1).
+
+![Dos paneles. A la izquierda, barras de importancia por permutación: sin copia, «horas» vale unos 0,12 de caída del AUC; con una copia de «horas» en minutos, «horas» baja a unos 0,06 y la copia sube a 0,01. A la derecha, histograma del R² en 200 repartos entre entrenamiento y prueba, de 0,32 a 0,86, con el valor de un reparto marcado en 0,64](assets/img/ml_proyecto_completo.png)
+
+La figura resume dos maneras de leer mal un número suelto: la importancia por permutación de una columna **se reparte** si otra columna la copia (barajar una sola deja a la otra con la información, y el AUC apenas cambia), y un único R² depende de cómo se haya hecho el reparto entre entrenamiento y prueba (con pocas filas de prueba, mucho). Se genera con [`figuras_ml_proyecto_completo.py`](herramientas/figuras/figuras_ml_proyecto_completo.py).
+
+Las láminas son un buen resumen y casi todo lo que dicen es correcto. Lo que conviene comprobar antes de fiarse son los puntos donde una frase corta esconde una condición: los huecos y el tipo de modelo, la diferencia entre probabilidad y respuesta de sí/no, el número de clientes que hay detrás de un porcentaje, qué prueba una importancia baja, si el modelo simple se ha comparado en igualdad con el afinado, qué dice y qué no dice un R², a partir de qué probabilidad compensa actuar y qué pasa al pasarle al archivo guardado filas sin limpiar. Se practica en [E206](ejercicios.html#bloque-bf--un-proyecto-de-ml-en-19-láminas-lo-que-no-cuentan-e206): ocho frases de las láminas, con una prueba para cada una.
+
 #### Lo mismo sin programar: DashAI
 
 [DashAI](https://www.dash-ai.com/) es una aplicación de escritorio, libre ([licencia MIT](https://github.com/DashAISoftware/dashAI)), para hacer este mismo recorrido con ventanas y botones: cargar datos, explorarlos, transformarlos, entrenar varios modelos, compararlos y explicar sus predicciones. La desarrolla el Departamento de Ciencias de la Computación de la Universidad de Chile, con estudiantes de la UTFSM, y la apoyan CENIA, IMFD y ANID. Funciona en el propio ordenador, sin cuenta, y tiene la [documentación en castellano](https://docs.dash-ai.com/es/discover/overview). Por dentro usa las mismas librerías que esta web: scikit‑learn, Hugging Face, PyTorch y Keras.
@@ -9166,6 +9203,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *7 Projects To Create If You Really Want To Learn AI* (@okaashish; guía de 26 págs. y carrusel de 9 láminas) | Casi nada nuevo en conceptos (RAG, agentes, MCP, ajuste del contexto y sobreajuste ya estaban). Añadido en 14.19 «Siete proyectos para aprender IA haciendo»: tabla de versión de aula sin cuentas comerciales ni datos personales; estilo medido con Python, tamaño de trozo y cita de página en RAG (TF‑IDF), épocas, prueba de 27 imágenes y clase «nada» (scikit‑learn), condición `SKIP` frágil en un flujo de correo, presupuesto de tiempo de un asistente de voz (figura propia `voz_presupuesto.png`) y la prueba a ciegas de 3 + 3. Todo el código ejecutado; Teachable Machine, n8n, ElevenLabs y Claude Code no se probaron aquí. Ejercicio E200 | 14.19 y E200 |
 | *MLOps Complete Notes* (@codedsoul_05; 42 páginas en PDF, estilo cuaderno) | Casi todo el vocabulario ya estaba en 13.7 (despliegue, Docker, CI/CD, nube, deriva, MLflow y DVC en una frase). Añadido en 13.7 «MLOps con herramientas»: tabla pregunta-herramienta, huella de datos, alias y campeón-retador, sesgo entre entrenamiento y servicio, PSI y KS con muchos datos, sombra, canario y A/B, riesgo de cargar `.joblib` ajenos y el `selector` de Kubernetes. Código ejecutado con NumPy, SciPy y scikit-learn; MLflow, DVC, Evidently, Great Expectations y Kubernetes no se pudieron ejecutar aquí. Errores de la fuente (nombre del modelo, etapas obsoletas, API antigua, manifiesto incompleto) en el ejercicio E201 | 13.7 y E201 |
 | *9 láminas de algoritmos de ML* (@codingknowledge; infografías de regresión lineal a gradient boosting; contenido de apariencia generada con IA) | Casi todo ya estaba en [Algoritmos](algoritmos.html). Se añadió la sección 10.6 con seis matices y el ejercicio E202 | 10.6 · E202 |
+| *Machine Learning Complete Notes* (@thedatayguy16; 19 láminas distintas de 20, en inglés; proyecto de abandono de clientes de principio a fin) | Casi todo ya estaba (preparación, partición, línea base, *pipeline*, modelos, validación cruzada, sobreajuste, métricas, umbral, fuga, importancia por permutación, guardado, regresión y K-means). Como el carrusel publica el código de sus datos, se ejecutó entero y salieron todas sus cifras. Se añadió en 14.4 la demostración de qué modelos admiten huecos, la nota sobre la novedad de scikit-learn 1.10, una figura propia (importancia con una columna copiada y R² según el reparto) y el ejercicio E206 con ocho frases de las láminas que se comprueban | 14.4 · E206 |
 | *AI Complete Notes* (@theautomationengineer, de Achal Singh; 18 láminas distintas en estilo cuaderno, en inglés) | Casi todo ya estaba (LLM, tokens, *embeddings*, atención, temperatura y top-p, RAG, LoRA y QLoRA, llamada a funciones, agentes, evaluación y barreras). Se añadió la tabla de familias de modelos generativos y la diferencia entre autorregresivo y codificador, la búsqueda en haz, la perplejidad, la contaminación de los exámenes públicos, las técnicas de RAG avanzado con el ejemplo padre e hijo, y el ejercicio E205 con ocho frases de las láminas que fallan | 14.7, 14.8, E205 |
 | *Machine Learning Notes* (@codewithayansh; 15 láminas en estilo cuaderno con explicación en «hinglish»; contenido marcado como de IA) | Todo el temario básico (tipos de ML, flujo, preprocesado, evaluación, sobreajuste, ajuste de hiperparámetros, aplicaciones) ya estaba en 10, 14.4 y UD5. Se añadió el ejercicio E204 con los fallos de las láminas | E204 |
 | *CI/CD Pipeline Notes: 200 Interview Questions* (@codedsoul_05; 20 láminas en capturas, estilo cuaderno) | Casi todo ya estaba en 14.19 (Docker, GitHub Actions, matriz, caché, secretos, OIDC, fijar acciones a un *commit*) y en 13.7 (canario, sombra, A/B). Añadido: la pirámide de pruebas, las pruebas inestables y la cobertura; y «Del push a producción» (artefacto único, etiqueta frente a huella, clave de caché, cuatro estrategias de despliegue con figura propia, interruptores de función, vuelta atrás y métricas DORA), con el caso real de `tj-actions` (marzo de 2025). GitLab CI, Jenkins, Kubernetes, GitOps y la cadena de suministro, en Ampliación. Diez respuestas revisadas en E203 | 14.11 «Qué pruebas y cuántas»; 14.19 «Del push a producción»; Ampliación 6; ejercicio E203 |

@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E208 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E209 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -9436,6 +9436,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
+| *Python Handbook: 153 Programs* (dataengineer_ganesh.ai; carrusel de 20 láminas con título, código y salida; llegaron 19, sin la de listas) | Se ejecutaron los 60 programas comprobables de las láminas: todas las salidas coinciden. Casi todo ya estaba en las secciones 1–5, 14.12 y 14.14. Se añadió en 14.18, junto a la guía de 160 programas, lo que pasa al cambiar el dato (primos con 0 y 1, `for-else` con un rango fijo, número que falta, diccionarios con valores repetidos, expresiones regulares, nombres con `__`, anotaciones, archivos sin `encoding` y UTF-8 por defecto en Python 3.15) | 14.18 · E209 |
 | *Python Programming: Full Course Notes*, índice y capítulo 1 (cse_aspirant_v; 15 láminas en estilo cuaderno, en inglés, marcadas en parte como «Contenido de IA»; faltó la 15) | Ya estaban la ejecución con *bytecode*, los entornos virtuales, los editores principales y los primeros programas. Se añadió en 1.1 «Antes del primer programa»: versiones y fechas, el gestor de instalación de Windows, tres comprobaciones con `sys`, `python -m pip` dentro de un entorno virtual, Thonny e IDLE, los dos errores del primer día y los paquetes sin `__init__.py`. Sus datos caducados y sus consejos peligrosos, en E208 | 1.1 · E208 |
 | *6 projects to understand the math behind AI* (@jganesh.ai, PDF de 3 págs.; seis proyectos desde cero con su comprobación) | Ya estaban la pérdida inicial ln C, el momento y Adam, la retropropagación, la máscara causal y la difusión. Se añadió en 14.7 «Seis proyectos desde cero y la comprobación de cada uno»: tabla de comprobaciones, un motor de derivadas con la suma de gradientes, *word2vec* con muestreo negativo, la pérdida inicial según la escala de los pesos y el ruido final de la difusión según se normalicen o no los datos. Sus frases sin condiciones, en E207 | 14.7 · E207 |
 | *Agentic AI: from LLMs to autonomous AI agents* (@abhi_techhub con Simpliaxis, PDF de 11 págs. en imagen; leído como imagen, sin la página de publicidad) | Todo estaba ya en 14.19 (agentes, RAG, herramientas, MCP, multiagente, aprobación humana). Sus datos caducados (modelos y ventanas de contexto, Operator) y sus promesas sin condiciones, en E207 | E207 |
@@ -9678,6 +9679,54 @@ print({True: "a", 1: "b", 1.0: "c"})   # 7. {True: 'c'}: True == 1 == 1.0 tienen
 Los programas 113 a 125 trabajan con los mismos archivos y dependen del orden: el 114 da `3 lines` solo si el 113 se ejecutó antes.
 
 El ejercicio [E188](ejercicios.html#bloque-aq--guías-con-programas-y-láminas-qué-no-cuenta-la-salida-e185e189) pide ejecutar siete de estos programas y arreglarlos.
+
+**Otra guía, con 153 programas.** Hay otra guía con el mismo formato (título, código y salida): «Python Handbook: 153 Programs» (dataengineer_ganesh.ai), de `print()` a `match`, decoradores y expresiones regulares. Se ejecutaron los programas de las láminas que llegaron (faltaba la de listas, con los programas 46 a 57) y **todas las salidas coinciden**. Su trampa es otra: cada programa se prueba con un solo dato, elegido para que salga bien. Si se cambia el dato, varios fallan sin dar ningún error:
+
+```python
+import re
+es_primo = lambda n: all(n % d for d in range(2, int(n ** 0.5) + 1))   # el de la guía
+print(es_primo(1), es_primo(0))          # True True: el 0 y el 1 no son primos
+print(int(str(1200)[::-1]))              # 21: al dar la vuelta se pierden los ceros
+def guia_88(n):                          # «for-else» de la guía, con el range(2, 9) que vale para el 97
+    for d in range(2, 9):
+        if n % d == 0:
+            return "no es primo"
+    return "es primo"
+print(guia_88(121), guia_88(169))        # es primo es primo: 121 = 11 · 11 y 169 = 13 · 13
+print(sum(range(1, 7)) - sum([1, 2, 5, 6]))   # 7: «el número que falta» solo vale si falta uno
+notas = {"Uxía": 9, "Brais": 7, "Noa": 9}
+print({v: k for k, v in notas.items()})  # {9: 'Noa', 7: 'Brais'}: al invertir, Uxía desaparece
+print(max(notas, key=notas.get))         # Uxía: con empate, gana la primera y no se avisa
+print(re.findall(r"[\w.]+@\w+\.\w+", "escribe a ana.lopez@edu.xunta.gal"))   # ['ana.lopez@edu.xunta']
+print(bool(re.fullmatch(r"[6-9]\d{9}", "986123456")))   # False: es el formato de un móvil de la India
+def suma(a: int, b: int) -> int:
+    return a + b
+print(suma("1", "2"))                    # 12: las anotaciones no se comprueban al ejecutar
+# True True
+# 21
+# es primo es primo
+# 7
+# {9: 'Noa', 7: 'Brais'}
+# Uxía
+# ['ana.lopez@edu.xunta']
+# False
+# 12
+```
+
+| Programa de la guía | Qué no dice la salida | Qué hacer |
+|---|---|---|
+| «Prime check» y «Primes up to 50» | Para el 0 y el 1 dice que son primos (`all()` de una lista vacía es `True`) | Empezar con `if n < 2: return False` |
+| «for-else» con `range(2, 9)` | Solo sirve para el 97: hay que probar hasta la raíz cuadrada del número | `range(2, math.isqrt(n) + 1)` |
+| «Reverse a number» | 1200 da 21 y un número negativo da error | Tratar el signo aparte y decidir qué se hace con los ceros |
+| «Missing number» | Si falta más de uno, o hay uno repetido, da un número que no tiene sentido | Comparar conjuntos: `set(range(1, 7)) - set(nums)` |
+| «Invert a dictionary» y «Key with the max value» | Con valores repetidos se pierden claves o se elige una sin avisar | Agrupar: `defaultdict(list)` (5.2) |
+| «Regex: find emails» y «validate a phone» | Corta los dominios con dos puntos (`edu.xunta.gal`) y solo acepta móviles de la India | Para un correo, comprobar lo justo y mandar un mensaje de confirmación; para un teléfono, el formato del país |
+| «Encapsulation» con `self.__cash` | `hasattr(w, "__cash")` da `False`, pero `w._Wallet__cash` sigue dando 100: no es privado, solo cambia de nombre | Un `@property` con *setter* que valide |
+| «Type hints» | `add("1", "2")` da `'12'` sin error | Un comprobador de tipos (mypy) o validar los datos de entrada |
+| «Read and write a file» sin `encoding` | Hasta Python 3.14, en Windows, un texto con tildes podía guardarse con otra codificación. Desde Python 3.15, UTF-8 es la codificación por defecto | Escribir siempre `encoding="utf-8"`: así funciona igual en cualquier versión |
+| «Recursive Fibonacci» | `fib(25)` hace 242 785 llamadas | `lru_cache` (como hace la propia guía en el programa 134) o un bucle |
+
+La costumbre que enseña esta tabla: **probar cada programa con un caso que la guía no eligió** (el 0, el 1, un vacío, un repetido, un empate, un dato de aquí). Se practica en [E209](ejercicios.html#bloque-bi--153-programas-con-su-salida-cuando-cambias-el-dato-e209).
 
 Los ejercicios [E95–E98](ejercicios.html#bloque-s--python-a-fondo-preguntas-tipo-entrevista-e95e98-e141e142-y-e145e146) practican estas preguntas, los programas clásicos de las entrevistas (palíndromos, anagramas, primos...) y la revisión crítica de una hoja de «preguntas importantes de Python».
 

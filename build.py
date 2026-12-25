@@ -84,6 +84,7 @@ UD_EJERCICIOS = {
     "BE": ["UD4", "UD5"],
     "BF": ["UD5"],
     "BG": ["UD5", "UD2"],
+    "BH": ["UD2"],
     "prompt": ["UD2"],
 }
 CABECERA = re.compile(r'<(h[23])\s+id="([^"]+)">(.*?)</\1>', re.S)

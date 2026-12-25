@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E207 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E208 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -613,6 +613,84 @@ mensaje = f"Hola, {nombre}"
 # Instrucción 3: Mostrar resultado
 print(mensaje)
 ```
+
+#### Antes del primer programa: instalar Python y comprobar que funciona
+
+Para escribir el primer programa hace falta Python instalado y un editor. Los pasos de muchos apuntes caducan pronto: el instalador cambia, las versiones también, y un error de instalación hace perder la primera clase. Lo que sigue está comprobado en diciembre de 2026.
+
+**Qué versión.** Sale una versión nueva cada octubre y cada una recibe arreglos durante unos cinco años. La última es **Python 3.15** (octubre de 2026). Python 2 dejó de recibir arreglos en enero de 2020: no se usa para nada nuevo. Las versiones actuales necesitan **Windows 10 o posterior** (Windows 7 dejó de funcionar con Python 3.9 y Windows 8.1, con 3.13).
+
+| Año | Versión | Qué trajo |
+|-----|---------|-----------|
+| 1991 | 0.9.0 | Primera publicación, de Guido van Rossum |
+| 1994 | 1.0 | `lambda`, `map` y `filter` |
+| 2000 | 2.0 | Listas por comprensión y un recolector que libera los ciclos de objetos |
+| 2008 | 3.0 | Cambios que rompen código de la 2 (`print()` pasa a ser una función, el texto es Unicode) |
+| 2026 | 3.15 | La versión actual |
+
+**Cómo instalarlo en Windows.** Desde 2025, python.org ofrece el **gestor de instalación de Python** (*Python install manager*), que sustituirá al instalador clásico en Python 3.16. Instala las versiones con la orden `py install 3.15` y deja dos órdenes en la terminal: `python` (la versión por defecto) y `py` (para elegir otra, como `py -3.14`). Ya no hay que marcar la casilla «Add Python to PATH». Si Windows abre la Tienda de Microsoft al escribir `python`, es un acceso directo de Windows que se desactiva en la configuración de aplicaciones de Windows, en «Alias de ejecución de aplicaciones». En macOS y Linux suele usarse `python3`.
+
+**Tres comprobaciones antes de empezar.** Guárdalas en `comprobar.py` y ejecútalas con `python comprobar.py`:
+
+```python
+import sys
+print(sys.version.split()[0])        # qué versión se está usando
+print(sys.executable)                # qué python.exe exactamente (útil si hay varios)
+print(sys.prefix != sys.base_prefix) # True si estás dentro de un entorno virtual
+# 3.13.18
+# /usr/local/bin/python3
+# False
+```
+
+(La salida es la del ordenador donde se probó; en el vuestro saldrá otra versión y otra ruta).
+
+**Instalar bibliotecas sin romper nada.** Las bibliotecas se instalan **por proyecto**, en un entorno virtual, y con `python -m pip` en lugar de `pip` a secas. Así se instalan en el mismo Python que ejecuta el programa, aunque haya varios:
+
+```text
+python -m venv .venv                 # una vez por proyecto
+.venv\Scripts\activate               # Windows (macOS y Linux: source .venv/bin/activate)
+python -m pip install numpy          # se instala solo dentro del proyecto
+```
+
+Si sale «Permiso denegado», la solución **no** es abrir la terminal como administrador: eso instala en el Python de todo el sistema y puede estropear otros programas. Hay que usar un entorno virtual. Más detalles en [Estilo y organización de un proyecto](#estilo-y-organización-de-un-proyecto) y, con una herramienta más rápida, en [uv, Ruff y anotaciones de tipo](#herramientas-del-proyecto-uv-ruff-y-anotaciones-de-tipo).
+
+**Qué editor.** Para empezar, uno sencillo. Después, el que se use en clase:
+
+| Editor | Para quién | Ojo |
+|--------|-----------|-----|
+| **Thonny** | Primeros días: trae su propio Python y enseña las variables paso a paso | Se queda corto en proyectos grandes |
+| **IDLE** | Viene con Python, sin instalar nada | Muy básico |
+| **VS Code** | El resto del curso | Hay que instalar la extensión de Python y elegir el intérprete del `.venv` |
+| **Jupyter / Google Colab** | Análisis de datos y ML | Colab necesita cuenta de Google: en clase, con la del centro |
+
+Más en [IDEs locales](#ides-locales-entornos-de-desarrollo).
+
+**Dos errores que asustan el primer día.** Python lee **todo el archivo antes de ejecutar nada** (lo compila a *bytecode*, como se explica en [Cómo ejecuta Python tu programa](#cómo-ejecuta-python-tu-programa-y-cómo-gestiona-la-memoria)). Por eso un error de sintaxis en la última línea impide que se ejecute incluso la primera:
+
+```python
+# roto.py
+print("Hola, Uxía")
+print("Adiós"
+#   File "roto.py", line 2
+#     print("Adiós"
+#          ^
+# SyntaxError: '(' was never closed
+```
+
+No sale «Hola, Uxía»: no se ejecutó nada. El segundo error es un espacio de más al principio de una línea. En Python la sangría **forma parte de la sintaxis**, también en un programa de dos líneas:
+
+```python
+# sangria.py
+print("uno")
+    print("dos")
+#   File "sangria.py", line 2
+#     print("dos")
+# IndentationError: unexpected indent
+```
+
+**Módulo y paquete.** Un **módulo** es un archivo `.py`; un **paquete** es una carpeta con módulos. El archivo `__init__.py` sirve para ejecutar código al importar la carpeta, pero desde Python 3.3 **no es obligatorio**: una carpeta `notas/` con `calculos.py` dentro ya se importa con `from notas.calculos import media`.
+
+Lo que suelen decir mal los apuntes de instalación se practica en [E208](ejercicios.html#bloque-bh--instalar-python-y-el-primer-programa-lo-que-ha-cambiado-e208).
 
 ### 1.2 Variables y Asignación
 Una **variable** es un contenedor que almacena un valor.
@@ -9358,6 +9436,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *Python Complete Notes, Part 2* (@codedsoul_05, PDF de 40 págs., preguntas de entrevista; texto con pdftotext) | Fechas con `datetime` (formato, zonas, `utcnow` obsoleto) y la trampa de `lista or []`; los fallos de la fuente (coma flotante, tuplas, salidas de ejemplo) se contrastaron ejecutándolos | 5.7 y 4.4 |
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
+| *Python Programming: Full Course Notes*, índice y capítulo 1 (cse_aspirant_v; 15 láminas en estilo cuaderno, en inglés, marcadas en parte como «Contenido de IA»; faltó la 15) | Ya estaban la ejecución con *bytecode*, los entornos virtuales, los editores principales y los primeros programas. Se añadió en 1.1 «Antes del primer programa»: versiones y fechas, el gestor de instalación de Windows, tres comprobaciones con `sys`, `python -m pip` dentro de un entorno virtual, Thonny e IDLE, los dos errores del primer día y los paquetes sin `__init__.py`. Sus datos caducados y sus consejos peligrosos, en E208 | 1.1 · E208 |
 | *6 projects to understand the math behind AI* (@jganesh.ai, PDF de 3 págs.; seis proyectos desde cero con su comprobación) | Ya estaban la pérdida inicial ln C, el momento y Adam, la retropropagación, la máscara causal y la difusión. Se añadió en 14.7 «Seis proyectos desde cero y la comprobación de cada uno»: tabla de comprobaciones, un motor de derivadas con la suma de gradientes, *word2vec* con muestreo negativo, la pérdida inicial según la escala de los pesos y el ruido final de la difusión según se normalicen o no los datos. Sus frases sin condiciones, en E207 | 14.7 · E207 |
 | *Agentic AI: from LLMs to autonomous AI agents* (@abhi_techhub con Simpliaxis, PDF de 11 págs. en imagen; leído como imagen, sin la página de publicidad) | Todo estaba ya en 14.19 (agentes, RAG, herramientas, MCP, multiagente, aprobación humana). Sus datos caducados (modelos y ventanas de contexto, Operator) y sus promesas sin condiciones, en E207 | E207 |
 | *100 Python programs for data analyst work* (PDF de 18 págs.; 100 programas cortos con su salida) | Contrastados ejecutándolos: casi todo ya estaba. Añadidos el método del cuartil en el IQR, `calendar.monthrange` y dos trampas con datos que faltan. El patrón de correo del PDF rechaza direcciones válidas (`ana@mail.co.uk`, `a-b@mail.com`): ya lo avisa el «Con cuidado» de las expresiones regulares | secciones 5 y 6 |

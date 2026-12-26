@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E215 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E216 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -7420,6 +7420,64 @@ print("referencia" in hijo, "referencia" in DOC[i])   # False True
 
 Con el fragmento hijo, el modelo contestaría «tres libros» sin avisar de la excepción. Con el **padre** (el párrafo entero) sí tiene la excepción delante. Por eso el tamaño «ideal» de fragmento no es un número fijo: depende de los documentos, y se decide midiendo ([E205](ejercicios.html#bloque-be--ia-generativa-lo-que-las-18-láminas-no-avisan-e205), frase 5).
 
+#### Qué dice de verdad un coseno, y más nombres de RAG avanzado
+
+**El coseno, con ángulos.** La similitud del coseno es el coseno del **ángulo** entre la pregunta y el trozo. Vale 1 si apuntan igual, 0 si forman un ángulo recto y es negativa si apuntan en sentidos contrarios. Un ángulo de 45° **no** es «sin relación»: da 0,71.
+
+```python
+import numpy as np
+q = np.array([1.0, 0.0])                                  # la pregunta, en un plano
+for grados in [0, 20, 45, 60, 90, 135]:
+    r = np.radians(grados)
+    doc = np.array([np.cos(r), np.sin(r)])
+    cos = q @ doc / (np.linalg.norm(q) * np.linalg.norm(doc))
+    print(f"{grados:>3}°  coseno {cos:+.2f}")
+#   0°  coseno +1.00
+#  20°  coseno +0.94
+#  45°  coseno +0.71
+#  60°  coseno +0.50
+#  90°  coseno +0.00
+# 135°  coseno -0.71
+```
+
+Con *embeddings* reales hay otro matiz: cada modelo tiene su propia escala. En algunos, dos textos sin nada que ver dan 0,1; en otros, 0,6 o 0,7. Por eso un **umbral** como «descarta lo que baje de 0,75» no se copia de un resumen: se ajusta con preguntas de prueba propias y con el modelo que se va a usar («Medir la recuperación», en [RAG mejorado](#rag-mejorado-trozos-con-solapamiento-reordenación-y-bases-vectoriales)).
+
+**HyDE: buscar con una respuesta inventada.** Las preguntas son cortas y no se parecen a los documentos. En HyDE (*Hypothetical Document Embeddings*) un modelo escribe primero una respuesta **inventada**, y se busca con ella, porque se parece más a un documento que la pregunta. La respuesta inventada **no** se le da al usuario: solo sirve para buscar. Con un parecido de palabras se ve la idea:
+
+```python
+import re
+def palabras(t): return set(re.findall(r"\w+", t.lower())) - {"de", "la", "el", "se", "en", "a", "y", "me", "los", "las"}
+def parecido(a, b): return len(palabras(a) & palabras(b)) / len(palabras(a) | palabras(b))
+
+normas = {
+  "devoluciones": "Las devoluciones del material comprado en la cafetería se aceptan en un plazo de 14 días con el tique.",
+  "excursiones":  "El dinero de las excursiones se paga en secretaría antes del viernes.",
+}
+pregunta = "¿me devuelven el dinero?"
+# HyDE: un modelo escribe primero una respuesta inventada, y se busca con ella
+inventada = "Sí, las devoluciones se aceptan en un plazo de días si traes el tique de compra."
+
+for consulta in [pregunta, inventada]:
+    mejor = max(normas, key=lambda k: parecido(consulta, normas[k]))
+    print(f"{consulta[:30]:<32} → {mejor}")
+# ¿me devuelven el dinero?         → excursiones
+# Sí, las devoluciones se acepta   → devoluciones
+```
+
+La pregunta comparte «dinero» con la norma equivocada. La respuesta inventada, aunque tenga datos falsos («un plazo de días»), usa las palabras de la norma buena. El coste es una llamada más al modelo antes de cada búsqueda.
+
+**Más nombres para reconocerlos.** Salen en muchos resúmenes, y conviene saber qué arreglan antes de usarlos:
+
+| Nombre | Qué hace | Qué arregla | Coste |
+|--------|----------|-------------|-------|
+| **Ventana de frases** (*sentence window*) | Busca frase a frase y entrega la frase con sus vecinas | La frase suelta pierde el contexto (como [padre e hijo](#cuando-el-rag-básico-falla-técnicas-avanzadas)) | Más texto en el *prompt* |
+| **Self-RAG** | El modelo decide si necesita buscar y revisa si su respuesta se apoya en lo recuperado | Búsquedas que no hacían falta y respuestas sin apoyo | Un modelo entrenado para eso, o varias llamadas |
+| **RAG correctivo** (*Corrective RAG*, CRAG) | Un evaluador puntúa los trozos; si son malos, se reescribe la consulta o se busca en otra fuente | Recuperación pobre | Una evaluación y quizá otra búsqueda |
+| **GraphRAG** | Construye un **grafo** de entidades y relaciones a partir de los documentos y busca en él | Preguntas que unen hechos de muchos documentos («¿qué tienen en común…?») | Construir el grafo es caro |
+| **RAG agéntico** | Un agente planea varios pasos y usa la búsqueda como una herramienta más ([14.19](#1419-de-prototipo-a-aplicación-herramientas-de-ingeniería-de-ia)) | Preguntas de varios pasos | Muchas llamadas y más difícil de evaluar |
+
+La regla de siempre: **mide primero dónde falla** y añade una de estas solo si arregla ese fallo. La reordenación y la búsqueda híbrida suelen dar más mejora por menos coste que cualquiera de la tabla.
+
 #### ¿Prompt, RAG o ajuste fino?
 
 | Necesidad | Mejor opción | Por qué |
@@ -9785,6 +9843,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *FastAPI Complete Notes* (PDF de 27 págs., texto con lectura directa) | Casi todo ya estaba; tres fallos probados con Starlette y Pydantic (errores de validación que no se pueden convertir a JSON, `NaN` en `describe()` y CORS con comodín y credenciales) | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
+| *RAG & LLM Handbook* (@quick2knowledge; carrusel de 10 láminas en capturas, con el borde inferior cortado) | Casi todo ya estaba (tokens, *embeddings*, bases vectoriales, trozos y solapamiento, búsqueda híbrida, reordenación, padre e hijo, medidas de recuperación, fidelidad, prompt, RAG o ajuste fino). Se añadió en 14.8 «Qué dice de verdad un coseno, y más nombres de RAG avanzado»: el coseno con ángulos (45° da 0,71), umbrales que dependen del modelo, HyDE con un ejemplo y una tabla con ventana de frases, Self-RAG, RAG correctivo, GraphRAG y RAG agéntico. Diez frases de la guía, en el ejercicio E216 (bloque BP) | 14.8 y E216 |
 | *Deep Learning – A Complete Handwritten Study Guide* (@AdarshChetan, publicado por codingtutort; 14 de sus 15 láminas en capturas, la 15 no llegó) | Casi todo ya estaba (perceptrón, activaciones, propagación, pérdidas, retropropagación, optimizadores, CNN, RNN y LSTM, regularización, atención). Se añadió en 14.7 «Una red 2-2-1 a mano»: retropropagación con números a través de la capa oculta y comprobación numérica; qué es una red «profunda» y el teorema de aproximación universal; *dropout* clásico frente a invertido al predecir; *BatchNorm* con medias móviles al predecir; el tamaño 1 × 1 de un filtro 3 × 3 sobre 3 × 3. Diez frases de la guía, en el ejercicio E215 (bloque BO) | 14.7 y E215 |
 | *40 Python Programs Every Data Engineer Should Practise* (dataengineer_ganesh.ai; carrusel de 20 láminas con código y salida; llegaron 17, sin la 1, la 7 y la 20) | Se ejecutaron los 38 programas de las láminas: todas las salidas coinciden. Se añadió en 14.18 «Una cuarta guía» con sus trucos (división hacia arriba, `heapq.merge`, `accumulate`, deriva del esquema) y nueve programas que fallan con datos reales (carga incremental sin año, fecha en el nombre, extensión, MiB y MB, reintentos, último registro, nulos) | 14.18 y E214 |
 | *Git Complete Notes* (theautomationengineer, de Achal Singh; 19 láminas en estilo cuaderno, en inglés) | Casi todo ya estaba en 14.19 y en Ampliación 6 (zonas, ramas, *merge* y *rebase*, remotos, `restore`, `reset`, `revert`, `reflog`, `stash`, etiquetas, `.gitignore`, *forks* y *pull requests*, CI/CD). Se añadió en 14.19 «Los mensajes de error más comunes, reproducidos» (cinco errores reales en un repositorio de prueba), `rebase -i HEAD~N`, los alias de Git, `check-ignore`, `--force-with-lease` y *Conventional Commits* | 14.19 y E213 |

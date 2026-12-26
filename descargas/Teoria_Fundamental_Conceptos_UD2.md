@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E209 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E210 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -439,6 +439,122 @@ arbol = [[3, 12], [2, 8]]
 print(minimax(arbol, True))   # 3: la primera jugada garantiza al menos 3 aunque el rival juegue bien
 ```
 
+#### Comparar búsquedas: anchura, profundidad, profundización iterativa y A*
+
+Un problema de búsqueda tiene un **estado inicial**, unas **acciones**, el resultado de cada acción, una **prueba de meta** y un **coste** del camino. Para comparar algoritmos se usan dos números: *b*, cuántas opciones hay en cada paso, y *d*, a cuántos pasos está la meta más cercana (*m* es la profundidad máxima del árbol).
+
+| Algoritmo | Qué explora primero | Memoria | ¿Encuentra el camino más corto? |
+|-----------|--------------------|---------|---------------------------------|
+| **Anchura** (BFS) | Todo lo que está a 1 paso, luego a 2… | Mucha: del orden de *b*^*d* | Sí, si todos los pasos cuestan lo mismo |
+| **Profundidad** (DFS) | Una rama hasta el final, y vuelve atrás | Poca: del orden de *b*·*m* | No; y en un árbol infinito puede no acabar |
+| **Profundización iterativa** | Profundidad con un límite que sube: 1, 2, 3… | Poca: del orden de *b*·*d* | Sí, si todos los pasos cuestan lo mismo |
+| **Dijkstra** (coste uniforme) | El camino más barato hasta ahora | Mucha | Sí, con costes distintos |
+| **Voraz** | Lo que *parece* más cerca de la meta | Depende | No |
+| **A\*** | Lo que tiene menor *f* = *g* + *h* | Mucha | Sí, si *h* es **admisible** |
+
+En A\*, *g*(*n*) es lo que ya ha costado llegar a *n* y *h*(*n*) es una **estimación** de lo que falta (la **heurística**). Una heurística es **admisible** si **nunca sobreestima** lo que falta: entonces A\* encuentra el camino más corto. Si además es **consistente** (la estimación no baja más que el coste de cada paso), no hace falta volver a abrir casillas ya cerradas. La búsqueda **voraz** solo mira *h*: suele ir rápido, pero no garantiza el mejor camino, y a veces ni siquiera es rápida.
+
+La diferencia de memoria es enorme. Con 10 opciones por paso y la meta a 6 pasos:
+
+```python
+b, d = 10, 6           # 10 opciones en cada paso, la meta a 6 pasos
+print(f"anchura guarda hasta {b**d:,} nodos; profundización iterativa, unos {b*d}")
+# Tiempo: la profundización iterativa repite los niveles de arriba, pero cuesta poco más
+total_ids = sum((d - k + 1) * b**k for k in range(d + 1))
+total_bfs = sum(b**k for k in range(d + 1))
+print(f"nodos generados: anchura {total_bfs:,}, profundización iterativa {total_ids:,} ({total_ids/total_bfs:.2f} veces)")
+# anchura guarda hasta 1,000,000 nodos; profundización iterativa, unos 60
+# nodos generados: anchura 1,111,111, profundización iterativa 1,234,567 (1.11 veces)
+```
+
+Repetir los niveles de arriba casi no cuesta, porque casi todos los nodos están en el último nivel.
+
+**Anchura frente a A\* en un plano del instituto.** Se busca el camino del aula (S) a la cafetería (M) por un plano con paredes (#). La heurística es la **distancia Manhattan** (pasos en horizontal más pasos en vertical, sin contar las paredes): nunca sobreestima, porque no se puede llegar en menos pasos.
+
+```python
+from collections import deque
+import heapq
+
+plano = ["S.......##",
+         "###...#...",
+         "#..##....#",
+         ".#.....###",
+         "#.........",
+         ".........M"]
+filas, cols = len(plano), len(plano[0])
+inicio, meta = (0, 0), (5, 9)
+def vecinos(c):
+    f, k = c
+    for df, dk in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+        nf, nk = f + df, k + dk
+        if 0 <= nf < filas and 0 <= nk < cols and plano[nf][nk] != "#":
+            yield (nf, nk)
+
+def anchura():
+    cola, padre, expandidos = deque([inicio]), {inicio: None}, 0
+    while cola:
+        c = cola.popleft(); expandidos += 1
+        if c == meta: break
+        for v in vecinos(c):
+            if v not in padre:
+                padre[v] = c; cola.append(v)
+    return padre, expandidos
+
+def a_estrella(h):
+    abiertos, g, padre, expandidos = [(h(inicio), 0, inicio)], {inicio: 0}, {inicio: None}, 0
+    cerrados = set()
+    while abiertos:
+        f, gc, c = heapq.heappop(abiertos)
+        if c in cerrados: continue
+        cerrados.add(c); expandidos += 1
+        if c == meta: break
+        for v in vecinos(c):
+            if gc + 1 < g.get(v, 1e9):
+                g[v] = gc + 1; padre[v] = c
+                heapq.heappush(abiertos, (gc + 1 + h(v), gc + 1, v))
+    return padre, expandidos
+
+def largo(padre):
+    n, c = 0, meta
+    while padre[c] is not None: c = padre[c]; n += 1
+    return n
+
+manhattan = lambda c: abs(c[0] - meta[0]) + abs(c[1] - meta[1])
+exagerada = lambda c: 5 * manhattan(c)            # sobreestima: no es admisible
+for nombre, (padre, exp) in [("anchura (BFS)", anchura()),
+                             ("A* con Manhattan", a_estrella(manhattan)),
+                             ("A* con 5 × Manhattan", a_estrella(exagerada))]:
+    print(f"{nombre:22s} pasos {largo(padre):2d} · casillas expandidas {exp:2d}")
+# anchura (BFS)          pasos 14 · casillas expandidas 42
+# A* con Manhattan       pasos 14 · casillas expandidas 30
+# A* con 5 × Manhattan   pasos 16 · casillas expandidas 20
+```
+
+Con Manhattan, A\* encuentra el mismo camino que la anchura (14 pasos) mirando menos casillas. Con una heurística que sobreestima, mira todavía menos, pero el camino sale **2 pasos más largo**: ir más rápido no sirve si la respuesta está mal.
+
+**Poda alfa-beta.** Es el mismo minimax de arriba, con dos números más: *alfa*, lo mejor que ya tengo asegurado, y *beta*, lo mejor que el rival me deja. Cuando *alfa* ≥ *beta*, el resto de esa rama no puede cambiar la decisión y no se mira. El resultado es el mismo; solo se ahorra trabajo:
+
+```python
+hojas_vistas = 0
+def alfabeta(nodo, maximizo, alfa=float("-inf"), beta=float("inf")):
+    global hojas_vistas
+    if isinstance(nodo, (int, float)):
+        hojas_vistas += 1
+        return nodo
+    for hijo in nodo:
+        v = alfabeta(hijo, not maximizo, alfa, beta)
+        if maximizo: alfa = max(alfa, v)
+        else: beta = min(beta, v)
+        if alfa >= beta:          # el rival nunca dejará llegar aquí: se poda
+            break
+    return alfa if maximizo else beta
+arbol = [[3, 12, 8], [2, 4, 6], [14, 5, 2]]
+print(alfabeta(arbol, True), "· hojas miradas:", hojas_vistas, "de 9")
+# 3 · hojas miradas: 7 de 9
+```
+
+Al ver el 2 en la segunda jugada, ya se sabe que el rival la dejará en 2 o menos, peor que el 3 asegurado: el 4 y el 6 no se miran. Cuanto mejor ordenadas estén las jugadas, más se poda.
+
 ### 0.8 Resolver problemas optimizando
 
 **Optimizar** = buscar la mejor solución según una **función objetivo**, respetando unas **restricciones**.
@@ -495,7 +611,7 @@ Cuando un problema es demasiado grande para resolverlo exactamente, se aceptan *
 import random
 
 class Aspirador:
-    """Agente reactivo simple para un mundo de dos casillas: A y B."""
+    """Agente para un mundo de dos casillas, A y B, que recuerda lo que ha visto."""
     def __init__(self):
         self.posicion = "A"
         self.conocimiento = {}                  # lo que sabe de cada casilla
@@ -532,6 +648,98 @@ for paso in range(10):
 ```
 
 Este agente **no aprende**: es un automatismo con memoria. Para que aprendiera, por ejemplo qué casilla se ensucia más para visitarla antes, haría falta un modelo de ML (UD5) o aprendizaje por refuerzo.
+
+#### Tipos de agentes y propiedades del entorno
+
+**PEAS: cómo describir un agente.** Antes de programarlo, se escriben cuatro cosas: la medida de rendimiento (*Performance*), el entorno (*Environment*), los actuadores (*Actuators*) y los sensores (*Sensors*). Es la tabla de arriba con otro nombre: para el coche autónomo, P = llegar seguro, a tiempo y con confort; E = carreteras, tráfico y personas; A = dirección, freno y acelerador; S = cámaras, radar y GPS.
+
+**Cinco tipos de agente**, de menos a más capaz:
+
+| Tipo | Cómo decide | Ejemplo |
+|------|-------------|---------|
+| **Reactivo simple** | Solo con lo que percibe ahora: «si veo esto, hago aquello» | Un termostato |
+| **Basado en modelo** | Guarda un **estado** con lo que no ve ahora | El aspirador de arriba: recuerda qué casillas ya están limpias |
+| **Basado en objetivos** | Busca acciones que lleven a una **meta** | Un GPS que planifica la ruta (0.7) |
+| **Basado en utilidad** | Compara **lo bueno** que es cada resultado, no solo si llega | Un GPS que pesa tiempo, peajes y consumo |
+| **Que aprende** | Mejora su forma de decidir con la experiencia | Un filtro de correo basura que se entrena (UD5) |
+
+El aspirador de arriba parece reactivo, pero no lo es: como guarda `conocimiento`, es **basado en modelo**. Sin esa memoria no sabría cuándo parar.
+
+**Propiedades del entorno.** Deciden qué tipo de agente hace falta:
+
+| Propiedad | Un extremo | El otro | Ajedrez | Coche autónomo |
+|-----------|-----------|---------|---------|----------------|
+| ¿Lo ve todo? | Totalmente observable | Parcialmente observable | Totalmente | Parcialmente (lo que hay tras una curva) |
+| ¿Cada acción da siempre lo mismo? | Determinista | Estocástico | Determinista | Estocástico |
+| ¿Cambia mientras piensa? | Estático | Dinámico | Estático (sin reloj) | Dinámico |
+| ¿Cuántos estados y acciones? | Discreto | Continuo | Discreto | Continuo |
+| ¿Cuántos agentes? | Uno solo | Varios | Dos, rivales | Muchos |
+
+Cuanto más a la derecha está el entorno, más difícil es el problema: un entorno parcialmente observable necesita memoria (un modelo), y uno estocástico necesita probabilidades.
+
+#### Agentes basados en conocimiento: lógica y reglas
+
+Un agente **basado en conocimiento** guarda **hechos** y **reglas** (la **base de conocimiento**) y un **motor de inferencia** que saca hechos nuevos. Es la idea de los sistemas expertos de los años 80 ([0.4](#04-breve-historia-de-la-ia-veranos-e-inviernos)).
+
+**Lógica proposicional.** Trabaja con frases que son verdaderas o falsas (P: «llueve»; Q: «el recreo es dentro»):
+
+| Símbolo | Se lee | Es verdad cuando… |
+|---------|--------|-------------------|
+| ¬P | no P | P es falsa |
+| P ∧ Q | P y Q | las dos son verdad |
+| P ∨ Q | P o Q | al menos una es verdad |
+| P → Q | si P, entonces Q | no pasa que P sea verdad y Q falsa |
+| P ↔ Q | P si y solo si Q | las dos tienen el mismo valor |
+
+La que más confunde es la implicación: «si llueve, el recreo es dentro» solo es **falsa** si llueve y el recreo es fuera. Si no llueve, la regla no dice nada, y se cuenta como verdadera:
+
+```python
+from itertools import product
+print("P     Q     P→Q")
+for p, q in product([True, False], repeat=2):
+    print(f"{p!s:5} {q!s:5} {(not p) or q}")   # P→Q es falso solo si P es verdad y Q es falso
+# P     Q     P→Q
+# True  True  True
+# True  False False
+# False True  True
+# False False True
+```
+
+La regla de deducción básica es el **modus ponens**: si sé que P → Q y sé que P, entonces sé Q. La **lógica de primer orden** añade objetos, relaciones y los cuantificadores ∀ («para todo») y ∃ («existe»): ∀x Alumno(x) → TieneHorario(x) vale para todo el alumnado a la vez, sin escribir una regla por persona.
+
+**Dos formas de razonar con reglas.** El encadenamiento **hacia delante** parte de los hechos y aplica reglas hasta que no sale nada nuevo (lo guían los datos). El encadenamiento **hacia atrás** parte de la pregunta y busca qué hechos la apoyan (lo guía la meta):
+
+```python
+# Encadenamiento hacia delante: de los hechos a las conclusiones
+reglas = [({"llueve"}, "recreo_dentro"),
+          ({"recreo_dentro", "hay_partido"}, "partido_aplazado"),
+          ({"partido_aplazado"}, "avisar_familias")]
+hechos = {"llueve", "hay_partido"}
+nuevo = True
+while nuevo:
+    nuevo = False
+    for si, entonces in reglas:
+        if si <= hechos and entonces not in hechos:   # modus ponens: si se cumple todo el «si», se añade el «entonces»
+            hechos.add(entonces); nuevo = True
+            print("deduzco:", entonces)
+
+# Encadenamiento hacia atrás: de la pregunta a los hechos que la apoyan
+def demostrar(meta, hechos_iniciales):
+    if meta in hechos_iniciales:
+        return True
+    return any(entonces == meta and all(demostrar(s, hechos_iniciales) for s in si)
+               for si, entonces in reglas)
+print(demostrar("avisar_familias", {"llueve", "hay_partido"}),
+      demostrar("avisar_familias", {"llueve"}))
+# deduzco: recreo_dentro
+# deduzco: partido_aplazado
+# deduzco: avisar_familias
+# True False
+```
+
+Sin partido no hay que avisar a nadie, aunque llueva: la segunda pregunta da `False`. Estos sistemas explican **por qué** concluyen algo (basta seguir las reglas), pero no aprenden: si cambia el horario, alguien tiene que reescribir las reglas. Es la diferencia entre la IA simbólica y el aprendizaje automático de la UD5.
+
+Las frases cortas de unos apuntes sobre todo esto se revisan en [E210](ejercicios.html#bloque-bj--ia-desde-cero-en-diez-láminas-lo-que-se-queda-corto-e210).
 
 ### 0.10 La IA en el mundo real y la ética
 
@@ -9437,6 +9645,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *FastAPI Complete Notes* (PDF de 27 págs., texto con lectura directa) | Casi todo ya estaba; tres fallos probados con Starlette y Pydantic (errores de validación que no se pueden convertir a JSON, `NaN` en `describe()` y CORS con comodín y credenciales) | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
+| *AI – Full Course Notes* (cse_aspirant_v; 10 láminas en estilo cuaderno, en inglés: portada, índice de 22 capítulos y capítulos 1 a 8) | Ya estaban la historia, los tipos de IA, el teorema de Bayes con la tasa base, las bases de ML, la partición de datos, la regresión, la regularización y los clasificadores. Se añadió en 0.7 la comparación de búsquedas (memoria de anchura y profundización iterativa, A\* con heurística admisible y con una que sobreestima, poda alfa-beta) y en 0.9 PEAS, los cinco tipos de agente, las propiedades del entorno y los agentes basados en conocimiento (lógica proposicional, modus ponens, encadenamiento hacia delante y hacia atrás). Sus frases que se quedan cortas, en E210 | 0.7 · 0.9 · E210 |
 | *Python Handbook: 153 Programs* (dataengineer_ganesh.ai; carrusel de 20 láminas con título, código y salida; llegaron 19, sin la de listas) | Se ejecutaron los 60 programas comprobables de las láminas: todas las salidas coinciden. Casi todo ya estaba en las secciones 1–5, 14.12 y 14.14. Se añadió en 14.18, junto a la guía de 160 programas, lo que pasa al cambiar el dato (primos con 0 y 1, `for-else` con un rango fijo, número que falta, diccionarios con valores repetidos, expresiones regulares, nombres con `__`, anotaciones, archivos sin `encoding` y UTF-8 por defecto en Python 3.15) | 14.18 · E209 |
 | *Python Programming: Full Course Notes*, índice y capítulo 1 (cse_aspirant_v; 15 láminas en estilo cuaderno, en inglés, marcadas en parte como «Contenido de IA»; faltó la 15) | Ya estaban la ejecución con *bytecode*, los entornos virtuales, los editores principales y los primeros programas. Se añadió en 1.1 «Antes del primer programa»: versiones y fechas, el gestor de instalación de Windows, tres comprobaciones con `sys`, `python -m pip` dentro de un entorno virtual, Thonny e IDLE, los dos errores del primer día y los paquetes sin `__init__.py`. Sus datos caducados y sus consejos peligrosos, en E208 | 1.1 · E208 |
 | *6 projects to understand the math behind AI* (@jganesh.ai, PDF de 3 págs.; seis proyectos desde cero con su comprobación) | Ya estaban la pérdida inicial ln C, el momento y Adam, la retropropagación, la máscara causal y la difusión. Se añadió en 14.7 «Seis proyectos desde cero y la comprobación de cada uno»: tabla de comprobaciones, un motor de derivadas con la suma de gradientes, *word2vec* con muestreo negativo, la pérdida inicial según la escala de los pesos y el ruido final de la difusión según se normalicen o no los datos. Sus frases sin condiciones, en E207 | 14.7 · E207 |

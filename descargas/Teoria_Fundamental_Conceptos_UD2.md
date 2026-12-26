@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E210 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E211 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -9645,6 +9645,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *FastAPI Complete Notes* (PDF de 27 págs., texto con lectura directa) | Casi todo ya estaba; tres fallos probados con Starlette y Pydantic (errores de validación que no se pueden convertir a JSON, `NaN` en `describe()` y CORS con comodín y credenciales) | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
+| *150 Python Programs with Code and Real Output* (PDF de 79 págs. con 150 programas en diez temas, texto con pdfplumber; distinto de «150+ Basic Python Programs») | Se ejecutaron los 150 programas: todas las salidas coinciden, salvo fechas, tiempos y el tipo `object` de Pandas 2. Casi todo ya estaba en las secciones 1–7, 14.12 y 14.14. Se añadió en 14.18 «Una tercera guía»: nueve programas que fallan al cambiar el dato (potencia negativa, palíndromos con tildes, Boyer-Moore sin mayoría, `sort` que cambia la lista, `k = 0`, la cuenta bancaria sin validar, las etiquetas de `pd.cut` y `memo={}`) | 14.18 y E211 |
 | *AI – Full Course Notes* (cse_aspirant_v; 10 láminas en estilo cuaderno, en inglés: portada, índice de 22 capítulos y capítulos 1 a 8) | Ya estaban la historia, los tipos de IA, el teorema de Bayes con la tasa base, las bases de ML, la partición de datos, la regresión, la regularización y los clasificadores. Se añadió en 0.7 la comparación de búsquedas (memoria de anchura y profundización iterativa, A\* con heurística admisible y con una que sobreestima, poda alfa-beta) y en 0.9 PEAS, los cinco tipos de agente, las propiedades del entorno y los agentes basados en conocimiento (lógica proposicional, modus ponens, encadenamiento hacia delante y hacia atrás). Sus frases que se quedan cortas, en E210 | 0.7 · 0.9 · E210 |
 | *Python Handbook: 153 Programs* (dataengineer_ganesh.ai; carrusel de 20 láminas con título, código y salida; llegaron 19, sin la de listas) | Se ejecutaron los 60 programas comprobables de las láminas: todas las salidas coinciden. Casi todo ya estaba en las secciones 1–5, 14.12 y 14.14. Se añadió en 14.18, junto a la guía de 160 programas, lo que pasa al cambiar el dato (primos con 0 y 1, `for-else` con un rango fijo, número que falta, diccionarios con valores repetidos, expresiones regulares, nombres con `__`, anotaciones, archivos sin `encoding` y UTF-8 por defecto en Python 3.15) | 14.18 · E209 |
 | *Python Programming: Full Course Notes*, índice y capítulo 1 (cse_aspirant_v; 15 láminas en estilo cuaderno, en inglés, marcadas en parte como «Contenido de IA»; faltó la 15) | Ya estaban la ejecución con *bytecode*, los entornos virtuales, los editores principales y los primeros programas. Se añadió en 1.1 «Antes del primer programa»: versiones y fechas, el gestor de instalación de Windows, tres comprobaciones con `sys`, `python -m pip` dentro de un entorno virtual, Thonny e IDLE, los dos errores del primer día y los paquetes sin `__init__.py`. Sus datos caducados y sus consejos peligrosos, en E208 | 1.1 · E208 |
@@ -9937,6 +9938,78 @@ print(suma("1", "2"))                    # 12: las anotaciones no se comprueban 
 | «Recursive Fibonacci» | `fib(25)` hace 242 785 llamadas | `lru_cache` (como hace la propia guía en el programa 134) o un bucle |
 
 La costumbre que enseña esta tabla: **probar cada programa con un caso que la guía no eligió** (el 0, el 1, un vacío, un repetido, un empate, un dato de aquí). Se practica en [E209](ejercicios.html#bloque-bi--153-programas-con-su-salida-cuando-cambias-el-dato-e209).
+
+**Una tercera guía: 150 programas con su salida real.** El PDF «150 Python Programs with Code and Real Output» (79 páginas) tiene el mismo formato, en diez temas: números, cadenas, listas, recursión, ordenación y búsqueda, pilas y listas enlazadas, diccionarios, archivos, clases y Pandas. Se ejecutaron aquí **los 150 programas** y la salida coincide en todos. Solo cambian la fecha y la hora en los programas que las escriben, y el tipo de las columnas de texto: el PDF dice `object` porque se hizo con Pandas 2, y con Pandas 3 sale `str` (ver «Pandas 2 y Pandas 3» en [7.3](#73-pandas-a-fondo)). Que la salida sea real no quiere decir que el programa esté bien: cada uno se prueba con el dato que sale bien. Estos fallan con otro dato, y no dan ningún error:
+
+```python
+import pandas as pd
+from collections import Counter
+def potencia(base, exp):                 # el de la guía
+    resultado = 1
+    for _ in range(exp):
+        resultado *= base
+    return resultado
+print(potencia(2, -1), 2 ** -1)          # 1 0.5: con exponente negativo, el bucle no da ninguna vuelta
+es_palindromo = lambda s: (t := s.lower().replace(" ", "")) == t[::-1]
+print(es_palindromo("¿Acaso hubo búhos acá?"))      # False: cuentan los signos y las tildes
+es_anagrama = lambda a, b: sorted(a.lower()) == sorted(b.lower())
+print(es_anagrama("monja", "jamón"))     # False: «o» y «ó» son letras distintas
+def mayoria(votos):                      # Boyer-Moore, como en la guía
+    cuenta, candidata = 0, None
+    for v in votos:
+        if cuenta == 0:
+            candidata = v
+        cuenta += 1 if v == candidata else -1
+    return candidata
+print(mayoria(["Uxía", "Brais", "Noa", "Brais", "Noa"]))   # Noa: nadie tiene mayoría y no avisa
+notas = [7, 3, 9, 5]
+def max_producto_tres(arr):
+    arr.sort()                           # ordena la lista de quien llama
+    return max(arr[-1] * arr[-2] * arr[-3], arr[0] * arr[1] * arr[-1])
+print(max_producto_tres(notas), notas)   # 315 [3, 5, 7, 9]: la lista original ya no es la misma
+k_esimo = lambda arr, k: sorted(arr, reverse=True)[k - 1]
+print(k_esimo([3, 2, 1, 5, 6, 4], 0))    # 1: k = 0 devuelve el más pequeño, sin error
+print(Counter("El zorro corre. el zorro salta".split()).most_common(3))
+class Cuenta:                            # BankAccount de la guía
+    def __init__(self, saldo=0):
+        self.saldo = saldo
+    def ingresar(self, x):
+        self.saldo += x
+        return self.saldo
+    def retirar(self, x):
+        if x > self.saldo:
+            return "Insufficient funds"
+        self.saldo -= x
+        return self.saldo
+c = Cuenta(100)
+print(c.retirar(-50), c.ingresar(-500))  # 150 -350: retirar en negativo suma dinero
+df = pd.DataFrame({"edad": [18, 60]})
+df["grupo"] = pd.cut(df["edad"], bins=[0, 18, 35, 60, 100], labels=["<18", "18-35", "36-60", "60+"])
+print(df["grupo"].tolist())              # ['<18', '36-60']: los 18 años caen en «<18»
+# 1 0.5
+# False
+# False
+# Noa
+# 315 [3, 5, 7, 9]
+# 1
+# [('zorro', 2), ('El', 1), ('corre.', 1)]
+# 150 -350
+# ['<18', '36-60']
+```
+
+| Programa de la guía | Qué no dice la salida | Qué hacer |
+|---|---|---|
+| «Power without the exponent operator» | Con exponente negativo devuelve 1 | Si `exp < 0`, devolver `1 / potencia(base, -exp)` |
+| «Palindrome check» y «Anagram check» | Solo quita los espacios: los signos y las tildes cuentan | Normalizar antes: `unicodedata.normalize("NFD", ...)` y quedarse con lo que cumple `isalnum()` |
+| «Majority element (Boyer-Moore)» | Si nadie tiene más de la mitad, devuelve igualmente a alguien | Una segunda pasada que cuente los votos de la candidata |
+| «Maximum product of three» | `arr.sort()` cambia la lista de quien llama a la función | `sorted(arr)`, que hace una copia |
+| «Kth largest element» | Con `k = 0` devuelve el más pequeño (`[-1]`); con `k` mayor que la lista, `IndexError` | Comprobar `1 <= k <= len(arr)` y lanzar `ValueError` |
+| «Word frequency counter» | «El» y «el», o «corre.» y «corre», cuentan como palabras distintas | `re.findall(r"\w+", texto.lower())` |
+| «BankAccount with deposit/withdraw» | Retirar −50 suma 50, ingresar −500 deja el saldo en negativo, y unas veces devuelve un número y otras un texto | Validar la cantidad y lanzar una excepción ([excepciones completas](#excepciones-completas-try--except--else--finally-y-raise)) en vez de devolver `"Insufficient funds"` |
+| «Bucket a column with `pd.cut`» | Los tramos son `(0, 18]`, `(18, 35]`…: los 18 años caen en «<18» y los 60, en «36-60», al revés de lo que dicen las etiquetas | Elegir los límites a partir de las etiquetas: `[0, 17, 35, 60, 120]` |
+| «Fibonacci» con `memo={}` | Funciona, pero el diccionario se queda guardado en la función entre llamadas: después de `fib_memo(30)` guarda 29 valores | `functools.cache`, o `memo=None` y crearlo dentro |
+
+Con las tres guías pasa lo mismo: una salida real solo prueba un caso. Se practica en [E211](ejercicios.html#bloque-bk--150-programas-con-su-salida-real-lo-que-la-salida-no-prueba-e211).
 
 Los ejercicios [E95–E98](ejercicios.html#bloque-s--python-a-fondo-preguntas-tipo-entrevista-e95e98-e141e142-y-e145e146) practican estas preguntas, los programas clásicos de las entrevistas (palíndromos, anagramas, primos...) y la revisión crítica de una hoja de «preguntas importantes de Python».
 

@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E212 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E213 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -9694,6 +9694,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *FastAPI Complete Notes* (PDF de 27 págs., texto con lectura directa) | Casi todo ya estaba; tres fallos probados con Starlette y Pydantic (errores de validación que no se pueden convertir a JSON, `NaN` en `describe()` y CORS con comodín y credenciales) | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
+| *Git Complete Notes* (theautomationengineer, de Achal Singh; 19 láminas en estilo cuaderno, en inglés) | Casi todo ya estaba en 14.19 y en Ampliación 6 (zonas, ramas, *merge* y *rebase*, remotos, `restore`, `reset`, `revert`, `reflog`, `stash`, etiquetas, `.gitignore`, *forks* y *pull requests*, CI/CD). Se añadió en 14.19 «Los mensajes de error más comunes, reproducidos» (cinco errores reales en un repositorio de prueba), `rebase -i HEAD~N`, los alias de Git, `check-ignore`, `--force-with-lease` y *Conventional Commits* | 14.19 y E213 |
 | *DSA Notes: Concepts & Theory* (@codedsoul_05, PDF de 62 págs. con 30 temas, sin código; texto con pdftotext) | Casi todo ya estaba en 14.12, 14.17, la página de Algoritmos y Ampliación (notación O, «¿cabe en un segundo?», pila, cola, montículo, búsqueda binaria, BFS, Dijkstra, Union-Find, orden topológico, voraz, programación dinámica, Fenwick, *trie*). Se añadió en 14.12 «Lo que cambia en Python» (crecimiento de las listas medido, coste amortizado, ordenación estable, `heapq`, enteros sin desbordamiento) y en Ampliación los árboles equilibrados, la pila monótona, la mochila 0/1, la subsecuencia común más larga y los trucos con bits | 14.12, [Ampliación](ampliacion.html) y E212 |
 | *150 Python Programs with Code and Real Output* (PDF de 79 págs. con 150 programas en diez temas, texto con pdfplumber; distinto de «150+ Basic Python Programs») | Se ejecutaron los 150 programas: todas las salidas coinciden, salvo fechas, tiempos y el tipo `object` de Pandas 2. Casi todo ya estaba en las secciones 1–7, 14.12 y 14.14. Se añadió en 14.18 «Una tercera guía»: nueve programas que fallan al cambiar el dato (potencia negativa, palíndromos con tildes, Boyer-Moore sin mayoría, `sort` que cambia la lista, `k = 0`, la cuenta bancaria sin validar, las etiquetas de `pd.cut` y `memo={}`) | 14.18 y E211 |
 | *AI – Full Course Notes* (cse_aspirant_v; 10 láminas en estilo cuaderno, en inglés: portada, índice de 22 capítulos y capítulos 1 a 8) | Ya estaban la historia, los tipos de IA, el teorema de Bayes con la tasa base, las bases de ML, la partición de datos, la regresión, la regularización y los clasificadores. Se añadió en 0.7 la comparación de búsquedas (memoria de anchura y profundización iterativa, A\* con heurística admisible y con una que sobreestima, poda alfa-beta) y en 0.9 PEAS, los cinco tipos de agente, las propiedades del entorno y los agentes basados en conocimiento (lógica proposicional, modus ponens, encadenamiento hacia delante y hacia atrás). Sus frases que se quedan cortas, en E210 | 0.7 · 0.9 · E210 |
@@ -10331,6 +10332,43 @@ git commit -m "Deixa de seguir .env"
 ```
 
 Pero el `.env` **sigue en el historial**, en el *commit* donde entró: cualquiera que tenga el repositorio puede verlo. Si tenía una clave, hay que **cambiar la clave** (darla de baja en el servicio y crear otra). Borrarla del historial (con la herramienta `git filter-repo` y un `push --force`) es complicado, obliga a todo el equipo a volver a clonar y no sirve de nada si alguien ya la descargó: **primero se cambia la clave**, después, si hace falta, se limpia el historial. En los repositorios públicos, GitHub tiene además una protección activada por defecto que **bloquea el *push*** cuando detecta una clave de un servicio conocido; las contraseñas inventadas o las claves de servicios pequeños pueden pasar.
+
+**Los mensajes de error más comunes, reproducidos.** Se crearon un repositorio remoto y dos copias, la de Uxía y la de Brais, que cambian la misma línea de `notas.py`. Estos son los mensajes reales de Git 2.43 (en otras versiones cambian algunas palabras, no el sentido):
+
+```text
+$ git pull                      # Uxía tiene notas.py cambiado y sin guardar
+error: Your local changes to the following files would be overwritten by merge:
+Please commit your changes or stash them before you merge.
+Aborting
+$ git commit -qam "Añade la nota de Iago"
+$ git push origin main          # Brais ya subió otro cambio
+ ! [rejected]        main -> main (non-fast-forward)
+error: failed to push some refs to '…/remoto.git'
+$ git pull --no-rebase
+CONFLICT (content): Merge conflict in notas.py
+Automatic merge failed; fix conflicts and then commit the result.
+$ git status                    # en una carpeta que no es un repositorio
+fatal: not a git repository (or any of the parent directories): .git
+$ git merge origin/main         # en un repositorio creado aparte, con su propio primer commit
+fatal: refusing to merge unrelated histories
+```
+
+| Mensaje | Qué quiere decir | Qué hacer |
+|---|---|---|
+| *would be overwritten by merge* | Traer los cambios borraría tu trabajo sin guardar, así que Git se niega y no toca nada | `git stash`, `git pull` y `git stash pop`; o hacer *commit* primero |
+| *[rejected] … (non-fast-forward)* | El remoto tiene *commits* que tú no tienes | `git pull` (o `git pull --rebase`) y luego `git push`. **No** `git push --force`: borraría el trabajo de Brais |
+| *CONFLICT (content)* | Los dos cambiasteis la misma línea | Abrir el archivo, quedarse con lo correcto entre `<<<<<<<` y `>>>>>>>`, `git add` y `git commit` |
+| *not a git repository* | La terminal está en otra carpeta | `cd` a la carpeta del proyecto (o `git init` si es nuevo) |
+| *refusing to merge unrelated histories* | Los dos repositorios no tienen ningún *commit* en común, por ejemplo porque se creó el repositorio en GitHub con un README y otro en el ordenador | Casi siempre, clonar el de GitHub y copiar los archivos dentro. `--allow-unrelated-histories` existe, pero junta dos historias que no tienen nada que ver |
+
+**Cuatro detalles que las chuletas cuentan mal o no cuentan:**
+
+- **`git rebase -i HEAD~3` necesita cuatro *commits*.** `HEAD~3` es el *commit* anterior a los tres que quieres tocar. En un repositorio con solo tres, Git responde `fatal: invalid upstream 'HEAD~3'`; para incluir el primero, `git rebase -i --root`.
+- **Los alias de Git no van en la terminal.** `alias gs='git status'` es un alias de la terminal y se guarda en `~/.bashrc` o `~/.zshrc`. Los de Git se crean con `git config --global alias.st "status --short"` y quedan en `~/.gitconfig`, en un apartado `[alias]`; luego se usan como `git st`.
+- **Saber por qué se ignora un archivo:** `git check-ignore -v error.log` responde `.gitignore:1:*.log	error.log`, es decir, el archivo y la línea de la regla.
+- **Si hay que forzar, mejor `git push --force-with-lease`:** solo sobrescribe el remoto si nadie ha subido nada desde la última vez que lo trajiste. Y nunca en `main`.
+
+**Mensajes de *commit* con formato.** Muchos equipos usan *Conventional Commits*: `tipo(ámbito): descripción`, con tipos como `feat` (función nueva), `fix` (arreglo), `docs`, `test` o `refactor`. Por ejemplo, `fix(notas): redondea la media a un decimal`. Así se puede generar la lista de cambios de cada versión de forma automática. Se practica en [E213](ejercicios.html#bloque-bm--git-en-19-láminas-lo-que-hay-que-matizar-e213).
 
 #### Trucos de GitHub: entender un repositorio en minutos
 

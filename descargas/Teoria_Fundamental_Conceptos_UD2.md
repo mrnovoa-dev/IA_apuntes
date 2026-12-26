@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E213 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E214 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -9694,6 +9694,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *FastAPI Complete Notes* (PDF de 27 págs., texto con lectura directa) | Casi todo ya estaba; tres fallos probados con Starlette y Pydantic (errores de validación que no se pueden convertir a JSON, `NaN` en `describe()` y CORS con comodín y credenciales) | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
+| *40 Python Programs Every Data Engineer Should Practise* (dataengineer_ganesh.ai; carrusel de 20 láminas con código y salida; llegaron 17, sin la 1, la 7 y la 20) | Se ejecutaron los 38 programas de las láminas: todas las salidas coinciden. Se añadió en 14.18 «Una cuarta guía» con sus trucos (división hacia arriba, `heapq.merge`, `accumulate`, deriva del esquema) y nueve programas que fallan con datos reales (carga incremental sin año, fecha en el nombre, extensión, MiB y MB, reintentos, último registro, nulos) | 14.18 y E214 |
 | *Git Complete Notes* (theautomationengineer, de Achal Singh; 19 láminas en estilo cuaderno, en inglés) | Casi todo ya estaba en 14.19 y en Ampliación 6 (zonas, ramas, *merge* y *rebase*, remotos, `restore`, `reset`, `revert`, `reflog`, `stash`, etiquetas, `.gitignore`, *forks* y *pull requests*, CI/CD). Se añadió en 14.19 «Los mensajes de error más comunes, reproducidos» (cinco errores reales en un repositorio de prueba), `rebase -i HEAD~N`, los alias de Git, `check-ignore`, `--force-with-lease` y *Conventional Commits* | 14.19 y E213 |
 | *DSA Notes: Concepts & Theory* (@codedsoul_05, PDF de 62 págs. con 30 temas, sin código; texto con pdftotext) | Casi todo ya estaba en 14.12, 14.17, la página de Algoritmos y Ampliación (notación O, «¿cabe en un segundo?», pila, cola, montículo, búsqueda binaria, BFS, Dijkstra, Union-Find, orden topológico, voraz, programación dinámica, Fenwick, *trie*). Se añadió en 14.12 «Lo que cambia en Python» (crecimiento de las listas medido, coste amortizado, ordenación estable, `heapq`, enteros sin desbordamiento) y en Ampliación los árboles equilibrados, la pila monótona, la mochila 0/1, la subsecuencia común más larga y los trucos con bits | 14.12, [Ampliación](ampliacion.html) y E212 |
 | *150 Python Programs with Code and Real Output* (PDF de 79 págs. con 150 programas en diez temas, texto con pdfplumber; distinto de «150+ Basic Python Programs») | Se ejecutaron los 150 programas: todas las salidas coinciden, salvo fechas, tiempos y el tipo `object` de Pandas 2. Casi todo ya estaba en las secciones 1–7, 14.12 y 14.14. Se añadió en 14.18 «Una tercera guía»: nueve programas que fallan al cambiar el dato (potencia negativa, palíndromos con tildes, Boyer-Moore sin mayoría, `sort` que cambia la lista, `k = 0`, la cuenta bancaria sin validar, las etiquetas de `pd.cut` y `memo={}`) | 14.18 y E211 |
@@ -10061,6 +10062,56 @@ print(df["grupo"].tolist())              # ['<18', '36-60']: los 18 años caen e
 | «Fibonacci» con `memo={}` | Funciona, pero el diccionario se queda guardado en la función entre llamadas: después de `fib_memo(30)` guarda 29 valores | `functools.cache`, o `memo=None` y crearlo dentro |
 
 Con las tres guías pasa lo mismo: una salida real solo prueba un caso. Se practica en [E211](ejercicios.html#bloque-bk--150-programas-con-su-salida-real-lo-que-la-salida-no-prueba-e211).
+
+**Una cuarta guía: 40 programas para ingeniería de datos.** El carrusel «40 Python Programs Every Data Engineer Should Practise» (dataengineer_ganesh.ai, el mismo autor de la de 153) usa ejemplos de *pipelines*: lotes, rutas de un *data lake*, cargas incrementales. Llegaron 17 de sus 20 láminas, con 38 programas (faltaban el 9 y el 10). Se ejecutaron los 38 y **todas las salidas coinciden**. Trae algunos trucos que no estaban en la web: `-(-filas // tamaño)` redondea la división hacia arriba (10 500 filas en lotes de 1000 son 11 lotes), `heapq.merge` mezcla listas ya ordenadas sin ordenar otra vez, `itertools.accumulate` da el total acumulado y `nuevo - viejo` entre conjuntos de columnas detecta una **deriva del esquema**: una columna que aparece de un día para otro. Pero los datos de un *pipeline* real no se eligen, y con ellos varios programas fallan sin avisar:
+
+```python
+import re
+from pathlib import PurePosixPath
+from datetime import date
+rows = [(1, "12-24"), (2, "12-26"), (3, "01-02")]     # el 3 llega el 2 de enero
+print([i for i, d in rows if d > "12-25"])           # [2]: la fila 3 no se carga nunca
+print("sales_eu_2026-12-26.csv"[:-4].split("_")[1])  # eu
+print("s3://lake/raw/README".rsplit(".", 1)[-1])     # la ruta entera
+print(f"{7_340_032 / 1024**2:.1f} MiB = {7_340_032 / 1000**2:.1f} MB")
+print("ERROR: disco lleno ERROR ok error".split().count("ERROR"))   # 1
+filas = [(1, "2026-12-26 10:00", "nuevo"), (1, "2026-12-25 09:00", "viejo")]
+print(dict((i, v) for i, _, v in filas))             # {1: 'viejo'}: gana el último de la lista, no el más reciente
+tries = iter([False, False, False])
+for n in range(1, 4):
+    if next(tries): print("done on try", n)
+print("(no salió nada: falló tres veces y nadie se entera)")
+ids = [1, 2, None, None]
+print(len(ids) == len(set(ids)))                     # False, pero los ids que hay no se repiten
+ok, total = 0, 0
+try:
+    print(f"{ok / total:.1%}")
+except ZeroDivisionError as e:
+    print("ZeroDivisionError:", e)                   # un lote vacío para todo el proceso
+# [2]
+# eu
+# s3://lake/raw/README
+# 7.0 MiB = 7.3 MB
+# 1
+# {1: 'viejo'}
+# (no salió nada: falló tres veces y nadie se entera)
+# False
+# ZeroDivisionError: division by zero
+```
+
+| Programa de la guía | Qué pasa con datos reales | Qué hacer |
+|---|---|---|
+| «Incremental load» con fechas `"12-25"` | Sin año, `"01-02" > "12-25"` es `False`: lo que llega en enero no se carga nunca | Fechas completas en formato ISO (`"2027-01-02"`) o `datetime`; así el orden de los textos coincide con el de las fechas |
+| «Date from filename» con `split("_")[1]` | Con `sales_eu_2026-12-26.csv` saca `eu` | Buscar el patrón: `re.search(r"\d{4}-\d{2}-\d{2}", nombre)` y `date.fromisoformat` |
+| «File extension» con `rsplit(".", 1)[-1]` | Un archivo sin extensión devuelve la ruta entera | `PurePosixPath(ruta).suffix`, que da `""` si no hay extensión |
+| «Bytes to MB» con `1024**2` | 7 340 032 bytes son 7,0 MiB, pero 7,3 MB: `1024**2` es un mebibyte | Escribir MiB si se divide entre 1024², o dividir entre 1000² |
+| «Count a word» con `split().count("ERROR")` | `"ERROR:"` y `"error"` no cuentan | `re.findall(r"\berror\b", log, re.I)` |
+| «Latest record per id» con `dict(rows)` | Gana la última fila **de la lista**, no la más reciente | Ordenar antes por la fecha o quedarse con la de fecha mayor |
+| «Retry a flaky task» | Si falla las tres veces no dice nada, y reintenta sin esperar | Lanzar una excepción al acabar los intentos y esperar cada vez más (1 s, 2 s, 4 s) |
+| «Data quality check» de valores únicos | `[1, 2, None, None]` sale como «no únicos» por los dos `None` | Contar los nulos aparte y comprobar los repetidos entre los que no son nulos |
+| «Success percentage» | Un lote vacío (`total = 0`) para todo el proceso con `ZeroDivisionError` | Decidir qué se escribe cuando no hay datos y comprobarlo antes |
+
+Se practica en [E214](ejercicios.html#bloque-bn--40-programas-de-ingeniería-de-datos-cuando-llegan-datos-reales-e214).
 
 Los ejercicios [E95–E98](ejercicios.html#bloque-s--python-a-fondo-preguntas-tipo-entrevista-e95e98-e141e142-y-e145e146) practican estas preguntas, los programas clásicos de las entrevistas (palíndromos, anagramas, primos...) y la revisión crítica de una hoja de «preguntas importantes de Python».
 

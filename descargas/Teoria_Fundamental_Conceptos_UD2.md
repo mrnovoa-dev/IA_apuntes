@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E214 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E215 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -6653,6 +6653,97 @@ Lo que se aprende:
 
 Se practica en [E193 y E194](ejercicios.html#bloque-at--deep-learning-con-pytorch-qué-no-cuenta-la-salida-e193e194): ocho afirmaciones de una guía de deep learning que hay que comprobar con números, y contar los parámetros de una CNN y de un GPT pequeño antes de entrenar. Y el de exoplanetas, con una clase muy rara, en [E195](ejercicios.html#bloque-au--datos-de-la-nasa-buscar-planetas-en-curvas-de-luz-e195).
 
+#### Una red 2-2-1 a mano, y tres detalles que los resúmenes confunden
+
+Los resúmenes de *deep learning* suelen hacer la propagación hacia delante con números y la retropropagación solo con letras. Aquí va la red más pequeña que tiene capa oculta, **dos entradas, dos neuronas ocultas y una salida**, con las dos direcciones hechas con números. Brais quiere predecir si aprueba a partir de sus horas de estudio y de sueño (ya escaladas), y sí aprobó (`y = 1`).
+
+```python
+import numpy as np
+sig = lambda z: 1 / (1 + np.exp(-z))
+
+x = np.array([0.5, 1.0])                 # Brais: horas de estudio y de sueño (escaladas)
+y = 1.0                                  # aprobó
+W1 = np.array([[0.4, -0.2],              # fila = neurona oculta, columna = entrada
+               [0.3,  0.6]])
+b1 = np.array([0.0, -0.1])
+v  = np.array([0.8, -0.5]); b2 = 0.2
+
+def adelante(W1, b1, v, b2):
+    h = sig(W1 @ x + b1)
+    p = sig(v @ h + b2)
+    return h, p, -(y * np.log(p) + (1 - y) * np.log(1 - p))   # entropía cruzada binaria
+
+h, p, L = adelante(W1, b1, v, b2)
+print(h.round(4), round(p, 4), round(L, 4))   # [0.5 0.657] 0.5675 0.5666
+
+# hacia atrás: regla de la cadena, capa por capa
+d2 = p - y                       # dL/dz de la salida (sigmoide + BCE): 0.5675 - 1
+g_v = d2 * h                     # dL/dv
+d1 = d2 * v * h * (1 - h)        # dL/dz de cada oculta: lo que llega por v, por la derivada de la sigmoide
+g_W1 = np.outer(d1, x)           # dL/dW1
+print(round(d2, 4), g_v.round(4))       # -0.4325 [-0.2163 -0.2842]
+print(g_W1.round(4))                   # [[-0.0433 -0.0865] [ 0.0244  0.0487]]
+
+# comprobación numérica: mover un peso una millonésima y ver cuánto cambia la pérdida
+e = 1e-6
+W1b = W1.copy(); W1b[0, 1] += e
+print(round((adelante(W1b, b1, v, b2)[2] - L) / e, 4))   # -0.0865, igual que g_W1[0, 1]
+```
+
+Tres cosas que se ven en los números:
+
+- Con sigmoide en la salida y entropía cruzada, el error que vuelve es simplemente `p − y`. La derivada de la sigmoide se cancela con la del logaritmo.
+- El error llega a cada neurona oculta **a través de su peso de salida**: la segunda tiene `v = −0,5`, así que su gradiente lleva el signo contrario al de la primera.
+- La **comprobación numérica** (mover un peso un poco y medir) es la forma de saber que las derivadas a mano están bien. Si no coinciden, el error está en las cuentas, no en la red.
+
+**¿Cuántas capas ocultas hacen «profunda» una red?** Algunos resúmenes dicen «una o más» y otros «dos o más», a veces en la misma guía. Lo habitual es llamar **superficial** a la red con una sola capa oculta y **profunda** a la que tiene **dos o más**. Hay otro matiz: el **teorema de aproximación universal** (Cybenko, 1989; Hornik, 1991) dice que una sola capa oculta, con neuronas suficientes, ya puede aproximar cualquier función continua. La profundidad no da más poder en teoría, sino **eficiencia**: muchas funciones que una red profunda representa con pocas neuronas necesitarían muchísimas en una sola capa. Tampoco es verdad que una red profunda acierte siempre más. Con pocos datos en tabla, un bosque aleatorio o una regresión suelen ganar ([14.4](#144-pipeline-completo-de-machine-learning-con-scikit-learn)).
+
+**El *dropout* al predecir.** Al entrenar se apaga cada neurona con probabilidad `p`. Si no se hace nada más, cada capa recibe de media `(1 − p)` veces la señal que recibirá al predecir con todas encendidas. Hay dos formas de compensarlo:
+
+```python
+import numpy as np
+rng = np.random.default_rng(0)
+h = np.full(100_000, 2.0)                # 100 000 neuronas que valen 2
+p = 0.5                                  # probabilidad de APAGAR cada una
+
+mascara = rng.random(h.size) >= p        # True = sigue encendida
+clasico   = h * mascara                  # al entrenar: solo apaga
+invertido = h * mascara / (1 - p)        # al entrenar: apaga y agranda las que quedan
+
+print(clasico.mean().round(3), invertido.mean().round(3))   # 0.998 1.996
+print(h.mean() * (1 - p), h.mean())                          # 1.0 2.0  al predecir: el clásico escala, el invertido no toca
+```
+
+El artículo original (2014) usaba la forma **clásica**: al predecir se multiplican las salidas por `(1 − p)`. Keras y PyTorch usan la **invertida**: agrandan por `1 / (1 − p)` al entrenar y al predecir no tocan nada. Las dos dan la misma media. Lo que no se puede es mezclarlas: si la red se entrenó con la invertida y al predecir se multiplica otra vez por `(1 − p)`, la señal se queda en la mitad.
+
+**La *BatchNorm* al predecir.** Al entrenar, la capa normaliza con la media y la varianza **del lote**. Al predecir no puede hacer lo mismo, porque a veces llega un solo ejemplo:
+
+```python
+import numpy as np
+def normalizar(lote, media, var, eps=1e-5):
+    return (lote - media) / np.sqrt(var + eps)
+
+notas = np.array([4.0, 6.0, 8.0, 10.0])              # un lote de entrenamiento
+print(normalizar(notas, notas.mean(), notas.var()).round(2))   # [-1.34 -0.45  0.45  1.34]
+
+uxia = np.array([9.5])                                # al predecir llega UNA sola alumna
+print(normalizar(uxia, uxia.mean(), uxia.var()).round(2))      # [0.]  ¡siempre 0, saque lo que saque!
+
+# lo que hace la capa: guardar medias móviles durante el entrenamiento y usarlas al predecir
+media_m, var_m, m = 0.0, 1.0, 0.9
+rng = np.random.default_rng(1)
+for _ in range(200):
+    lote = rng.normal(7, 2, 32)
+    media_m = m * media_m + (1 - m) * lote.mean()
+    var_m   = m * var_m   + (1 - m) * lote.var()
+print(round(media_m, 1), round(var_m, 1))                       # 7.1 3.7: cerca de 7 y 4
+print(normalizar(uxia, media_m, var_m).round(2))                # [1.25] con las medias guardadas
+```
+
+Por eso en PyTorch hay que llamar a `modelo.eval()` antes de predecir ([PyTorch paso a paso](#pytorch-paso-a-paso-de-los-tensores-a-guardar-el-modelo)): cambia el *dropout* y la *BatchNorm* a su modo de predicción. Y por eso la *BatchNorm* funciona mal con lotes muy pequeños: sus medias salen con mucho ruido.
+
+**Un último detalle de tamaños.** Un filtro de 3 × 3 sobre una imagen de 3 × 3, sin relleno y con paso 1, da `(3 − 3 + 0) / 1 + 1 = 1`: **un solo número**, no una columna de tres. Es la fórmula de [Contar los parámetros de una CNN](#contar-los-parámetros-de-una-cnn) y conviene aplicarla siempre antes de dibujar la salida.
+
 #### Cuando la red no aprende: lista de comprobación
 
 1. **Mira la pérdida antes de entrenar.** Con C clases equilibradas, softmax y entropía cruzada, una red sin entrenar debe dar unos **ln C** (con 10 clases, ln 10 ≈ 2,30): es lo que sale si reparte la probabilidad por igual. Si sale 15 o 23, algo está mal (pesos iniciales enormes, pérdida equivocada, etiquetas mal codificadas).
@@ -9694,6 +9785,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *FastAPI Complete Notes* (PDF de 27 págs., texto con lectura directa) | Casi todo ya estaba; tres fallos probados con Starlette y Pydantic (errores de validación que no se pueden convertir a JSON, `NaN` en `describe()` y CORS con comodín y credenciales) | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
+| *Deep Learning – A Complete Handwritten Study Guide* (@AdarshChetan, publicado por codingtutort; 14 de sus 15 láminas en capturas, la 15 no llegó) | Casi todo ya estaba (perceptrón, activaciones, propagación, pérdidas, retropropagación, optimizadores, CNN, RNN y LSTM, regularización, atención). Se añadió en 14.7 «Una red 2-2-1 a mano»: retropropagación con números a través de la capa oculta y comprobación numérica; qué es una red «profunda» y el teorema de aproximación universal; *dropout* clásico frente a invertido al predecir; *BatchNorm* con medias móviles al predecir; el tamaño 1 × 1 de un filtro 3 × 3 sobre 3 × 3. Diez frases de la guía, en el ejercicio E215 (bloque BO) | 14.7 y E215 |
 | *40 Python Programs Every Data Engineer Should Practise* (dataengineer_ganesh.ai; carrusel de 20 láminas con código y salida; llegaron 17, sin la 1, la 7 y la 20) | Se ejecutaron los 38 programas de las láminas: todas las salidas coinciden. Se añadió en 14.18 «Una cuarta guía» con sus trucos (división hacia arriba, `heapq.merge`, `accumulate`, deriva del esquema) y nueve programas que fallan con datos reales (carga incremental sin año, fecha en el nombre, extensión, MiB y MB, reintentos, último registro, nulos) | 14.18 y E214 |
 | *Git Complete Notes* (theautomationengineer, de Achal Singh; 19 láminas en estilo cuaderno, en inglés) | Casi todo ya estaba en 14.19 y en Ampliación 6 (zonas, ramas, *merge* y *rebase*, remotos, `restore`, `reset`, `revert`, `reflog`, `stash`, etiquetas, `.gitignore`, *forks* y *pull requests*, CI/CD). Se añadió en 14.19 «Los mensajes de error más comunes, reproducidos» (cinco errores reales en un repositorio de prueba), `rebase -i HEAD~N`, los alias de Git, `check-ignore`, `--force-with-lease` y *Conventional Commits* | 14.19 y E213 |
 | *DSA Notes: Concepts & Theory* (@codedsoul_05, PDF de 62 págs. con 30 temas, sin código; texto con pdftotext) | Casi todo ya estaba en 14.12, 14.17, la página de Algoritmos y Ampliación (notación O, «¿cabe en un segundo?», pila, cola, montículo, búsqueda binaria, BFS, Dijkstra, Union-Find, orden topológico, voraz, programación dinámica, Fenwick, *trie*). Se añadió en 14.12 «Lo que cambia en Python» (crecimiento de las listas medido, coste amortizado, ordenación estable, `heapq`, enteros sin desbordamiento) y en Ampliación los árboles equilibrados, la pila monótona, la mochila 0/1, la subsecuencia común más larga y los trucos con bits | 14.12, [Ampliación](ampliacion.html) y E212 |

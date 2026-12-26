@@ -282,7 +282,7 @@ de IA</td>
 <td>FastAPI en <a
 href="teoria.html#137-del-notebook-a-la-app-desplegar-un-modelo">teoría
 13.7</a> y funciones con decoradores (14.14)</td>
-<td>«FastAPI Interview Masterbook», @abhi_techhub (dic. 2026)</td>
+<td>«FastAPI Interview Masterbook», @abhi_techhub (dic. 2026); «FastAPI Complete Notes» (dic. 2026)</td>
 </tr>
 <tr class="even">
 <td><a
@@ -1559,6 +1559,40 @@ y quien llamó no ve los cambios (<code>r is mi</code> da
 <code>abs(a - b) &lt; 1e-9</code> o con <code>math.isclose</code></td>
 <td>Errónea</td>
 </tr>
+<tr class="odd">
+<td>Un manejador que devuelve <code>JSONResponse(content={'errors': exc.errors()})</code></td>
+<td>Con un validador propio que lanza <code>ValueError</code>,
+<code>errors()</code> guarda esa excepción en <code>ctx</code> y
+<code>JSONResponse</code> da <code>TypeError: Object of type ValueError
+is not JSON serializable</code> (probado con Pydantic 2.13 y Starlette
+1.7). Con un <code>ValidationError</code> de Pydantic se arregla con
+<code>e.errors(include_context=False)</code> (probado); en el manejador
+de FastAPI, la documentación usa <code>jsonable_encoder</code> (no
+ejecutado aquí)</td>
+<td>Falla</td>
+</tr>
+<tr class="even">
+<td>Devolver <code>df.describe().to_dict()</code> desde un endpoint
+(subida de CSV)</td>
+<td>Si una columna tiene una sola fila, la desviación típica es
+<code>NaN</code> y <code>JSONResponse</code> da <code>ValueError: Out of
+range float values are not JSON compliant</code>: la API responde 500.
+Probado con Starlette, que es quien escribe el JSON. Se arregla
+cambiando los <code>NaN</code> por <code>None</code>:
+<code>d.astype(object).where(d.notna(), None).to_dict()</code></td>
+<td>Falla (con ciertos datos)</td>
+</tr>
+<tr class="odd">
+<td><code>allow_origins=['*']</code> con <code>allow_credentials=True</code>:
+«evítalo en producción»</td>
+<td>El aviso se queda corto. Starlette no devuelve <code>*</code>:
+devuelve <strong>el mismo origen que le pregunta</strong> junto con
+<code>access-control-allow-credentials: true</code>, con cookie o sin
+ella. Una web cualquiera (<code>https://malo.example</code> en la
+prueba) quedaría autorizada a leer respuestas con las cookies de quien
+la visita</td>
+<td>Peligrosa</td>
+</tr>
 </tbody>
 </table>
 <p>Sobre agentes, otro PDF de 200 preguntas coincidía casi siempre con
@@ -1572,6 +1606,18 @@ cadenas antiguas de LangChain están ahora en
 <p><strong>No se ejecutó aquí:</strong> la conexión real de FastAPI con
 una base de datos (se probó SQLAlchemy 2 por separado, con SQLite en
 memoria), <code>pwdlib</code>, Gunicorn y Docker.</p>
+<p><strong>Otra guía, «FastAPI Complete Notes» (27 págs., dic.
+2026).</strong> Casi todo coincide con lo anterior. Las tres últimas
+filas de la tabla salen de ella. Trae además piezas que esta sección no
+desarrolla y que explica la <a href="https://fastapi.tiangolo.com/es/">documentación
+oficial</a>: subir archivos (<code>UploadFile</code>), repartir rutas con
+<code>APIRouter</code>, ajustes desde <code>.env</code>
+(<code>pydantic-settings</code>), envío continuo con
+<code>StreamingResponse</code>, un CRUD con SQLAlchemy y Alembic y
+limitar peticiones con <code>slowapi</code>. En el entorno donde se
+revisó no estaba FastAPI y no se podía instalar: solo se ejecutó lo que
+depende de Starlette, Pydantic y pandas, y <strong>el resto no se
+ejecutó aquí</strong>.</p>
 <p>El ejercicio <a
 href="ejercicios.html#bloque-aq--guías-con-programas-y-láminas-qué-no-cuenta-la-salida-e185e189">E185</a>
 pide revisar nueve de estas frases y ejecutar las que se pueden

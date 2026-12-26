@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E211 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E212 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -8351,7 +8351,56 @@ La regla práctica en Python puro es **unos 10⁷ pasos sencillos por segundo**.
 | Subproblemas que se repiten | Programación dinámica, `@cache` | Cambio de monedas (arriba) |
 | La mejor opción en cada paso parece bastar | Voraz, pero comprobando con un contraejemplo | Cambio de monedas (arriba) |
 
-Para quien quiera más: el árbol de Fenwick y el de segmentos, el *trie*, Kruskal, Bellman-Ford, Floyd-Warshall, Kadane y el muestreo de embalse están en la página de [Ampliación](ampliacion.html), junto con los principios de diseño SOLID y los patrones de diseño. Quedan fuera del currículo de 1.º de Bachillerato.
+Para quien quiera más: el árbol de Fenwick y el de segmentos, el *trie*, Kruskal, Bellman-Ford, Floyd-Warshall, Kadane, el muestreo de embalse, los árboles equilibrados (AVL, rojo-negro y B-tree), la pila monótona, la mochila y la subsecuencia común más larga, y los trucos con bits están en la página de [Ampliación](ampliacion.html), junto con los principios de diseño SOLID y los patrones de diseño. Quedan fuera del currículo de 1.º de Bachillerato.
+
+#### Lo que cambia en Python: listas que crecen, ordenación estable y montículos
+
+Las chuletas de estructuras de datos y algoritmos suelen estar pensadas para C++ o Java. Las ideas valen igual, pero algunos detalles cambian en Python. Estos cinco se comprueban con código (los tiempos cambian de un ordenador a otro, la proporción no):
+
+```python
+import sys, timeit, heapq
+from collections import deque
+# 1. Cómo crece una lista: Python no duplica el espacio
+lista, saltos, antes = [], [], sys.getsizeof([])
+for i in range(200):
+    lista.append(i)
+    ahora = sys.getsizeof(lista)
+    if ahora != antes:
+        saltos.append(len(lista)); antes = ahora
+print(saltos[:12])
+print([round(b / a, 2) for a, b in zip(saltos[6:11], saltos[7:12])])
+# 2. Añadir al final frente a añadir al principio
+n = 50_000
+t_final = timeit.timeit("l.append(0)", setup="l = []", number=n)
+t_principio = timeit.timeit("l.insert(0, 0)", setup="l = []", number=n)
+t_deque = timeit.timeit("d.appendleft(0)", setup="from collections import deque; d = deque()", number=n)
+print(f"append {t_final:.4f} s · insert(0) {t_principio:.4f} s · deque.appendleft {t_deque:.4f} s")
+# 3. sorted() es estable: con la misma nota, se respeta el orden de lista
+clase = [("Uxía", 8), ("Brais", 6), ("Noa", 8), ("Iago", 6), ("Antía", 9)]
+print(sorted(clase, key=lambda a: a[1], reverse=True))
+# 4. heapq es un montículo de mínimos guardado en una lista
+m = [5, 3, 7, 1, 4]
+heapq.heapify(m)
+print(m, [m[(i - 1) // 2] <= m[i] for i in range(1, len(m))])
+print(heapq.nlargest(2, [5, 3, 7, 1, 4]))
+# 5. En Python los enteros no se desbordan
+print((2**62 + 2**62) // 2 == 2**62, (2**31 - 1) + 1)
+# [1, 5, 9, 17, 25, 33, 41, 53, 65, 77, 93, 109]
+# [1.29, 1.23, 1.18, 1.21, 1.17]
+# append 0.0016 s · insert(0) 0.3543 s · deque.appendleft 0.0015 s
+# [('Antía', 9), ('Uxía', 8), ('Noa', 8), ('Brais', 6), ('Iago', 6)]
+# [1, 3, 7, 5, 4] [True, True, True, True]
+# [7, 5]
+# True 2147483648
+```
+
+- **Una lista crece poco a poco, no al doble.** Cuando una lista se llena, Python reserva un bloque mayor y copia todo. Muchas chuletas dicen que crece «de 1,5 a 2 veces», pero en Python crece alrededor de un 12,5 % cada vez (1,125×, medido con `sys.getsizeof` en listas de 100 000 elementos). Aun así, `append` cuesta **O(1) de media** (coste *amortizado*): las copias son pocas y se reparten entre muchos `append`.
+- **Añadir al principio es O(n).** `insert(0, x)` mueve todos los elementos un sitio; con 50 000 elementos tarda más de 100 veces lo que `append`. Para una cola, `collections.deque` (14.12, arriba).
+- **`sorted()` y `.sort()` son estables.** Con la misma nota, Uxía sigue delante de Noa porque estaba antes en la lista. Por eso se puede ordenar por varios criterios en pasos: primero por nombre y luego por nota. El algoritmo es Timsort, una mezcla de ordenación por mezcla y por inserción; desde Python 3.11, con la regla de mezcla «Powersort».
+- **`heapq` es un montículo de mínimos dentro de una lista.** El padre de la posición `i` está en `(i - 1) // 2`, con división entera (en las chuletas sale `(i − 1) / 2`, que en Python daría un decimal). La lista no está ordenada: solo el primero es seguro el menor. Para los k mayores, `heapq.nlargest(k, datos)`.
+- **Los enteros no se desbordan.** La fórmula `mid = low + (high - low) // 2` de la búsqueda binaria evita un desbordamiento en Java o C++. En Python, `(low + high) // 2` funciona siempre, porque los enteros crecen lo que haga falta.
+
+La notación O habla del **peor caso** y de cómo crece el trabajo. Hay otras dos parecidas: Ω (omega) es un límite por abajo, y Θ (theta) dice que el crecimiento es exactamente ese, por arriba y por abajo. Se practica en [E212](ejercicios.html#bloque-bl--estructuras-de-datos-y-algoritmos-lo-que-cambia-en-python-e212).
 
 ---
 
@@ -9645,6 +9694,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *FastAPI Complete Notes* (PDF de 27 págs., texto con lectura directa) | Casi todo ya estaba; tres fallos probados con Starlette y Pydantic (errores de validación que no se pueden convertir a JSON, `NaN` en `describe()` y CORS con comodín y credenciales) | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
+| *DSA Notes: Concepts & Theory* (@codedsoul_05, PDF de 62 págs. con 30 temas, sin código; texto con pdftotext) | Casi todo ya estaba en 14.12, 14.17, la página de Algoritmos y Ampliación (notación O, «¿cabe en un segundo?», pila, cola, montículo, búsqueda binaria, BFS, Dijkstra, Union-Find, orden topológico, voraz, programación dinámica, Fenwick, *trie*). Se añadió en 14.12 «Lo que cambia en Python» (crecimiento de las listas medido, coste amortizado, ordenación estable, `heapq`, enteros sin desbordamiento) y en Ampliación los árboles equilibrados, la pila monótona, la mochila 0/1, la subsecuencia común más larga y los trucos con bits | 14.12, [Ampliación](ampliacion.html) y E212 |
 | *150 Python Programs with Code and Real Output* (PDF de 79 págs. con 150 programas en diez temas, texto con pdfplumber; distinto de «150+ Basic Python Programs») | Se ejecutaron los 150 programas: todas las salidas coinciden, salvo fechas, tiempos y el tipo `object` de Pandas 2. Casi todo ya estaba en las secciones 1–7, 14.12 y 14.14. Se añadió en 14.18 «Una tercera guía»: nueve programas que fallan al cambiar el dato (potencia negativa, palíndromos con tildes, Boyer-Moore sin mayoría, `sort` que cambia la lista, `k = 0`, la cuenta bancaria sin validar, las etiquetas de `pd.cut` y `memo={}`) | 14.18 y E211 |
 | *AI – Full Course Notes* (cse_aspirant_v; 10 láminas en estilo cuaderno, en inglés: portada, índice de 22 capítulos y capítulos 1 a 8) | Ya estaban la historia, los tipos de IA, el teorema de Bayes con la tasa base, las bases de ML, la partición de datos, la regresión, la regularización y los clasificadores. Se añadió en 0.7 la comparación de búsquedas (memoria de anchura y profundización iterativa, A\* con heurística admisible y con una que sobreestima, poda alfa-beta) y en 0.9 PEAS, los cinco tipos de agente, las propiedades del entorno y los agentes basados en conocimiento (lógica proposicional, modus ponens, encadenamiento hacia delante y hacia atrás). Sus frases que se quedan cortas, en E210 | 0.7 · 0.9 · E210 |
 | *Python Handbook: 153 Programs* (dataengineer_ganesh.ai; carrusel de 20 láminas con título, código y salida; llegaron 19, sin la de listas) | Se ejecutaron los 60 programas comprobables de las láminas: todas las salidas coinciden. Casi todo ya estaba en las secciones 1–5, 14.12 y 14.14. Se añadió en 14.18, junto a la guía de 160 programas, lo que pasa al cambiar el dato (primos con 0 y 1, `for-else` con un rango fijo, número que falta, diccionarios con valores repetidos, expresiones regulares, nombres con `__`, anotaciones, archivos sin `encoding` y UTF-8 por defecto en Python 3.15) | 14.18 · E209 |

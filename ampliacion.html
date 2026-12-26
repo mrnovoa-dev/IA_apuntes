@@ -63,12 +63,20 @@ id="toc-trie-autocompletar-por-prefijos">Trie: autocompletar por
 prefijos</a></li>
 <li><a href="#listas-enlazadas" id="toc-listas-enlazadas">Listas
 enlazadas</a></li>
+<li><a href="#árboles-equilibrados-avl-rojo-negro-y-b-tree" id="toc-árboles-equilibrados-avl-rojo-negro-y-b-tree">Árboles
+equilibrados: AVL, rojo-negro y B-tree</a></li>
+<li><a href="#pila-monótona-el-siguiente-mayor" id="toc-pila-monótona-el-siguiente-mayor">Pila monótona: el siguiente
+mayor</a></li>
 </ul></li>
 <li><a href="#3-más-algoritmos-de-grafos"
 id="toc-3-más-algoritmos-de-grafos">3. Más algoritmos de grafos</a></li>
 <li><a href="#4-dos-técnicas-de-entrevista"
-id="toc-4-dos-técnicas-de-entrevista">4. Dos técnicas de
-entrevista</a></li>
+id="toc-4-dos-técnicas-de-entrevista">4. Técnicas de
+entrevista</a>
+<ul>
+<li><a href="#programación-dinámica-con-tabla-la-mochila-y-la-subsecuencia-común" id="toc-programación-dinámica-con-tabla-la-mochila-y-la-subsecuencia-común">Programación
+dinámica con tabla: la mochila y la subsecuencia común</a></li>
+</ul></li>
 <li><a href="#5-bases-de-datos-índices-y-normalización"
 id="toc-5-bases-de-datos-índices-y-normalización">5. Bases de datos:
 índices y normalización</a></li>
@@ -228,6 +236,18 @@ Union-Find (14.12)</td>
 embalse</a></td>
 <td>Técnicas concretas de entrevista</td>
 <td>Ventana deslizante (14.12)</td>
+<td>Ídem</td>
+</tr>
+<tr class="odd">
+<td><a href="#árboles-equilibrados-avl-rojo-negro-y-b-tree">Árboles equilibrados y pila monótona</a></td>
+<td>Estructuras de primer curso universitario; Python no trae árboles equilibrados</td>
+<td>Árbol binario de búsqueda y pila (teoría 14.12)</td>
+<td>«DSA Notes: Concepts &amp; Theory» (dic. 2026)</td>
+</tr>
+<tr class="even">
+<td><a href="#programación-dinámica-con-tabla-la-mochila-y-la-subsecuencia-común">Mochila 0/1, subsecuencia común y bits</a></td>
+<td>Programación dinámica con tabla de dos dimensiones; técnicas de entrevista</td>
+<td>Cambio de monedas y <code>@cache</code> (14.12)</td>
 <td>Ídem</td>
 </tr>
 <tr class="odd">
@@ -635,6 +655,114 @@ href="teoria.html#tres-problemas-clásicos-dos-que-suman-cambio-de-monedas-pila-
 ciclo con un puntero lento y otro rápido) porque obligan a pensar con
 referencias.</p>
 <hr />
+<h3 id="árboles-equilibrados-avl-rojo-negro-y-b-tree">Árboles
+equilibrados: AVL, rojo-negro y B-tree</h3>
+<p>Un árbol binario de búsqueda (teoría 14.12) es rápido solo si queda
+bajo y ancho: buscar cuesta tanto como su altura. Si los datos llegan ya
+ordenados, cada uno se cuelga a la derecha del anterior y el árbol se
+convierte en una fila, tan lenta como una lista:</p>
+<div class="sourceCode" id="cbdsa2-1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cbdsa2-1-1"><a href="#cbdsa2-1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> random, math</span>
+<span id="cbdsa2-1-2"><a href="#cbdsa2-1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Nodo:</span>
+<span id="cbdsa2-1-3"><a href="#cbdsa2-1-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">__slots__</span> <span class="op">=</span> (<span class="st">&quot;v&quot;</span>, <span class="st">&quot;izq&quot;</span>, <span class="st">&quot;der&quot;</span>)</span>
+<span id="cbdsa2-1-4"><a href="#cbdsa2-1-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, v): <span class="va">self</span>.v, <span class="va">self</span>.izq, <span class="va">self</span>.der <span class="op">=</span> v, <span class="va">None</span>, <span class="va">None</span></span>
+<span id="cbdsa2-1-5"><a href="#cbdsa2-1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> insertar(raiz, v):                    <span class="co"># ABB sin equilibrar</span></span>
+<span id="cbdsa2-1-6"><a href="#cbdsa2-1-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> raiz <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cbdsa2-1-7"><a href="#cbdsa2-1-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Nodo(v)</span>
+<span id="cbdsa2-1-8"><a href="#cbdsa2-1-8" aria-hidden="true" tabindex="-1"></a>    actual <span class="op">=</span> raiz</span>
+<span id="cbdsa2-1-9"><a href="#cbdsa2-1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cbdsa2-1-10"><a href="#cbdsa2-1-10" aria-hidden="true" tabindex="-1"></a>        lado <span class="op">=</span> <span class="st">&quot;izq&quot;</span> <span class="cf">if</span> v <span class="op">&lt;</span> actual.v <span class="cf">else</span> <span class="st">&quot;der&quot;</span></span>
+<span id="cbdsa2-1-11"><a href="#cbdsa2-1-11" aria-hidden="true" tabindex="-1"></a>        hijo <span class="op">=</span> <span class="bu">getattr</span>(actual, lado)</span>
+<span id="cbdsa2-1-12"><a href="#cbdsa2-1-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> hijo <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cbdsa2-1-13"><a href="#cbdsa2-1-13" aria-hidden="true" tabindex="-1"></a>            <span class="bu">setattr</span>(actual, lado, Nodo(v))<span class="op">;</span> <span class="cf">return</span> raiz</span>
+<span id="cbdsa2-1-14"><a href="#cbdsa2-1-14" aria-hidden="true" tabindex="-1"></a>        actual <span class="op">=</span> hijo</span>
+<span id="cbdsa2-1-15"><a href="#cbdsa2-1-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> altura(raiz):                         <span class="co"># aristas del camino más largo, sin recursión</span></span>
+<span id="cbdsa2-1-16"><a href="#cbdsa2-1-16" aria-hidden="true" tabindex="-1"></a>    pila, h <span class="op">=</span> [(raiz, <span class="dv">0</span>)], <span class="dv">0</span></span>
+<span id="cbdsa2-1-17"><a href="#cbdsa2-1-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> pila:</span>
+<span id="cbdsa2-1-18"><a href="#cbdsa2-1-18" aria-hidden="true" tabindex="-1"></a>        n, d <span class="op">=</span> pila.pop()</span>
+<span id="cbdsa2-1-19"><a href="#cbdsa2-1-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> n:</span>
+<span id="cbdsa2-1-20"><a href="#cbdsa2-1-20" aria-hidden="true" tabindex="-1"></a>            h <span class="op">=</span> <span class="bu">max</span>(h, d)<span class="op">;</span> pila <span class="op">+=</span> [(n.izq, d <span class="op">+</span> <span class="dv">1</span>), (n.der, d <span class="op">+</span> <span class="dv">1</span>)]</span>
+<span id="cbdsa2-1-21"><a href="#cbdsa2-1-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> h</span>
+<span id="cbdsa2-1-22"><a href="#cbdsa2-1-22" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">1000</span></span>
+<span id="cbdsa2-1-23"><a href="#cbdsa2-1-23" aria-hidden="true" tabindex="-1"></a>ordenado <span class="op">=</span> <span class="va">None</span></span>
+<span id="cbdsa2-1-24"><a href="#cbdsa2-1-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> v <span class="kw">in</span> <span class="bu">range</span>(n):                        <span class="co"># números de matrícula en orden</span></span>
+<span id="cbdsa2-1-25"><a href="#cbdsa2-1-25" aria-hidden="true" tabindex="-1"></a>    ordenado <span class="op">=</span> insertar(ordenado, v)</span>
+<span id="cbdsa2-1-26"><a href="#cbdsa2-1-26" aria-hidden="true" tabindex="-1"></a>mezclado, datos <span class="op">=</span> <span class="va">None</span>, <span class="bu">list</span>(<span class="bu">range</span>(n))</span>
+<span id="cbdsa2-1-27"><a href="#cbdsa2-1-27" aria-hidden="true" tabindex="-1"></a>random.Random(<span class="dv">1</span>).shuffle(datos)</span>
+<span id="cbdsa2-1-28"><a href="#cbdsa2-1-28" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> v <span class="kw">in</span> datos:</span>
+<span id="cbdsa2-1-29"><a href="#cbdsa2-1-29" aria-hidden="true" tabindex="-1"></a>    mezclado <span class="op">=</span> insertar(mezclado, v)</span>
+<span id="cbdsa2-1-30"><a href="#cbdsa2-1-30" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(altura(ordenado), altura(mezclado), math.ceil(math.log2(n <span class="op">+</span> <span class="dv">1</span>)) <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cbdsa2-1-31"><a href="#cbdsa2-1-31" aria-hidden="true" tabindex="-1"></a><span class="co"># B-tree: con 200 claves por nodo, ¿cuántos niveles para 10 millones de filas?</span></span>
+<span id="cbdsa2-1-32"><a href="#cbdsa2-1-32" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> orden <span class="kw">in</span> (<span class="dv">2</span>, <span class="dv">200</span>):</span>
+<span id="cbdsa2-1-33"><a href="#cbdsa2-1-33" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(orden, math.ceil(math.log(<span class="dv">10_000_000</span>, orden)))</span>
+<span id="cbdsa2-1-34"><a href="#cbdsa2-1-34" aria-hidden="true" tabindex="-1"></a><span class="co"># 999 19 9</span></span>
+<span id="cbdsa2-1-35"><a href="#cbdsa2-1-35" aria-hidden="true" tabindex="-1"></a><span class="co"># 2 24</span></span>
+<span id="cbdsa2-1-36"><a href="#cbdsa2-1-36" aria-hidden="true" tabindex="-1"></a><span class="co"># 200 4</span></span></code></pre></div>
+<p>Con los 1000 números de matrícula en orden, el árbol tiene altura
+999; mezclados, 19; y el mejor posible, 9. Los <strong>árboles
+autoequilibrados</strong> se arreglan solos después de cada inserción
+con <strong>rotaciones</strong>, que mueven tres nodos sin romper la
+regla «menores a la izquierda, mayores a la derecha»:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Árbol</th>
+<th>Regla</th>
+<th>Dónde se usa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>AVL</strong></td>
+<td>En cada nodo, las alturas de los dos lados se diferencian como mucho
+en 1</td>
+<td>Cuando se busca mucho más de lo que se inserta</td>
+</tr>
+<tr class="even">
+<td><strong>Rojo-negro</strong></td>
+<td>Una regla más floja con colores: menos rotaciones al insertar y
+borrar</td>
+<td><code>TreeMap</code> de Java, <code>std::map</code> de C++</td>
+</tr>
+<tr class="odd">
+<td><strong>B-tree y B+ tree</strong></td>
+<td>Cada nodo guarda muchas claves (cientos), así que el árbol es muy
+bajo</td>
+<td>Índices de PostgreSQL, MySQL y SQLite, y sistemas de archivos</td>
+</tr>
+</tbody>
+</table>
+<p>La última línea del código explica el B-tree: con dos hijos por nodo,
+10 millones de filas necesitan 24 niveles; con 200, solo 4. Cada nivel
+es una lectura del disco, por eso las bases de datos los usan (ver la <a
+href="#5-bases-de-datos-índices-y-normalización">sección 5</a>). Python
+no trae un árbol equilibrado: para datos ordenados se usan
+<code>bisect</code> sobre una lista o el paquete
+<code>sortedcontainers</code>.</p>
+<h3 id="pila-monótona-el-siguiente-mayor">Pila monótona: el siguiente
+mayor</h3>
+<p>Una pila (teoría 14.12) en la que los valores se guardan siempre en
+orden decreciente responde en O(n) a «¿cuál es el siguiente valor
+mayor?» para todos los elementos a la vez. Cada posición entra y sale de
+la pila una sola vez:</p>
+<div class="sourceCode" id="cbdsa2-2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cbdsa2-2-1"><a href="#cbdsa2-2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> siguiente_mayor(xs):                  <span class="co"># pila monótona: O(n)</span></span>
+<span id="cbdsa2-2-2"><a href="#cbdsa2-2-2" aria-hidden="true" tabindex="-1"></a>    res, pila <span class="op">=</span> [<span class="op">-</span><span class="dv">1</span>] <span class="op">*</span> <span class="bu">len</span>(xs), []        <span class="co"># la pila guarda posiciones con valores decrecientes</span></span>
+<span id="cbdsa2-2-3"><a href="#cbdsa2-2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, x <span class="kw">in</span> <span class="bu">enumerate</span>(xs):</span>
+<span id="cbdsa2-2-4"><a href="#cbdsa2-2-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">while</span> pila <span class="kw">and</span> xs[pila[<span class="op">-</span><span class="dv">1</span>]] <span class="op">&lt;</span> x:</span>
+<span id="cbdsa2-2-5"><a href="#cbdsa2-2-5" aria-hidden="true" tabindex="-1"></a>            res[pila.pop()] <span class="op">=</span> x</span>
+<span id="cbdsa2-2-6"><a href="#cbdsa2-2-6" aria-hidden="true" tabindex="-1"></a>        pila.append(i)</span>
+<span id="cbdsa2-2-7"><a href="#cbdsa2-2-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> res</span>
+<span id="cbdsa2-2-8"><a href="#cbdsa2-2-8" aria-hidden="true" tabindex="-1"></a>temperaturas <span class="op">=</span> [<span class="dv">11</span>, <span class="dv">9</span>, <span class="dv">14</span>, <span class="dv">12</span>, <span class="dv">10</span>, <span class="dv">16</span>, <span class="dv">8</span>]   <span class="co"># máximas de una semana en Marín (inventadas)</span></span>
+<span id="cbdsa2-2-9"><a href="#cbdsa2-2-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(siguiente_mayor(temperaturas))</span>
+<span id="cbdsa2-2-10"><a href="#cbdsa2-2-10" aria-hidden="true" tabindex="-1"></a>fuerza <span class="op">=</span> [<span class="bu">next</span>((y <span class="cf">for</span> y <span class="kw">in</span> temperaturas[i <span class="op">+</span> <span class="dv">1</span>:] <span class="cf">if</span> y <span class="op">&gt;</span> x), <span class="op">-</span><span class="dv">1</span>) <span class="cf">for</span> i, x <span class="kw">in</span> <span class="bu">enumerate</span>(temperaturas)]</span>
+<span id="cbdsa2-2-11"><a href="#cbdsa2-2-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(fuerza <span class="op">==</span> siguiente_mayor(temperaturas))</span>
+<span id="cbdsa2-2-12"><a href="#cbdsa2-2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># [14, 14, 16, 16, 16, -1, -1]</span></span>
+<span id="cbdsa2-2-13"><a href="#cbdsa2-2-13" aria-hidden="true" tabindex="-1"></a><span class="co"># True</span></span></code></pre></div>
+<p>Para el día de 11 °C, el siguiente más caluroso es el de 14 °C; para
+los dos últimos, ninguno (−1). La versión de fuerza bruta
+(<code>fuerza</code>) da lo mismo con dos bucles, O(n²), y sirve para
+comprobar la rápida.</p>
 <h2 id="3-más-algoritmos-de-grafos">3. Más algoritmos de grafos</h2>
 <p>La <a href="algoritmos.html">página de Algoritmos</a> explica la
 búsqueda en anchura, Dijkstra y A*, que son los del currículo (búsqueda
@@ -742,7 +870,7 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a hr
 distancias). En un proyecto se usa la librería; programarlos a mano
 sirve para entender qué hacen.</p>
 <hr />
-<h2 id="4-dos-técnicas-de-entrevista">4. Dos técnicas de entrevista</h2>
+<h2 id="4-dos-técnicas-de-entrevista">4. Técnicas de entrevista</h2>
 <p><strong>Kadane: el mejor tramo seguido, con números
 negativos.</strong> En cada paso se decide si conviene seguir el tramo o
 empezar uno nuevo aquí. Es O(n), frente a O(n²) de probar todos los
@@ -788,6 +916,74 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a h
 <p>Sirve, por ejemplo, para guardar una muestra justa de los mensajes
 que pasan por un servidor, o de las filas de un archivo de 100 GB.</p>
 <hr />
+<h3
+id="programación-dinámica-con-tabla-la-mochila-y-la-subsecuencia-común">Programación
+dinámica con tabla: la mochila y la subsecuencia común</h3>
+<p>La teoría 14.12 resuelve el cambio de monedas con programación
+dinámica. Hay dos problemas más que aparecen en casi todas las guías. En
+la <strong>mochila 0/1</strong> cada cosa se coge entera o no se coge;
+en la <strong>subsecuencia común más larga</strong> (LCS) se comparan
+dos textos. Además, al final, cuatro trucos con bits:</p>
+<div class="sourceCode" id="cbdsa4-1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cbdsa4-1-1"><a href="#cbdsa4-1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> functools <span class="im">import</span> cache</span>
+<span id="cbdsa4-1-2"><a href="#cbdsa4-1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Mochila 0/1: la excursión. Cada actividad cuesta horas y da puntos; hay 6 horas.</span></span>
+<span id="cbdsa4-1-3"><a href="#cbdsa4-1-3" aria-hidden="true" tabindex="-1"></a>act <span class="op">=</span> [(<span class="st">&quot;Playa&quot;</span>, <span class="dv">4</span>, <span class="dv">9</span>), (<span class="st">&quot;Museo&quot;</span>, <span class="dv">3</span>, <span class="dv">6</span>), (<span class="st">&quot;Faro&quot;</span>, <span class="dv">3</span>, <span class="dv">6</span>), (<span class="st">&quot;Mercado&quot;</span>, <span class="dv">1</span>, <span class="dv">1</span>)]</span>
+<span id="cbdsa4-1-4"><a href="#cbdsa4-1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mochila(items, capacidad):</span>
+<span id="cbdsa4-1-5"><a href="#cbdsa4-1-5" aria-hidden="true" tabindex="-1"></a>    dp <span class="op">=</span> [<span class="dv">0</span>] <span class="op">*</span> (capacidad <span class="op">+</span> <span class="dv">1</span>)            <span class="co"># dp[c] = mejores puntos con c horas</span></span>
+<span id="cbdsa4-1-6"><a href="#cbdsa4-1-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _, horas, puntos <span class="kw">in</span> items:</span>
+<span id="cbdsa4-1-7"><a href="#cbdsa4-1-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> c <span class="kw">in</span> <span class="bu">range</span>(capacidad, horas <span class="op">-</span> <span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>):   <span class="co"># al revés: cada actividad, una vez</span></span>
+<span id="cbdsa4-1-8"><a href="#cbdsa4-1-8" aria-hidden="true" tabindex="-1"></a>            dp[c] <span class="op">=</span> <span class="bu">max</span>(dp[c], dp[c <span class="op">-</span> horas] <span class="op">+</span> puntos)</span>
+<span id="cbdsa4-1-9"><a href="#cbdsa4-1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> dp[capacidad]</span>
+<span id="cbdsa4-1-10"><a href="#cbdsa4-1-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(mochila(act, <span class="dv">6</span>))</span>
+<span id="cbdsa4-1-11"><a href="#cbdsa4-1-11" aria-hidden="true" tabindex="-1"></a>voraz <span class="op">=</span> <span class="bu">sorted</span>(act, key<span class="op">=</span><span class="kw">lambda</span> a: a[<span class="dv">2</span>] <span class="op">/</span> a[<span class="dv">1</span>], reverse<span class="op">=</span><span class="va">True</span>)   <span class="co"># mejor puntos por hora primero</span></span>
+<span id="cbdsa4-1-12"><a href="#cbdsa4-1-12" aria-hidden="true" tabindex="-1"></a>libre, total <span class="op">=</span> <span class="dv">6</span>, <span class="dv">0</span></span>
+<span id="cbdsa4-1-13"><a href="#cbdsa4-1-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _, h, p <span class="kw">in</span> voraz:</span>
+<span id="cbdsa4-1-14"><a href="#cbdsa4-1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> h <span class="op">&lt;=</span> libre: libre <span class="op">-=</span> h<span class="op">;</span> total <span class="op">+=</span> p</span>
+<span id="cbdsa4-1-15"><a href="#cbdsa4-1-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(total)</span>
+<span id="cbdsa4-1-16"><a href="#cbdsa4-1-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Subsecuencia común más larga (LCS): ¿cuánto se parecen dos respuestas?</span></span>
+<span id="cbdsa4-1-17"><a href="#cbdsa4-1-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> lcs(a, b):</span>
+<span id="cbdsa4-1-18"><a href="#cbdsa4-1-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">@cache</span></span>
+<span id="cbdsa4-1-19"><a href="#cbdsa4-1-19" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> f(i, j):</span>
+<span id="cbdsa4-1-20"><a href="#cbdsa4-1-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> i <span class="op">==</span> <span class="bu">len</span>(a) <span class="kw">or</span> j <span class="op">==</span> <span class="bu">len</span>(b): <span class="cf">return</span> <span class="dv">0</span></span>
+<span id="cbdsa4-1-21"><a href="#cbdsa4-1-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> a[i] <span class="op">==</span> b[j]: <span class="cf">return</span> <span class="dv">1</span> <span class="op">+</span> f(i <span class="op">+</span> <span class="dv">1</span>, j <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cbdsa4-1-22"><a href="#cbdsa4-1-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">max</span>(f(i <span class="op">+</span> <span class="dv">1</span>, j), f(i, j <span class="op">+</span> <span class="dv">1</span>))</span>
+<span id="cbdsa4-1-23"><a href="#cbdsa4-1-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> f(<span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cbdsa4-1-24"><a href="#cbdsa4-1-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(lcs(<span class="st">&quot;ABCBDAB&quot;</span>, <span class="st">&quot;BDCABA&quot;</span>), lcs(<span class="st">&quot;adenina&quot;</span>, <span class="st">&quot;arena&quot;</span>))</span>
+<span id="cbdsa4-1-25"><a href="#cbdsa4-1-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Bits</span></span>
+<span id="cbdsa4-1-26"><a href="#cbdsa4-1-26" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">40</span></span>
+<span id="cbdsa4-1-27"><a href="#cbdsa4-1-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">bin</span>(n), n <span class="op">&amp;</span> (n <span class="op">-</span> <span class="dv">1</span>) <span class="op">==</span> <span class="dv">0</span>, <span class="bu">bin</span>(n).count(<span class="st">&quot;1&quot;</span>), n <span class="op">&amp;</span> <span class="op">-</span>n)</span>
+<span id="cbdsa4-1-28"><a href="#cbdsa4-1-28" aria-hidden="true" tabindex="-1"></a>notas <span class="op">=</span> [<span class="dv">7</span>, <span class="dv">3</span>, <span class="dv">7</span>, <span class="dv">9</span>, <span class="dv">3</span>]                   <span class="co"># todas repetidas menos una</span></span>
+<span id="cbdsa4-1-29"><a href="#cbdsa4-1-29" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cbdsa4-1-30"><a href="#cbdsa4-1-30" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> v <span class="kw">in</span> notas: x <span class="op">^=</span> v</span>
+<span id="cbdsa4-1-31"><a href="#cbdsa4-1-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(x, <span class="op">~</span><span class="dv">5</span>, <span class="dv">5</span> <span class="op">&lt;&lt;</span> <span class="dv">1</span>, <span class="dv">5</span> <span class="op">&gt;&gt;</span> <span class="dv">1</span>)</span>
+<span id="cbdsa4-1-32"><a href="#cbdsa4-1-32" aria-hidden="true" tabindex="-1"></a><span class="co"># 12</span></span>
+<span id="cbdsa4-1-33"><a href="#cbdsa4-1-33" aria-hidden="true" tabindex="-1"></a><span class="co"># 10</span></span>
+<span id="cbdsa4-1-34"><a href="#cbdsa4-1-34" aria-hidden="true" tabindex="-1"></a><span class="co"># 4 4</span></span>
+<span id="cbdsa4-1-35"><a href="#cbdsa4-1-35" aria-hidden="true" tabindex="-1"></a><span class="co"># 0b101000 False 2 8</span></span>
+<span id="cbdsa4-1-36"><a href="#cbdsa4-1-36" aria-hidden="true" tabindex="-1"></a><span class="co"># 9 -6 10 2</span></span></code></pre></div>
+<ul>
+<li><strong>Mochila 0/1.</strong> Hay 6 horas para la excursión. La
+tabla <code>dp[c]</code> guarda los mejores puntos con <code>c</code>
+horas, y se recorre al revés para no usar dos veces la misma actividad.
+Sale 12 (Museo y Faro). La idea voraz, «primero lo que más puntos da por
+hora», coge la Playa y luego el Mercado y se queda en 10: con la mochila
+0/1, ser voraz no basta.</li>
+<li><strong>LCS.</strong> <code>f(i, j)</code> es la subsecuencia común
+más larga desde la letra <code>i</code> de un texto y la <code>j</code>
+del otro. Si las letras coinciden, se suma 1 y se avanza en los dos; si
+no, se prueba a saltar una de cada lado. «ABCBDAB» y «BDCABA» comparten
+4 letras en orden (por ejemplo, BCBA). Es la base de <code>diff</code>,
+que compara dos versiones de un archivo, y de la comparación de
+secuencias de ADN.</li>
+<li><strong>Bits.</strong> <code>n &amp; (n - 1)</code> borra el 1 más
+bajo: si da 0, <code>n</code> es potencia de 2 (40 = 101000 no lo es).
+<code>bin(n).count("1")</code> cuenta los unos, y
+<code>n &amp; -n</code> deja solo el más bajo (8).
+<code>x ^ x = 0</code>, así que al hacer XOR de todas las notas, las
+parejas se anulan y queda la que no se repite (9). <code>~5</code> es
+−6, y desplazar a la izquierda o a la derecha multiplica o divide entre
+2.</li>
+</ul>
 <h2 id="5-bases-de-datos-índices-y-normalización">5. Bases de datos:
 índices y normalización</h2>
 <p><strong>Índice.</strong> Sin índice, buscar los préstamos de un

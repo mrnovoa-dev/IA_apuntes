@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E216 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E217 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -7342,6 +7342,73 @@ print(round(perplejidad(A), 2), round(perplejidad(B), 2))   # 2.23 6.08
 
 Un 2,23 se lee como «vacila como si tuviera unas 2 opciones por token»; el B, como si tuviera 6. **Solo se pueden comparar** perplejidades medidas con el **mismo texto y el mismo tokenizador**: partiendo el mismo texto en 10 trozos en lugar de 5, el mismo modelo sale con 1,49 en lugar de 2,23. Y una perplejidad baja no dice que el modelo sea veraz ni útil: dice que predice bien el texto, nada más. Para saber si un modelo sirve **para tu tarea** hace falta una batería propia (ver [Evaluar una aplicación con LLM](#evaluar-una-aplicación-con-llm)); las notas de los exámenes públicos de modelos (MMLU, HumanEval y similares) orientan, pero los ejemplos pueden haberse filtrado en el entrenamiento (**contaminación**) y miden tareas que quizá no son la tuya.
 
+#### Cómo se puntúa lo que genera un modelo: BLEU, ROUGE y FID
+
+La perplejidad mide lo bien que un modelo **predice** un texto. Para puntuar lo que **genera**, muchos resúmenes citan otras siglas: **BLEU** (traducción), **ROUGE** (resúmenes), **METEOR** (como BLEU, pero acepta sinónimos y raíces), **FID** e ***Inception Score*** (imágenes). Las tres primeras cuentan **palabras compartidas** con una respuesta de referencia escrita por una persona. Eso tiene una consecuencia que conviene ver con números:
+
+```python
+import math
+from collections import Counter
+
+def ngramas(t, n):
+    p = t.lower().replace(".", "").split()
+    return Counter(tuple(p[i:i + n]) for i in range(len(p) - n + 1))
+
+def bleu(gen, ref, N=2):
+    # media geométrica de las precisiones de 1 a N palabras, con castigo si la frase es corta
+    precisiones = []
+    for n in range(1, N + 1):
+        g, r = ngramas(gen, n), ngramas(ref, n)
+        precisiones.append(sum((g & r).values()) / max(sum(g.values()), 1))
+    if min(precisiones) == 0:
+        return 0.0
+    lg, lr = len(gen.split()), len(ref.split())
+    castigo = 1 if lg > lr else math.exp(1 - lr / lg)
+    return castigo * math.exp(sum(math.log(p) for p in precisiones) / N)
+
+def rouge1(gen, ref):
+    # qué fracción de las palabras de la referencia aparece en lo generado
+    g, r = ngramas(gen, 1), ngramas(ref, 1)
+    return sum((g & r).values()) / sum(r.values())
+
+ref = "La biblioteca abre de lunes a viernes por la tarde."
+candidatas = {
+    "igual":      "La biblioteca abre de lunes a viernes por la tarde.",
+    "paráfrasis": "Puedes ir a la biblioteca entre semana después de comer.",
+    "falsa":      "La biblioteca abre de lunes a viernes por la mañana.",
+    "corta":      "La biblioteca abre.",
+}
+for nombre, c in candidatas.items():
+    print(f"{nombre:<11} BLEU-2 {bleu(c, ref):.2f}   ROUGE-1 {rouge1(c, ref):.2f}")
+# igual       BLEU-2 1.00   ROUGE-1 1.00
+# paráfrasis  BLEU-2 0.21   ROUGE-1 0.40
+# falsa       BLEU-2 0.89   ROUGE-1 0.90
+# corta       BLEU-2 0.10   ROUGE-1 0.30
+```
+
+La paráfrasis dice lo mismo con otras palabras y saca 0,21. La frase **falsa** («por la mañana») saca 0,89, porque solo cambia una palabra. BLEU y ROUGE miden **parecido de palabras**, no si la respuesta es correcta. El BLEU de verdad usa hasta 4 palabras seguidas y se calcula sobre muchas frases a la vez. Aquí se usan 2 para que se vea en una sola frase.
+
+**FID** (*Fréchet Inception Distance*) compara imágenes reales y generadas a través de los rasgos que saca una red de visión ya entrenada: cuánto se parecen sus **medias** y cuánto su **variedad**. Cuanto más bajo, mejor. Con un solo rasgo se ve por qué importa la variedad:
+
+```python
+import numpy as np
+rng = np.random.default_rng(0)
+# FID compara medias y dispersiones de rasgos de imágenes reales y generadas.
+# Con un solo rasgo, la fórmula queda en (m1 - m2)² + (s1 - s2)²
+def fid_1d(a, b):
+    return (a.mean() - b.mean()) ** 2 + (a.std() - b.std()) ** 2
+
+reales = rng.normal(5.0, 2.0, 10_000)
+buenas = rng.normal(5.1, 1.9, 10_000)          # se parecen a las reales
+repetidas = np.full(10_000, 5.0)               # todas iguales: media perfecta, ninguna variedad
+print(round(fid_1d(reales, buenas), 2), round(fid_1d(reales, repetidas), 2))
+# 0.02 3.98
+```
+
+Un generador que hace siempre la misma imagen «media» acierta la media, pero no la variedad, y el FID lo castiga. Es justo el **colapso de modos** de las GAN ([Modelos generativos por dentro](#modelos-generativos-por-dentro-autoencoder-vae-y-gan)). El FID real usa 2048 rasgos y sale distinto según cuántas imágenes y qué versión de la red se usen: solo se comparan cifras medidas igual.
+
+Ninguna sigla basta sola. Para un asistente del instituto, lo que más cuenta es una **batería de preguntas con su respuesta correcta**, revisada por personas ([Evaluar una aplicación con LLM](#evaluar-una-aplicación-con-llm)).
+
 #### RAG paso a paso
 
 **RAG** (*Retrieval-Augmented Generation*) da al modelo los documentos correctos **antes** de que responda. Tiene dos fases:
@@ -9843,6 +9910,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *FastAPI Interview Masterbook* (@abhi_techhub, PDF manuscrito de 15 págs.; OCR con Tesseract y lectura de las páginas como imagen) | Inyección de dependencias, errores 422, JWT, `async` frente a `def`, tareas en segundo plano, *lifespan*, WebSocket, pruebas y despliegue; varias afirmaciones estaban desfasadas y se corrigieron tras probarlas | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *FastAPI Complete Notes* (PDF de 27 págs., texto con lectura directa) | Casi todo ya estaba; tres fallos probados con Starlette y Pydantic (errores de validación que no se pueden convertir a JSON, `NaN` en `describe()` y CORS con comodín y credenciales) | [Ampliación, sección 9](ampliacion.html#9-fastapi-más-allá-de-lo-básico) |
 | *Agentic AI Masterbook* (@abhi_techhub, PDF de 20 págs. con 200 preguntas y respuestas; OCR) | Contrastado con 14.19: casi todo ya estaba; se actualizó el estado de LangChain 1.0 (`create_agent`, `AgentExecutor` en `langchain-classic`) y de MCP (Agentic AI Foundation, dic-2025) | 14.19 |
+| *Generative AI: Explained in Just 20 Pages* (@AdarshChetan, publicado por codingtutort; 19 de sus 20 láminas en capturas, falta la portada) y el mapa mental *DSA Patterns Mindmap* (16 familias de patrones) | Casi todo ya estaba (LLM, Transformer, *prompts*, RAG, ajuste fino, difusión, GAN, VAE, multimodal, IA responsable; y casi todos los patrones). Se añadió en 14.8 «Cómo se puntúa lo que genera un modelo: BLEU, ROUGE y FID», con una paráfrasis que saca 0,21 y una frase falsa que saca 0,89; y en Ampliación 4 «Tres patrones más: Huffman, barrido y encuentro en el medio». Diez frases de la guía, en el ejercicio E217 (bloque BQ) | 14.8, Ampliación 4 y E217 |
 | *RAG & LLM Handbook* (@quick2knowledge; carrusel de 10 láminas en capturas, con el borde inferior cortado) | Casi todo ya estaba (tokens, *embeddings*, bases vectoriales, trozos y solapamiento, búsqueda híbrida, reordenación, padre e hijo, medidas de recuperación, fidelidad, prompt, RAG o ajuste fino). Se añadió en 14.8 «Qué dice de verdad un coseno, y más nombres de RAG avanzado»: el coseno con ángulos (45° da 0,71), umbrales que dependen del modelo, HyDE con un ejemplo y una tabla con ventana de frases, Self-RAG, RAG correctivo, GraphRAG y RAG agéntico. Diez frases de la guía, en el ejercicio E216 (bloque BP) | 14.8 y E216 |
 | *Deep Learning – A Complete Handwritten Study Guide* (@AdarshChetan, publicado por codingtutort; 14 de sus 15 láminas en capturas, la 15 no llegó) | Casi todo ya estaba (perceptrón, activaciones, propagación, pérdidas, retropropagación, optimizadores, CNN, RNN y LSTM, regularización, atención). Se añadió en 14.7 «Una red 2-2-1 a mano»: retropropagación con números a través de la capa oculta y comprobación numérica; qué es una red «profunda» y el teorema de aproximación universal; *dropout* clásico frente a invertido al predecir; *BatchNorm* con medias móviles al predecir; el tamaño 1 × 1 de un filtro 3 × 3 sobre 3 × 3. Diez frases de la guía, en el ejercicio E215 (bloque BO) | 14.7 y E215 |
 | *40 Python Programs Every Data Engineer Should Practise* (dataengineer_ganesh.ai; carrusel de 20 láminas con código y salida; llegaron 17, sin la 1, la 7 y la 20) | Se ejecutaron los 38 programas de las láminas: todas las salidas coinciden. Se añadió en 14.18 «Una cuarta guía» con sus trucos (división hacia arriba, `heapq.merge`, `accumulate`, deriva del esquema) y nueve programas que fallan con datos reales (carga incremental sin año, fecha en el nombre, extensión, MiB y MB, reintentos, último registro, nulos) | 14.18 y E214 |

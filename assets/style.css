@@ -298,6 +298,7 @@
   .ud-tag[data-ud="UD4"] { --u: var(--c-texto); }
   .ud-tag[data-ud="UD5"] { --u: var(--c-ml); }
   .ud-tag[data-ud="Todas"] { --u: var(--pen); }
+  .ud-tag[data-ud="Extra"] { --u: var(--muted); border-style: dashed; }
   #TOC .ud-tags { display: flex; padding: 0 8px 4px; margin-block-start: -2px; }
   #TOC li.has-sub > .ud-tags { padding-inline-end: 34px; }
 

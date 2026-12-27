@@ -46,6 +46,7 @@ visuales</a>
 <li><a href="#tensorflow" id="toc-tensorflow">TensorFlow</a></li>
 <li><a href="#pytorch" id="toc-pytorch">PyTorch</a></li>
 <li><a href="#terraform" id="toc-terraform">Terraform</a></li>
+<li><a href="#patrones-de-algoritmos" id="toc-patrones-de-algoritmos">Patrones de algoritmos (DSA)</a></li>
 </ul></li>
 </ul>
 </nav>
@@ -54,10 +55,10 @@ visuales</a>
   </div>
   <article class="content" id="contenido" tabindex="-1">
 <h1 id="chuletas-visuales">Chuletas visuales</h1>
-<p>Catorce chuletas de una página con las órdenes más usadas de cada
+<p>Quince chuletas de una página con las órdenes más usadas de cada
 librería del curso, en el orden en que aparecen: primero Python, después
-los datos, los gráficos y los modelos, y al final Terraform, para llevar
-un modelo a la nube. Python, NumPy, Pandas, TensorFlow y PyTorch tienen
+los datos, los gráficos y los modelos, al final Terraform, para llevar
+un modelo a la nube, y un mapa de patrones de algoritmos. Python, NumPy, Pandas, TensorFlow y PyTorch tienen
 <strong>dos versiones</strong>: la segunda, más resumida, está debajo de
 la primera. Toca una imagen para verla a tamaño completo o
 descargarla.</p>
@@ -76,6 +77,7 @@ apuntes donde se explica con calma.</p>
 <a href="#tensorflow"><img src="assets/chuletas/tensorflow.jpg" alt="" loading="lazy" width="1477" height="1846"><span>TensorFlow</span></a>
 <a href="#pytorch"><img src="assets/chuletas/pytorch.jpg" alt="" loading="lazy" width="1476" height="1846"><span>PyTorch</span></a>
 <a href="#terraform"><img src="assets/chuletas/terraform.jpg" alt="" loading="lazy" width="1199" height="1312"><span>Terraform</span></a>
+<a href="#patrones-de-algoritmos"><img src="assets/chuletas/dsa-patrones.jpg" alt="" loading="lazy" width="1080" height="1332"><span>Patrones de algoritmos</span></a>
 </nav>
 
 <h2 id="python">Python</h2>
@@ -325,6 +327,32 @@ href="teoria.html#138-infraestructura-como-código-terraform">Teoría
 necesita cuenta en la nube, y el <a
 href="ejercicios.html#bloque-q--de-las-chuletas-al-código-e87e90">ejercicio
 E90</a>.</p>
+<h2 id="patrones-de-algoritmos">Patrones de algoritmos (DSA)</h2>
+<figure class="chuleta"><a href="assets/chuletas/dsa-patrones.jpg" target="_blank" rel="noopener"><img src="assets/chuletas/dsa-patrones.jpg" alt="Mapa mental de patrones de estructuras de datos y algoritmos, en 16 familias: arrays (sumas acumuladas, ventana deslizante, Kadane, búsqueda binaria), cadenas (dos punteros, KMP, anagramas, palíndromos), hashing, pila (pila monótona, paréntesis equilibrados), cola y deque, listas enlazadas (rápido y lento, detectar ciclos), árboles, recursión (vuelta atrás, divide y vencerás, memoización), montículo, grafos (BFS, DFS, Dijkstra, orden topológico), trie, programación dinámica (1D, 2D, mochila), voraces (selección de actividades, Huffman), bits, patrones avanzados (encuentro en el medio, barrido) y estructuras de rango (árbol de segmentos, árbol de Fenwick)." loading="lazy" width="1080" height="1332"></a><figcaption>Mapa de @AdarshChetan: clic para verlo a tamaño completo.</figcaption></figure>
+
+<p>No es una chuleta de una librería, sino un <strong>mapa para
+reconocer el tipo de problema</strong>: antes de programar, se busca a
+qué familia se parece y se prueba la técnica de esa familia. Los
+números de la derecha no tienen leyenda en el original; parecen el
+número de problemas de práctica de cada técnica.</p>
+<p><strong>Ojo:</strong> algunas técnicas salen dos veces (dos punteros
+en cadenas y en patrones avanzados; sumas acumuladas en arrays y en
+estructuras de rango), porque sirven para más de una familia. «Knapasck»
+es <em>knapsack</em>, la mochila. En Python, <code>heapq</code> es un
+montículo de <strong>mínimos</strong>: para los k mayores se usa
+<code>heapq.nlargest</code> o se guardan los números con el signo
+cambiado. Y la recursión tiene un límite de unas 1000 llamadas: con
+<code>@cache</code> se evita repetir cálculos, pero no se evita ese
+límite.</p>
+<p><strong>En los apuntes:</strong> <a
+href="teoria.html#más-técnicas-para-resolver-problemas-ventana-sumas-acumuladas-montículo-grupos-y-dependencias">Teoría
+14.12, más técnicas para resolver problemas</a>; y en Ampliación, <a
+href="ampliacion.html#árbol-de-fenwick-y-árbol-de-segmentos">árbol de
+Fenwick y de segmentos</a>, <a
+href="ampliacion.html#programación-dinámica-con-tabla-la-mochila-y-la-subsecuencia-común">la
+mochila</a> y <a
+href="ampliacion.html#tres-patrones-más-huffman-barrido-y-encuentro-en-el-medio">Huffman,
+barrido y encuentro en el medio</a>.</p>
   </article>
 </main>
 <footer class="site"><div class="in">

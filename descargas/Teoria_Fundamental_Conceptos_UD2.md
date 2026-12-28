@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E219 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E220 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -10009,6 +10009,8 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *Deep Learning – A Complete Handwritten Study Guide* (@AdarshChetan, publicado por codingtutort; 14 de sus 15 láminas en capturas, la 15 no llegó) | Casi todo ya estaba (perceptrón, activaciones, propagación, pérdidas, retropropagación, optimizadores, CNN, RNN y LSTM, regularización, atención). Se añadió en 14.7 «Una red 2-2-1 a mano»: retropropagación con números a través de la capa oculta y comprobación numérica; qué es una red «profunda» y el teorema de aproximación universal; *dropout* clásico frente a invertido al predecir; *BatchNorm* con medias móviles al predecir; el tamaño 1 × 1 de un filtro 3 × 3 sobre 3 × 3. Diez frases de la guía, en el ejercicio E215 (bloque BO) | 14.7 y E215 |
 | *Deep Learning: The Full Course* (Bikki Kumar Pandit, publicado por cse_aspirant_v; portada, índice de 58 temas y temas 1 a 14 en 16 capturas) | Casi todo ya estaba y todos sus ejemplos con números son correctos. Se añadió en 14.7 «Retropropagar con cuatro reglas, pérdidas para casos raros y la forma de los tensores»: reglas locales de la retropropagación, Huber, bisagra, focal y triplete, la máxima verosimilitud detrás del MSE y la entropía cruzada, y `(N, C, H, W)` frente a `(N, H, W, C)`. Ejercicio E218 | [14.7](#retropropagar-con-cuatro-reglas-pérdidas-para-casos-raros-y-la-forma-de-los-tensores) |
 | «LLM APIs – Complete Master Notes» (@techyy_bandaa, PDF escaneado de 16 págs.) | Casi todo ya estaba (HTTP, claves, esquemas, coste, RAG, agentes, seguridad, despliegue). Se añadió en 14.19 «Una llamada a un LLM por dentro»: roles y respuesta (`finish_reason`, `usage`), diferencias entre proveedores a diciembre de 2026, *streaming* con SSE, cortacircuitos y caché semántica. Sus modelos y su SDK de Gemini han caducado: van al ejercicio E219 |
+| «MCP + Guardrails + Evaluation – Complete Master Notes» (@techyy_bandaa, 16 láminas en capturas; varias zonas ilegibles en el original) | Barreras y evaluación ya estaban casi enteras. Se añadió en 14.19 «MCP por dentro» (JSON-RPC con sus errores, las tres piezas con sus métodos, transportes, los cambios de la especificación del 28-7-2026 y un servidor y un cliente reales con `mcp` 2.4.1) y, en «Evaluar una aplicación con LLM», nDCG y el umbral de una barrera con clasificador. Su ciclo de vida con sesión, el SSE y el código `Server` + `@server.tool()` han caducado: van al ejercicio E220 |
+| Infografía «26 ML Algorithms, One Tree» (CLCODING) | Los 26 ya estaban en la web salvo autoencoder, GAN, difusión y gradiente de política, que se añadieron al [catálogo de algoritmos](algoritmos.html) con una revisión de su leyenda de colores |
 | *40 Python Programs Every Data Engineer Should Practise* (dataengineer_ganesh.ai; carrusel de 20 láminas con código y salida; llegaron 17, sin la 1, la 7 y la 20) | Se ejecutaron los 38 programas de las láminas: todas las salidas coinciden. Se añadió en 14.18 «Una cuarta guía» con sus trucos (división hacia arriba, `heapq.merge`, `accumulate`, deriva del esquema) y nueve programas que fallan con datos reales (carga incremental sin año, fecha en el nombre, extensión, MiB y MB, reintentos, último registro, nulos) | 14.18 y E214 |
 | *Git Complete Notes* (theautomationengineer, de Achal Singh; 19 láminas en estilo cuaderno, en inglés) | Casi todo ya estaba en 14.19 y en Ampliación 6 (zonas, ramas, *merge* y *rebase*, remotos, `restore`, `reset`, `revert`, `reflog`, `stash`, etiquetas, `.gitignore`, *forks* y *pull requests*, CI/CD). Se añadió en 14.19 «Los mensajes de error más comunes, reproducidos» (cinco errores reales en un repositorio de prueba), `rebase -i HEAD~N`, los alias de Git, `check-ignore`, `--force-with-lease` y *Conventional Commits* | 14.19 y E213 |
 | *DSA Notes: Concepts & Theory* (@codedsoul_05, PDF de 62 págs. con 30 temas, sin código; texto con pdftotext) | Casi todo ya estaba en 14.12, 14.17, la página de Algoritmos y Ampliación (notación O, «¿cabe en un segundo?», pila, cola, montículo, búsqueda binaria, BFS, Dijkstra, Union-Find, orden topológico, voraz, programación dinámica, Fenwick, *trie*). Se añadió en 14.12 «Lo que cambia en Python» (crecimiento de las listas medido, coste amortizado, ordenación estable, `heapq`, enteros sin desbordamiento) y en Ampliación los árboles equilibrados, la pila monótona, la mochila 0/1, la subsecuencia común más larga y los trucos con bits | 14.12, [Ampliación](ampliacion.html) y E212 |
@@ -11548,6 +11550,54 @@ La batería fija de preguntas con su respuesta correcta se llama a veces **conju
 
 - La versión 2 lo acierta todo... **en esta batería**. Como se ha mejorado mirando estas mismas preguntas, el resultado es optimista: es sobreajuste a la batería. Hacen falta preguntas nuevas, escritas por otras personas, para medirla de verdad (igual que el conjunto de prueba en la UD5).
 
+**Cuando importa el orden: precisión, exhaustividad y nDCG.** La precisión@k (de los k primeros, cuántos sirven) y la exhaustividad@k (de los que sirven, cuántos están entre los k primeros) no miran el **orden**. El **nDCG@k** sí: premia que el fragmento más útil salga arriba, y vale 1 si el orden es el ideal. Dos buscadores con los mismos tres fragmentos en distinto orden:
+
+```python
+import math
+
+relevantes = {"normas_prestamo": 3, "horario_biblio": 1}     # 3 = la que responde, 1 = ayuda algo
+
+def precision_k(lista, k):
+    return sum(d in relevantes for d in lista[:k]) / k
+
+def recall_k(lista, k):
+    return sum(d in relevantes for d in lista[:k]) / len(relevantes)
+
+def ndcg_k(lista, k):
+    dcg = sum((2 ** relevantes.get(d, 0) - 1) / math.log2(i + 2) for i, d in enumerate(lista[:k]))
+    ideal = sorted(relevantes.values(), reverse=True)[:k]
+    idcg = sum((2 ** r - 1) / math.log2(i + 2) for i, r in enumerate(ideal))
+    return dcg / idcg
+
+A = ["normas_prestamo", "menu_comedor", "horario_biblio"]
+B = ["menu_comedor", "horario_biblio", "normas_prestamo"]
+for nombre, lista in [("A", A), ("B", B)]:
+    print(nombre, round(precision_k(lista, 3), 2), round(recall_k(lista, 3), 2), round(ndcg_k(lista, 3), 2))
+# A 0.67 1.0 0.98
+# B 0.67 1.0 0.54
+```
+
+Precisión y exhaustividad empatan; el nDCG dice que B pone la norma que responde en tercer lugar. Si el modelo solo lee los dos primeros fragmentos, con B no responde bien.
+
+**Barreras que puntúan: el umbral decide qué se escapa.** Una barrera de reglas (una lista de palabras, un esquema) dice sí o no. Una barrera con un **clasificador** da una puntuación, y alguien elige a partir de qué número se bloquea. No hay umbral sin coste:
+
+```python
+# Puntuación de «toxicidad» que da un clasificador (inventada) y si el mensaje era de verdad ofensivo
+mensajes = [(0.97, True), (0.91, True), (0.84, True), (0.72, True), (0.55, True),
+            (0.88, False), (0.81, False), (0.60, False), (0.30, False), (0.12, False),
+            (0.08, False), (0.05, False)]
+
+for umbral in (0.5, 0.8, 0.95):
+    bloqueados_buenos = sum(p >= umbral and not malo for p, malo in mensajes)
+    escapados_malos = sum(p < umbral and malo for p, malo in mensajes)
+    print(f"umbral {umbral}: bloquea {bloqueados_buenos} buenos y deja pasar {escapados_malos} de 5 ofensivos")
+# umbral 0.5: bloquea 3 buenos y deja pasar 0 de 5 ofensivos
+# umbral 0.8: bloquea 2 buenos y deja pasar 2 de 5 ofensivos
+# umbral 0.95: bloquea 0 buenos y deja pasar 4 de 5 ofensivos
+```
+
+Es el mismo equilibrio entre falsos positivos y falsos negativos de cualquier [clasificador](ud5-ml.html#línea-base-y-métricas-para-clases-desequilibradas). Un número fijo copiado de una guía («bloquear si pasa de 0,8») no sirve: el umbral se elige con mensajes etiquetados del propio uso y según qué error sale más caro.
+
 **Un LLM como juez.** Para medir la fidelidad o la pertinencia de muchas respuestas se puede pedir a otro modelo que las puntúe con una rúbrica. Es rápido y barato, pero tiene sesgos conocidos: prefiere respuestas largas y seguras, a veces favorece el estilo de su propio modelo, depende del orden en que ve las opciones y puede equivocarse igual que el modelo evaluado. Por eso se usa con una rúbrica concreta, se comprueba una muestra a mano y nunca es la única medida.
 
 **Observabilidad.** En producción se guarda un **registro** de cada petición: la pregunta, los fragmentos recuperados, el *prompt* enviado, la respuesta, los *tokens*, el tiempo y si hubo error (sin guardar datos personales). Herramientas como LangSmith, MLflow o Grafana lo convierten en paneles; para empezar basta con un CSV o un archivo de *log*.
@@ -11982,6 +12032,151 @@ print(total(30), total(30, guardar_ultimos=3))   # 843000 337560: un 60 % menos
 ```
 
 **Cargar justo a tiempo.** En vez de meterlo todo al principio, se le dan al agente **referencias** (rutas de archivos, nombres de documentos) y herramientas para abrirlas cuando las necesite. Las ***Agent Skills*** (habilidades), un formato creado por Anthropic y publicado como estándar abierto en diciembre de 2025 ([agentskills.io](https://agentskills.io/)), siguen esta idea. Una habilidad es una carpeta con un archivo `SKILL.md` y, si hace falta, *scripts* y documentos de apoyo. Al empezar, el agente solo ve el **nombre y la descripción** de cada habilidad. Lee el `SKILL.md` completo cuando una tarea lo necesita, y los documentos de apoyo, solo si le hacen falta. Es lo mismo que hace un buen índice: saber que algo existe y dónde está, sin leerlo todo.
+
+#### MCP por dentro: mensajes, transportes y un servidor que funciona
+
+El párrafo sobre [MCP](#agentes-con-aprobación-humana-memoria-y-límites) cuenta para qué sirve. Aquí se ve **cómo hablan** un cliente y un servidor, y se programa uno de verdad. Estado en diciembre de 2026: especificación del **28 de julio de 2026** y biblioteca oficial de Python `mcp` 2.4.1 (la de este ejemplo, ejecutado aquí).
+
+**Los mensajes son JSON-RPC 2.0.** Cada mensaje es un JSON con `"jsonrpc": "2.0"`. Hay tres clases:
+
+| Clase | Lleva | Ejemplo |
+|---|---|---|
+| **Petición** | `id`, `method` y `params` | Pedir la lista de herramientas: `"method": "tools/list"` |
+| **Respuesta** | El mismo `id`, y `result` **o** `error` | La lista, o un error con su código |
+| **Notificación** | `method` sin `id` | Avisar del progreso; nadie contesta |
+
+Los códigos de error son los de JSON-RPC: `-32700` (el JSON no se puede leer), `-32600` (la petición está mal formada), `-32601` (ese método no existe), `-32602` (los parámetros no valen) y `-32603` (error interno). Este programa hace de servidor mínimo, sin biblioteca, para ver cada caso:
+
+```python
+import json
+
+HERRAMIENTAS = {"esta_libre": lambda codigo: codigo != "P-12"}
+
+def atender(texto):
+    try:
+        m = json.loads(texto)
+    except json.JSONDecodeError:
+        return {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}
+    if "id" not in m:
+        return None                                    # notificación: no se contesta
+    if m.get("method") != "tools/call":
+        return {"jsonrpc": "2.0", "id": m["id"], "error": {"code": -32601, "message": "Method not found"}}
+    p = m.get("params", {})
+    if p.get("name") not in HERRAMIENTAS or "codigo" not in p.get("arguments", {}):
+        return {"jsonrpc": "2.0", "id": m["id"], "error": {"code": -32602, "message": "Invalid params"}}
+    libre = HERRAMIENTAS[p["name"]](**p["arguments"])
+    return {"jsonrpc": "2.0", "id": m["id"], "result": {"content": [{"type": "text", "text": str(libre)}]}}
+
+for t in ['{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "esta_libre", "arguments": {"codigo": "P-07"}}}',
+          '{"jsonrpc": "2.0", "id": 2, "method": "tools/borrar_todo"}',
+          '{"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "esta_libre", "arguments": {}}}',
+          '{"jsonrpc": "2.0", "method": "notifications/progress", "params": {"progress": 50}}',
+          '{"jsonrpc": "2.0", "id": 4, "method": ']:
+    print(json.dumps(atender(t), ensure_ascii=False))
+# {"jsonrpc": "2.0", "id": 1, "result": {"content": [{"type": "text", "text": "True"}]}}
+# {"jsonrpc": "2.0", "id": 2, "error": {"code": -32601, "message": "Method not found"}}
+# {"jsonrpc": "2.0", "id": 3, "error": {"code": -32602, "message": "Invalid params"}}
+# null                      ← la notificación no tiene respuesta
+# {"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": "Parse error"}}
+```
+
+**Las tres cosas que ofrece un servidor**, con sus métodos:
+
+| Pieza | Quién decide usarla | Métodos | Ejemplo |
+|---|---|---|---|
+| **Herramientas** (*tools*) | El **modelo** las pide | `tools/list`, `tools/call` | `esta_libre("P-07")` |
+| **Recursos** (*resources*) | La **aplicación** los lee | `resources/list`, `resources/read` | `normas://prestamos` |
+| ***Prompts*** | La **persona** los elige | `prompts/list`, `prompts/get` | Plantilla «recomendar lectura» |
+
+**Por dónde viajan (transportes).** Con **stdio**, la aplicación arranca el servidor como un programa en el mismo ordenador y se hablan por la entrada y la salida estándar: es lo normal para herramientas locales. Con **HTTP *streamable***, el servidor es un servicio web (`POST /mcp`) y puede contestar a trozos; desde la versión de julio, cada petición lleva además las cabeceras `Mcp-Method` y `Mcp-Name` para que un *proxy* sepa qué es sin leer el cuerpo. El transporte antiguo «HTTP + SSE» está **obsoleto** y tiene un año para desaparecer.
+
+**Qué cambió el 28-7-2026**, y por qué muchas guías se han quedado antiguas:
+
+| Antes | Desde la especificación 2026-07-28 |
+|---|---|
+| Saludo inicial `initialize` / `initialized` y luego la sesión | **No hay saludo ni sesión.** Cada petición lleva en `_meta` su versión, quién es el cliente y qué sabe hacer. Para saber qué ofrece un servidor hay un método opcional, `server/discover` |
+| Cabecera `Mcp-Session-Id` para seguir la sesión | Retirada. Si una aplicación necesita estado, una herramienta devuelve un identificador y se lo pasa en la siguiente llamada |
+| El servidor podía pedir al cliente datos a la persona (*elicitation*), una respuesta del modelo (*sampling*) o las carpetas permitidas (*roots*) | Se hace con **peticiones de varias vueltas**: el servidor contesta «me falta esto» (`input_required`) y el cliente repite la petición con la respuesta. *Sampling*, *roots* y el registro quedan **obsoletos** (funcionan al menos 12 meses más) |
+| Listas de herramientas que podían cambiar en cada conexión | Las listas salen siempre en el mismo orden y traen cuánto tiempo se pueden guardar en caché |
+
+**Un servidor de verdad.** La biblioteca crea el esquema JSON de cada herramienta a partir de los tipos y el *docstring*, que es lo que lee el modelo para elegirla. Por eso la descripción tiene que decir qué hace y qué **no** hace («Solo lee»).
+
+```python
+# biblioteca.py  (pip install "mcp[cli]"; necesita Python 3.11 o más)
+from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+
+mcp = MCPServer("biblioteca-do-instituto")
+
+LIBROS = {"P-07": "Memorias dun neno labrego", "P-12": "Cousas", "P-21": "Os eidos"}
+PRESTADOS = {"P-12"}
+
+@mcp.tool()
+def buscar_libro(titulo: str) -> list[str]:
+    """Busca libros del catálogo por una parte del título. Solo lee."""
+    return [f"{c}: {t}" for c, t in LIBROS.items() if titulo.lower() in t.lower()]
+
+@mcp.tool()
+def esta_libre(codigo: str) -> bool:
+    """Dice si un libro (por su código, como P-07) se puede prestar."""
+    if codigo not in LIBROS:
+        raise ToolError(f"No existe el código {codigo}")
+    return codigo not in PRESTADOS
+
+@mcp.resource("normas://prestamos")
+def normas() -> str:
+    """Normas de préstamo de la biblioteca."""
+    return "Máximo 2 libros, 15 días, renovables una vez."
+
+@mcp.prompt()
+def recomendar(curso: str) -> str:
+    """Plantilla para pedir una recomendación de lectura."""
+    return f"Recomienda un libro del catálogo para {curso}. Usa solo buscar_libro."
+
+if __name__ == "__main__":
+    mcp.run()          # stdio por defecto
+```
+
+Y un cliente que lo arranca por stdio, pregunta qué ofrece y usa las tres piezas:
+
+```python
+import asyncio, sys
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+async def main():
+    params = StdioServerParameters(command=sys.executable, args=["biblioteca.py"])
+    async with stdio_client(params) as (leer, escribir):
+        async with ClientSession(leer, escribir) as s:
+            await s.discover()          # 2026-07-28: sin saludo ni sesión; solo pregunta qué ofrece
+            herramientas = await s.list_tools()
+            for h in herramientas.tools:
+                print("herramienta:", h.name, "| argumentos:", list(h.input_schema["properties"]))
+            r = await s.call_tool("buscar_libro", {"titulo": "cousas"})
+            print("buscar_libro →", r.content[0].text)
+            r = await s.call_tool("esta_libre", {"codigo": "P-99"})
+            print("esta_libre(P-99) → error:", r.is_error, "|", r.content[0].text)
+            rec = await s.read_resource("normas://prestamos")
+            print("recurso →", rec.contents[0].text)
+            p = await s.get_prompt("recomendar", {"curso": "1.º de Bacharelato"})
+            print("prompt →", p.messages[0].content.text)
+
+asyncio.run(main())
+# herramienta: buscar_libro | argumentos: ['titulo']
+# herramienta: esta_libre | argumentos: ['codigo']
+# buscar_libro → P-12: Cousas
+# esta_libre(P-99) → error: True | Error executing tool esta_libre: No existe el código P-99
+# recurso → Máximo 2 libros, 15 días, renovables una vez.
+# prompt → Recomienda un libro del catálogo para 1.º de Bacharelato. Usa solo buscar_libro.
+```
+
+Tres detalles que se ven al ejecutarlo:
+
+- **El error de la herramienta no rompe el programa**: vuelve como resultado con `is_error`, para que el modelo pueda corregirse. Con `ToolError` el mensaje llega al cliente; con cualquier otra excepción solo llega «Error executing tool…», sin detalles internos.
+- **Las guías de 2025 usan otros nombres.** `from mcp.server.fastmcp import FastMCP` ya no existe en la versión 2: ahora es `MCPServer`. Y el `Server` «de bajo nivel» no tiene el decorador `@server.tool()`: copiar ese código da error.
+- Para probar un servidor sin escribir cliente está el **MCP Inspector**: `mcp dev biblioteca.py` abre una página donde se ven las herramientas, se llaman a mano y se leen los mensajes JSON-RPC.
+
+Las reglas de seguridad no cambian por usar un protocolo estándar: MCP **estandariza la conexión, no la hace segura**. Un servidor es código de terceros con acceso a datos, sus descripciones pueden traer instrucciones escondidas ([envenenamiento de herramientas](#un-agente-que-se-pueda-dejar-trabajando-cuándo-parar-memoria-herramientas-y-fallos-típicos)) y cada herramienta debe tener el mínimo permiso. Se practica en el [ejercicio E220](ejercicios.html#e220--diez-frases-sobre-mcp-barreras-evaluación-y-un-árbol-de-algoritmos-).
 
 #### Contexto, estado, memoria y RAG: qué ve el modelo en cada paso
 

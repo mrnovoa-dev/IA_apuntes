@@ -103,6 +103,9 @@ A5 · Revisión crítica: «12 algoritmos de ML» 🔴</a></li>
 <li><a href="#revisión-crítica-del-carrusel"
 id="toc-revisión-crítica-del-carrusel">Revisión crítica del
 carrusel</a></li>
+<li><a href="#revisión-crítica-un-árbol-de-26-algoritmos"
+id="toc-revisión-crítica-un-árbol-de-26-algoritmos">Revisión crítica: un
+árbol de 26 algoritmos</a></li>
 </ul></li>
 </ul>
 </nav>
@@ -524,6 +527,27 @@ href="ud4-lenguaje.html#108-redes-para-secuencias-rnn-lstm-gru-y-atención">UD4
 10.9–10.10</a></td>
 </tr>
 <tr class="odd">
+<td><strong>Autoencoder</strong></td>
+<td>Comprime la entrada en pocos números y la reconstruye; aprende sin etiquetas</td>
+<td>Quitar ruido, detectar rarezas (lo que reconstruye mal), resumir datos</td>
+<td>Keras, PyTorch</td>
+<td><a href="teoria.html#modelos-generativos-por-dentro-autoencoder-vae-y-gan">14.8</a></td>
+</tr>
+<tr class="even">
+<td><strong>GAN</strong> (red generativa adversaria)</td>
+<td>Una red genera y otra intenta distinguir lo falso de lo real; mejoran compitiendo</td>
+<td>Generar imágenes; difícil de entrenar (inestable)</td>
+<td>Keras, PyTorch</td>
+<td><a href="teoria.html#modelos-generativos-por-dentro-autoencoder-vae-y-gan">14.8</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Difusión</strong></td>
+<td>Aprende a quitar el ruido paso a paso; para generar, parte de ruido puro</td>
+<td>Generar imágenes, audio y vídeo</td>
+<td>PyTorch, <code>diffusers</code></td>
+<td><a href="teoria.html#seis-proyectos-desde-cero-y-la-comprobación-de-cada-uno">14.7, proyecto 6</a></td>
+</tr>
+<tr class="odd">
 <td><strong>n-gramas</strong></td>
 <td>Probabilidad de una palabra según las anteriores</td>
 <td>Modelos de lenguaje sencillos, autocompletar</td>
@@ -575,6 +599,13 @@ corrige con cada premio</td>
 <td>Juegos y robots sencillos con pocos estados</td>
 <td>NumPy</td>
 <td><a href="#q-learning-aprender-probando">Ficha</a></td>
+</tr>
+<tr class="even">
+<td><strong>Gradiente de política</strong> (REINFORCE)</td>
+<td>En lugar de una tabla de valores, aprende directamente la probabilidad de cada acción: sube la de las que acabaron bien</td>
+<td>Acciones continuas (mover un brazo robótico) o con muchísimos estados; es la base del ajuste de los LLM con preferencias</td>
+<td>PyTorch, Gymnasium</td>
+<td>Solo la idea; lo más cercano en la web es <a href="#q-learning-aprender-probando">Q-learning</a> (nivel universitario)</td>
 </tr>
 </tbody>
 </table>
@@ -1321,6 +1352,76 @@ publicidad de un curso de pago</td>
 </tr>
 </tbody>
 </table>
+<h2 id="revisión-crítica-un-árbol-de-26-algoritmos">Revisión crítica: un
+árbol de 26 algoritmos</h2>
+<p>Una infografía muy compartida (CLCODING, «26 ML Algorithms, One
+Tree») coloca 26 nombres en forma de árbol de Navidad, de la regresión
+lineal arriba a los modelos de difusión abajo, con los datos («recoger,
+limpiar, separar, escalar») como tronco. Los 26 están en este catálogo.
+Es útil como lista; como clasificación, no:</p>
+<ul>
+<li><strong>Los colores no siguen su propia leyenda.</strong> La leyenda
+dice verde = supervisado, amarillo = conjuntos, rojo = no supervisado,
+violeta = refuerzo y azul = <em>deep learning</em>. Pero k-means, la
+mezcla de gaussianas y PCA están en azul; CNN, Transformer y difusión,
+en violeta; Random Forest y AdaBoost, en verde aunque son conjuntos. El
+color es decoración: no sirve para estudiar.</li>
+<li><strong>XGBoost no es otro algoritmo</strong>: es una biblioteca de
+<em>gradient boosting</em> muy optimizada. Y «Neural Network» no es una
+rama aparte de CNN, RNN y Transformer: todos son redes neuronales.</li>
+<li><strong>PCA y t-SNE no predicen nada</strong>: reducen dimensiones.
+t-SNE, además, solo sirve para <em>dibujar</em>: en scikit-learn no
+tiene <code>transform</code> para datos nuevos y las distancias entre
+grupos del dibujo no significan nada.</li>
+<li><strong>El tronco está en el orden correcto</strong>: primero
+separar y después escalar, ajustando el escalador solo con el
+entrenamiento. Al revés hay fuga de datos. Los árboles y sus conjuntos
+no necesitan escalar.</li>
+</ul>
+<p>La clasificación buena, con lo que hace cada uno:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Tipo</th>
+<th>Algoritmos del árbol</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Supervisado (regresión o clasificación)</td>
+<td>Regresión lineal, Ridge, Lasso, regresión logística, KNN, Naive
+Bayes, árbol de decisión, SVM</td>
+</tr>
+<tr class="even">
+<td>Conjuntos (también supervisados)</td>
+<td>Random Forest, AdaBoost, <em>gradient boosting</em> y XGBoost (una
+implementación del anterior)</td>
+</tr>
+<tr class="odd">
+<td>No supervisado: agrupar</td>
+<td>k-means, mezcla de gaussianas (GMM), DBSCAN</td>
+</tr>
+<tr class="even">
+<td>No supervisado: reducir dimensiones</td>
+<td>PCA, t-SNE (solo para visualizar)</td>
+</tr>
+<tr class="odd">
+<td>Refuerzo</td>
+<td>Q-learning, gradiente de política</td>
+</tr>
+<tr class="even">
+<td>Redes neuronales (sirven para cualquiera de los anteriores)</td>
+<td>Red densa, CNN, RNN, Transformer</td>
+</tr>
+<tr class="odd">
+<td>Generativos (redes neuronales)</td>
+<td>Autoencoder (sin etiquetas), GAN, difusión</td>
+</tr>
+</tbody>
+</table>
+<p>Se practica en el <a
+href="ejercicios.html#e220--diez-frases-sobre-mcp-barreras-evaluación-y-un-árbol-de-algoritmos-">ejercicio
+E220</a>.</p>
   </article>
 </main>
 <footer class="site"><div class="in">

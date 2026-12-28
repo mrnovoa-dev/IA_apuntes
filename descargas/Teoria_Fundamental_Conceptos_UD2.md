@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E218 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E219 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -10008,6 +10008,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *RAG & LLM Handbook* (@quick2knowledge; carrusel de 10 láminas en capturas, con el borde inferior cortado) | Casi todo ya estaba (tokens, *embeddings*, bases vectoriales, trozos y solapamiento, búsqueda híbrida, reordenación, padre e hijo, medidas de recuperación, fidelidad, prompt, RAG o ajuste fino). Se añadió en 14.8 «Qué dice de verdad un coseno, y más nombres de RAG avanzado»: el coseno con ángulos (45° da 0,71), umbrales que dependen del modelo, HyDE con un ejemplo y una tabla con ventana de frases, Self-RAG, RAG correctivo, GraphRAG y RAG agéntico. Diez frases de la guía, en el ejercicio E216 (bloque BP) | 14.8 y E216 |
 | *Deep Learning – A Complete Handwritten Study Guide* (@AdarshChetan, publicado por codingtutort; 14 de sus 15 láminas en capturas, la 15 no llegó) | Casi todo ya estaba (perceptrón, activaciones, propagación, pérdidas, retropropagación, optimizadores, CNN, RNN y LSTM, regularización, atención). Se añadió en 14.7 «Una red 2-2-1 a mano»: retropropagación con números a través de la capa oculta y comprobación numérica; qué es una red «profunda» y el teorema de aproximación universal; *dropout* clásico frente a invertido al predecir; *BatchNorm* con medias móviles al predecir; el tamaño 1 × 1 de un filtro 3 × 3 sobre 3 × 3. Diez frases de la guía, en el ejercicio E215 (bloque BO) | 14.7 y E215 |
 | *Deep Learning: The Full Course* (Bikki Kumar Pandit, publicado por cse_aspirant_v; portada, índice de 58 temas y temas 1 a 14 en 16 capturas) | Casi todo ya estaba y todos sus ejemplos con números son correctos. Se añadió en 14.7 «Retropropagar con cuatro reglas, pérdidas para casos raros y la forma de los tensores»: reglas locales de la retropropagación, Huber, bisagra, focal y triplete, la máxima verosimilitud detrás del MSE y la entropía cruzada, y `(N, C, H, W)` frente a `(N, H, W, C)`. Ejercicio E218 | [14.7](#retropropagar-con-cuatro-reglas-pérdidas-para-casos-raros-y-la-forma-de-los-tensores) |
+| «LLM APIs – Complete Master Notes» (@techyy_bandaa, PDF escaneado de 16 págs.) | Casi todo ya estaba (HTTP, claves, esquemas, coste, RAG, agentes, seguridad, despliegue). Se añadió en 14.19 «Una llamada a un LLM por dentro»: roles y respuesta (`finish_reason`, `usage`), diferencias entre proveedores a diciembre de 2026, *streaming* con SSE, cortacircuitos y caché semántica. Sus modelos y su SDK de Gemini han caducado: van al ejercicio E219 |
 | *40 Python Programs Every Data Engineer Should Practise* (dataengineer_ganesh.ai; carrusel de 20 láminas con código y salida; llegaron 17, sin la 1, la 7 y la 20) | Se ejecutaron los 38 programas de las láminas: todas las salidas coinciden. Se añadió en 14.18 «Una cuarta guía» con sus trucos (división hacia arriba, `heapq.merge`, `accumulate`, deriva del esquema) y nueve programas que fallan con datos reales (carga incremental sin año, fecha en el nombre, extensión, MiB y MB, reintentos, último registro, nulos) | 14.18 y E214 |
 | *Git Complete Notes* (theautomationengineer, de Achal Singh; 19 láminas en estilo cuaderno, en inglés) | Casi todo ya estaba en 14.19 y en Ampliación 6 (zonas, ramas, *merge* y *rebase*, remotos, `restore`, `reset`, `revert`, `reflog`, `stash`, etiquetas, `.gitignore`, *forks* y *pull requests*, CI/CD). Se añadió en 14.19 «Los mensajes de error más comunes, reproducidos» (cinco errores reales en un repositorio de prueba), `rebase -i HEAD~N`, los alias de Git, `check-ignore`, `--force-with-lease` y *Conventional Commits* | 14.19 y E213 |
 | *DSA Notes: Concepts & Theory* (@codedsoul_05, PDF de 62 págs. con 30 temas, sin código; texto con pdftotext) | Casi todo ya estaba en 14.12, 14.17, la página de Algoritmos y Ampliación (notación O, «¿cabe en un segundo?», pila, cola, montículo, búsqueda binaria, BFS, Dijkstra, Union-Find, orden topológico, voraz, programación dinámica, Fenwick, *trie*). Se añadió en 14.12 «Lo que cambia en Python» (crecimiento de las listas medido, coste amortizado, ordenación estable, `heapq`, enteros sin desbordamiento) y en Ampliación los árboles equilibrados, la pila monótona, la mochila 0/1, la subsecuencia común más larga y los trucos con bits | 14.12, [Ampliación](ampliacion.html) y E212 |
@@ -10965,6 +10966,188 @@ preguntar("canto duran os préstamos?")       # 0.0000 s: sale de la caché (hit
 ```
 
 Un **límite de peticiones** sencillo es el «balde de fichas»: cada usuario tiene, por ejemplo, 3 fichas; cada pregunta gasta una y se recupera una cada 10 segundos. Si no quedan, la API responde `429 Too Many Requests`. Está programado en el [ejercicio E102](ejercicios.html#bloque-u--de-prototipo-a-aplicación-e100e105).
+
+#### Una llamada a un LLM por dentro: mensajes, respuesta, *streaming* y fallos
+
+Lo que ya sabes de [HTTP y API REST](#http-y-api-rest) vale para hablar con un modelo: un `POST` con un JSON y la clave en una cabecera. Aquí se ve lo que hay **dentro** de ese JSON, qué hacer cuando la respuesta llega a trozos y cómo dejar de llamar a un proveedor que está caído. Todo el código usa una API **simulada**, sin red ni clave: las API comerciales son para mayores de 18 años y cobran por *token*.
+
+**Los mensajes.** La petición lleva una lista de mensajes, cada uno con su **rol**. La API no recuerda nada entre peticiones: para seguir una conversación hay que reenviar el historial entero (por eso cuesta cada vez más, [ver coste](#tokens-coste-tiempo-caché-y-límites)).
+
+| Rol | Quién lo escribe | Para qué |
+|---|---|---|
+| `system` (o `developer`) | La aplicación | Reglas fijas: tono, idioma, qué no hacer. En OpenAI, `developer` es el nombre nuevo de este papel |
+| `user` | La persona | La pregunta |
+| `assistant` | El modelo | Sus respuestas anteriores, que se reenvían como historial |
+| `tool` | Tu programa | El resultado de una herramienta que pidió el modelo ([llamada a herramientas](#la-llamada-a-herramientas-por-dentro-y-la-ingeniería-del-contexto)) |
+
+**La respuesta.** Además del texto trae dos datos que hay que mirar siempre: **por qué paró** (`finish_reason`: `"stop"` si terminó, `"length"` si se quedó sin `max_tokens`) y **cuánto gastó** (`usage`, los *tokens* de entrada y de salida). Una respuesta cortada parece buena si no se comprueba:
+
+```python
+import json
+
+def api_simulada(peticion):
+    """Hace de proveedor: responde como lo haría una API de chat, sin red ni clave."""
+    limite = peticion.get("max_tokens", 1000)
+    texto = "O RAG busca os fragmentos máis parecidos á pregunta e pásallos ao modelo como contexto para que responda con eles."
+    palabras = texto.split()
+    cortado = len(palabras) > limite
+    return {
+        "choices": [{"message": {"role": "assistant", "content": " ".join(palabras[:limite])},
+                     "finish_reason": "length" if cortado else "stop"}],
+        "usage": {"prompt_tokens": sum(len(m["content"].split()) for m in peticion["messages"]),
+                  "completion_tokens": min(limite, len(palabras))},
+    }
+
+def preguntar(pregunta, max_tokens):
+    peticion = {
+        "model": "modelo-de-clase",
+        "messages": [
+            {"role": "system", "content": "Es un titor de 1.º de Bacharelato. Responde en dúas frases."},
+            {"role": "user", "content": pregunta},
+        ],
+        "max_tokens": max_tokens,
+    }
+    r = api_simulada(json.loads(json.dumps(peticion)))      # ida y vuelta en JSON, como por HTTP
+    eleccion = r["choices"][0]
+    if eleccion["finish_reason"] == "length":
+        return "⚠ cortada: " + eleccion["message"]["content"], r["usage"]
+    return eleccion["message"]["content"], r["usage"]
+
+print(preguntar("Que é o RAG?", 8))
+print(preguntar("Que é o RAG?", 100))
+# ('⚠ cortada: O RAG busca os fragmentos máis parecidos á', {'prompt_tokens': 15, 'completion_tokens': 8})
+# ('O RAG busca os fragmentos máis parecidos á pregunta e pásallos ao modelo como contexto para que responda con eles.', {'prompt_tokens': 15, 'completion_tokens': 20})
+```
+
+(Los *tokens* se cuentan aquí por palabras para simplificar; un tokenizador real da otros números.)
+
+**Cada proveedor lo pide a su manera.** La idea es la misma, pero cambian la cabecera, la dirección y algunos parámetros. Estado en diciembre de 2026:
+
+| Proveedor | Clave en la cabecera | Petición | Ojo |
+|---|---|---|---|
+| OpenAI | `Authorization: Bearer …` | `POST /v1/responses` (la recomendada) o `/v1/chat/completions` | `temperature` va de 0 a 2 |
+| Anthropic (Claude) | `x-api-key: …` y `anthropic-version: 2026-10-21` | `POST /v1/messages` | Desde esa versión, enviar `temperature`, `top_p` o `top_k` da **error 400**: el estilo se pide en las instrucciones |
+| Google (Gemini) | `x-goog-api-key: …` | `POST /v1beta/models/<modelo>:generateContent` | El paquete de Python es `google-genai` (`from google import genai`). El antiguo `google-generativeai` no tiene soporte desde el 30-11-2025 |
+| Hugging Face | `Authorization: Bearer …` | `router.huggingface.co` | La dirección antigua `api-inference.huggingface.co` responde 410 |
+
+Por eso conviene que el resto del programa no hable con un proveedor concreto, sino con una función propia (`responder(mensajes)`) que traduce a cada uno: cambiar de proveedor o tener uno de reserva toca un solo sitio ([orquestar varios modelos](#orquestar-varios-modelos-enrutar-escalar-y-ahorrar)). Y los nombres de los modelos **caducan**: en los apuntes de 2024 y 2025 salen GPT-3.5, GPT-4o, Claude 3.5 Sonnet o Gemini 1.5, y ninguno sirve ya para empezar un proyecto. El nombre del modelo va en la configuración, no repetido por el código.
+
+**La respuesta a trozos (*streaming*).** Con `stream` activado, el servidor no espera a tener todo el texto: lo manda a trozos con **SSE** (*Server-Sent Events*), una línea `data: …` por trozo y una línea en blanco entre ellos. La persona ve aparecer las palabras en lugar de esperar varios segundos. El programa tiene que juntar los trozos, saber cuándo acabó y **avisar si la conexión se cortó a mitad**:
+
+```python
+import json
+
+def leer_stream(lineas):
+    """Junta los trozos de una respuesta SSE. Devuelve (texto, completa)."""
+    texto, completa = [], False
+    for linea in lineas:
+        if not linea.startswith("data: "):
+            continue                                  # líneas vacías y comentarios del protocolo
+        dato = linea[len("data: "):]
+        if dato == "[DONE]":
+            completa = True
+            break
+        trozo = json.loads(dato)["choices"][0]
+        texto.append(trozo["delta"].get("content") or "")   # el último trozo puede no traer texto
+        if trozo.get("finish_reason") == "length":
+            break
+    return "".join(texto), completa
+
+def evento(contenido=None, fin=None):
+    delta = {} if contenido is None else {"content": contenido}
+    return "data: " + json.dumps({"choices": [{"delta": delta, "finish_reason": fin}]})
+
+enteiro = [evento("Ola"), "", evento(", Uxía"), "", evento("!"), "", evento(None, "stop"), "", "data: [DONE]"]
+cortado = enteiro[:3]                                 # la conexión se cae a mitad
+
+print(leer_stream(enteiro))
+texto, completa = leer_stream(cortado)
+print(texto + ("" if completa else " [respuesta incompleta]"))
+# ('Ola, Uxía!', True)
+# Ola, Uxía [respuesta incompleta]
+```
+
+El formato exacto de cada trozo cambia de un proveedor a otro (y las bibliotecas oficiales ya lo traducen); lo que no cambia es la idea: acumular, comprobar el final y no dar por buena una respuesta a medias.
+
+**Cortacircuitos (*circuit breaker*).** Los [reintentos con espera](#fiabilidad-de-un-agente-reintentos-alternativas-y-evaluar-el-recorrido) sirven para un fallo pasajero. Si el proveedor está caído un rato, reintentar cada petición solo suma esperas y más carga. El cortacircuitos cuenta los fallos seguidos: al llegar al límite **se abre** y deja de llamar durante una pausa (responde con la reserva: otro modelo, un mensaje de «inténtalo luego»). Pasada la pausa queda **medio abierto**: deja pasar una sola llamada de prueba; si sale bien, se cierra; si falla, vuelve a abrirse.
+
+```python
+import time
+
+class Cortacircuitos:
+    """Cerrado: llama. Abierto: no llama durante `pausa` s. Medio abierto: deja pasar una prueba."""
+    def __init__(self, fallos_max=3, pausa=30):
+        self.fallos_max, self.pausa = fallos_max, pausa
+        self.fallos, self.estado, self.abierto_desde = 0, "cerrado", 0.0
+
+    def llamar(self, funcion, ahora):
+        if self.estado == "abierto":
+            if ahora - self.abierto_desde < self.pausa:
+                return "sin llamar: respuesta de reserva"
+            self.estado = "medio abierto"
+        try:
+            resultado = funcion()
+        except ConnectionError:
+            self.fallos += 1
+            if self.estado == "medio abierto" or self.fallos >= self.fallos_max:
+                self.estado, self.abierto_desde = "abierto", ahora
+            return "fallo"
+        self.fallos, self.estado = 0, "cerrado"
+        return resultado
+
+servidor_caido = True
+def api():
+    if servidor_caido:
+        raise ConnectionError
+    return "ok"
+
+cc = Cortacircuitos()
+for t in [0, 1, 2, 3, 10, 31, 32, 63]:
+    if t == 63:
+        servidor_caido = False                        # el proveedor se recupera
+    print(f"t={t:>2} s  {cc.llamar(api, t):<34} → {cc.estado}")
+# t= 0 s  fallo                              → cerrado
+# t= 1 s  fallo                              → cerrado
+# t= 2 s  fallo                              → abierto
+# t= 3 s  sin llamar: respuesta de reserva   → abierto
+# t=10 s  sin llamar: respuesta de reserva   → abierto
+# t=31 s  sin llamar: respuesta de reserva   → abierto
+# t=32 s  fallo                              → abierto
+# t=63 s  ok                                 → cerrado
+```
+
+**Caché semántica, con cuidado.** La [caché exacta](#tokens-coste-tiempo-caché-y-límites) solo acierta si la pregunta es igual. La **semántica** compara *embeddings* y devuelve la respuesta guardada si la similitud pasa un umbral. Ahorra mucho, pero dos preguntas casi iguales pueden pedir datos distintos:
+
+```python
+import math, re
+from collections import Counter
+
+def vector(texto):                     # «embedding» de juguete: cuenta de palabras
+    return Counter(re.findall(r"\w+", texto.lower()))
+
+def coseno(a, b):
+    num = sum(a[p] * b[p] for p in a)
+    return num / (math.sqrt(sum(v * v for v in a.values())) * math.sqrt(sum(v * v for v in b.values())))
+
+cache = [("Cando é o exame de matemáticas de 1ºA?", "O martes 12 ás 9:00")]
+
+def buscar(pregunta, umbral):
+    v = vector(pregunta)
+    s, resposta = max((coseno(v, vector(g)), r) for g, r in cache)
+    return f"{s:.2f} → " + (f"DE LA CACHÉ: {resposta}" if s >= umbral else "se llama al modelo")
+
+for p in ["Cando é o exame de matemáticas de 1ºA?",
+          "cando e o exame de matematicas de 1ºA",
+          "Cando é o exame de matemáticas de 1ºB?"]:
+    print(f"{p:<42}", buscar(p, umbral=0.85))
+# Cando é o exame de matemáticas de 1ºA?     1.00 → DE LA CACHÉ: O martes 12 ás 9:00
+# cando e o exame de matematicas de 1ºA      0.80 → se llama al modelo
+# Cando é o exame de matemáticas de 1ºB?     0.90 → DE LA CACHÉ: O martes 12 ás 9:00
+```
+
+Falla en los dos sentidos: la misma pregunta sin tildes no la encuentra, y la de **1ºB recibe la fecha de 1ºA**. Con *embeddings* reales los números cambian, pero el problema es el mismo: un grupo, una fecha o un nombre cambian la respuesta y apenas mueven el vector. Por eso el umbral se ajusta con ejemplos propios, la clave de la caché incluye los datos que importan (el grupo, la fecha) y no se guarda en caché nada personal ni nada que caduque.
+
+**Resumen para no olvidar.** Comprobar `finish_reason` y guardar `usage`; reintentar solo lo que se puede arreglar esperando (429, 5xx, tiempo agotado), con espera exponencial y azar; abrir el circuito si el proveedor sigue caído; y tratar la caché semántica como una aproximación, no como una verdad. Se practica en el [ejercicio E219](ejercicios.html#e219--diez-frases-de-unos-apuntes-de-api-de-llm-).
 
 #### RAG mejorado: trozos con solapamiento, reordenación y bases vectoriales
 

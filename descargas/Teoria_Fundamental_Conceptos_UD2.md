@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E217 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E218 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -6744,6 +6744,100 @@ Por eso en PyTorch hay que llamar a `modelo.eval()` antes de predecir ([PyTorch 
 
 **Un último detalle de tamaños.** Un filtro de 3 × 3 sobre una imagen de 3 × 3, sin relleno y con paso 1, da `(3 − 3 + 0) / 1 + 1 = 1`: **un solo número**, no una columna de tres. Es la fórmula de [Contar los parámetros de una CNN](#contar-los-parámetros-de-una-cnn) y conviene aplicarla siempre antes de dibujar la salida.
 
+#### Retropropagar con cuatro reglas, pérdidas para casos raros y la forma de los tensores
+
+Un carrusel de Bikki Kumar Pandit, «Deep Learning: The Full Course» (publicado por cse_aspirant_v; se vieron la portada, el índice de 58 temas y los temas 1 a 14), repasa en láminas escritas a mano lo que ya está en esta sección: tensores, regla de la cadena, perceptrón, MLP, activaciones, *softmax*, propagación hacia delante, pérdidas y descenso de gradiente. Todos sus ejemplos con números son correctos, comprobados aquí con código: la puerta AND con `w = (1, 1)` y `b = −1,5`, los 54 parámetros de una red 3-5-4-2, el *softmax* 0,66 / 0,24 / 0,10, la pérdida 0,513 de su red 2-2-1 y los tres pasos de descenso sobre `(w − 3)²`. Faltaban cuatro cosas.
+
+**1. Retropropagar sin fórmulas: cuatro reglas locales.** Cada operación de la red es una «puerta» que, hacia atrás, solo hace una cosa sencilla con el gradiente que le llega:
+
+| Puerta | Hacia atrás |
+|---|---|
+| Suma `a + b` | **Copia** el gradiente a las dos entradas |
+| Producto `a · b` | Cada entrada recibe el gradiente por el valor **de la otra** |
+| Máximo (y ReLU) | Todo el gradiente va a la entrada **ganadora**; la otra recibe 0 |
+| Rama (un valor que se usa dos veces) | Los gradientes de los dos caminos **se suman** |
+
+```python
+def f(x, y, w):
+    s = x + y            # puerta suma
+    m = max(y, w)        # puerta máximo (y entra por dos ramas)
+    return s * m         # puerta producto
+
+x, y, w = 1.0, 3.0, 2.0
+s, m = x + y, max(y, w)
+dout = 1.0
+ds, dm = dout * m, dout * s          # producto: cada entrada recibe el valor de la OTRA
+dx = ds                              # suma: copia
+dy_suma = ds
+dy_max = dm if y > w else 0.0        # máximo: todo para la ganadora
+dw = dm if w > y else 0.0
+dy = dy_suma + dy_max                # rama: se suman
+print("reglas   ", dx, dy, dw)       # reglas    3.0 7.0 0.0
+
+e = 1e-6
+num = [(f(x+e,y,w)-f(x,y,w))/e, (f(x,y+e,w)-f(x,y,w))/e, (f(x,y,w+e)-f(x,y,w))/e]
+print("numérico ", [round(v, 4) for v in num])   # numérico  [3.0, 7.0, 0.0]
+```
+
+`y` recibe 7 = 3 (por la suma) + 4 (por el máximo, que ganó). `w` perdió el máximo y no recibe nada: por eso una ReLU que siempre recibe valores negativos deja de aprender («ReLU muerta»). Las librerías hacen exactamente esto con millones de puertas, y por eso la pasada hacia atrás cuesta del mismo orden que la pasada hacia delante.
+
+**2. Pérdidas para casos especiales.** Además del MSE, el MAE y la entropía cruzada de [«Las funciones de pérdida, con números»](#las-funciones-de-pérdida-con-números), las láminas nombran cuatro. Con los minutos que tarda Noa en llegar al instituto, uno de ellos el día que se averió el bus:
+
+```python
+import numpy as np
+y = np.array([10, 12, 11, 13, 10, 40.])         # el 40: el bus se averió
+def huber(e, d=2.0):                             # cuadrática si el error es pequeño, lineal si es grande
+    a = np.abs(e); return np.where(a <= d, 0.5 * e**2, d * (a - 0.5 * d))
+c = np.linspace(5, 45, 40001)                    # posibles predicciones constantes
+for nombre, perd in [("MSE", lambda e: e**2), ("MAE", np.abs), ("Huber", huber)]:
+    mejor = c[np.argmin([perd(y - k).mean() for k in c])]
+    print(f"{nombre:5} mejor predicción {mejor:.2f} min")
+# MSE   mejor predicción 16.00 min   ← la media: el dato raro tira de ella
+# MAE   mejor predicción 11.00 min   ← la mediana (cualquier valor entre 11 y 12 empata)
+# Huber mejor predicción 11.60 min   ← casi la mediana, pero derivable en todas partes
+
+for etq, punt in [(1, 2.0), (1, 0.4), (1, -1.0)]:          # bisagra (SVM): etiquetas +1 / −1
+    print("bisagra", etq, punt, "→", max(0, 1 - etq * punt))
+# 0 (bien y con margen) · 0.6 (bien, pero muy cerca del borde) · 2.0 (mal)
+
+for p in (0.9, 0.6, 0.1):                                   # focal, γ = 2
+    ce = -np.log(p); fo = -(1 - p)**2 * np.log(p)
+    print(f"p={p}: entropía cruzada {ce:.3f}  focal {fo:.3f}  cociente {fo/ce:.2f}")
+# p=0.9: 0.105 → 0.001 (×0.01)   p=0.6: 0.511 → 0.082 (×0.16)   p=0.1: 2.303 → 1.865 (×0.81)
+
+anc, pos, neg = np.array([0., 0]), np.array([0.3, 0.4]), np.array([0.6, 0.8])   # triplete
+d = lambda a, b: np.linalg.norm(a - b)
+print(max(0, d(anc, pos) - d(anc, neg) + 1.0), max(0, d(anc, pos) - d(anc, neg) + 0.2))
+# 0.5 con margen 1 (aún hay que separarlos más) · 0 con margen 0,2 (ya basta)
+```
+
+| Pérdida | Para qué | Qué hace |
+|---|---|---|
+| **Huber** | Regresión con datos raros | Cuadrática con errores pequeños y lineal con los grandes: el dato raro empuja, pero poco |
+| **Bisagra** (*hinge*) | Clasificadores de margen (SVM) | Vale 0 cuando el ejemplo está bien clasificado **y** lejos del borde |
+| **Focal** | Clases muy desequilibradas (detección de objetos) | Multiplica la entropía cruzada por `(1 − p)^γ`: lo fácil casi no cuenta y el entrenamiento se centra en lo difícil |
+| **Triplete** | Aprender *embeddings* (caras, firmas) | Acerca el ancla a un ejemplo de su clase y la aleja de otro de otra, con un margen |
+
+**3. De dónde salen el MSE y la entropía cruzada.** Las dos son la misma idea, la **máxima verosimilitud**: elegir los pesos con los que los datos observados son más probables. Si el ruido es gaussiano, menos el logaritmo de la verosimilitud es el MSE dividido por 2σ² más una constante, así que minimizar uno es minimizar el otro:
+
+```python
+rng = np.random.default_rng(1)
+x = rng.uniform(0, 10, 200); yy = 2 * x + 1 + rng.normal(0, 1.5, 200)
+for a in (1.5, 2.0, 2.5):
+    e = yy - (a * x + 1)
+    nll = (0.5*np.log(2*np.pi*1.5**2) + e**2/(2*1.5**2)).mean()
+    print(f"pendiente {a}: MSE {np.mean(e**2):6.2f}  -log verosimilitud {nll:6.3f}")
+# pendiente 1.5: MSE   9.41  -log verosimilitud  3.414
+# pendiente 2.0: MSE   1.84  -log verosimilitud  1.733   ← las dos eligen la misma pendiente
+# pendiente 2.5: MSE  11.07  -log verosimilitud  3.784
+```
+
+Con una salida sí/no (Bernoulli), la misma cuenta da la entropía cruzada binaria; con varias clases, la categórica. Por eso cada tipo de salida tiene «su» pérdida: lineal con MSE, sigmoide con BCE y *softmax* con entropía cruzada.
+
+**4. La forma de un lote de imágenes depende de la librería.** Las láminas dan `(N, C, H, W)`: imágenes, canales, alto y ancho. Es el orden de **PyTorch**. **Keras y TensorFlow** usan por defecto `(N, H, W, C)`, con los canales al final. Un lote de 32 fotos en color de 224 × 224 es `(32, 3, 224, 224)` en uno y `(32, 224, 224, 3)` en el otro, y pasar uno a la otra librería sin cambiarlo da un error de forma o, peor, una red que entrena con los ejes mezclados. Se cambia con `np.transpose(lote, (0, 2, 3, 1))`. Por eso el consejo de la lámina es bueno: imprimir `.shape` a menudo.
+
+Se practica en [E218](ejercicios.html#e218--diez-frases-de-un-curso-de-deep-learning-).
+
 #### Cuando la red no aprende: lista de comprobación
 
 1. **Mira la pérdida antes de entrenar.** Con C clases equilibradas, softmax y entropía cruzada, una red sin entrenar debe dar unos **ln C** (con 10 clases, ln 10 ≈ 2,30): es lo que sale si reparte la probabilidad por igual. Si sale 15 o 23, algo está mal (pesos iniciales enormes, pérdida equivocada, etiquetas mal codificadas).
@@ -9913,6 +10007,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | *Generative AI: Explained in Just 20 Pages* (@AdarshChetan, publicado por codingtutort; 19 de sus 20 láminas en capturas, falta la portada) y el mapa mental *DSA Patterns Mindmap* (16 familias de patrones) | Casi todo ya estaba (LLM, Transformer, *prompts*, RAG, ajuste fino, difusión, GAN, VAE, multimodal, IA responsable; y casi todos los patrones). Se añadió en 14.8 «Cómo se puntúa lo que genera un modelo: BLEU, ROUGE y FID», con una paráfrasis que saca 0,21 y una frase falsa que saca 0,89; y en Ampliación 4 «Tres patrones más: Huffman, barrido y encuentro en el medio». Diez frases de la guía, en el ejercicio E217 (bloque BQ) | 14.8, Ampliación 4 y E217 |
 | *RAG & LLM Handbook* (@quick2knowledge; carrusel de 10 láminas en capturas, con el borde inferior cortado) | Casi todo ya estaba (tokens, *embeddings*, bases vectoriales, trozos y solapamiento, búsqueda híbrida, reordenación, padre e hijo, medidas de recuperación, fidelidad, prompt, RAG o ajuste fino). Se añadió en 14.8 «Qué dice de verdad un coseno, y más nombres de RAG avanzado»: el coseno con ángulos (45° da 0,71), umbrales que dependen del modelo, HyDE con un ejemplo y una tabla con ventana de frases, Self-RAG, RAG correctivo, GraphRAG y RAG agéntico. Diez frases de la guía, en el ejercicio E216 (bloque BP) | 14.8 y E216 |
 | *Deep Learning – A Complete Handwritten Study Guide* (@AdarshChetan, publicado por codingtutort; 14 de sus 15 láminas en capturas, la 15 no llegó) | Casi todo ya estaba (perceptrón, activaciones, propagación, pérdidas, retropropagación, optimizadores, CNN, RNN y LSTM, regularización, atención). Se añadió en 14.7 «Una red 2-2-1 a mano»: retropropagación con números a través de la capa oculta y comprobación numérica; qué es una red «profunda» y el teorema de aproximación universal; *dropout* clásico frente a invertido al predecir; *BatchNorm* con medias móviles al predecir; el tamaño 1 × 1 de un filtro 3 × 3 sobre 3 × 3. Diez frases de la guía, en el ejercicio E215 (bloque BO) | 14.7 y E215 |
+| *Deep Learning: The Full Course* (Bikki Kumar Pandit, publicado por cse_aspirant_v; portada, índice de 58 temas y temas 1 a 14 en 16 capturas) | Casi todo ya estaba y todos sus ejemplos con números son correctos. Se añadió en 14.7 «Retropropagar con cuatro reglas, pérdidas para casos raros y la forma de los tensores»: reglas locales de la retropropagación, Huber, bisagra, focal y triplete, la máxima verosimilitud detrás del MSE y la entropía cruzada, y `(N, C, H, W)` frente a `(N, H, W, C)`. Ejercicio E218 | [14.7](#retropropagar-con-cuatro-reglas-pérdidas-para-casos-raros-y-la-forma-de-los-tensores) |
 | *40 Python Programs Every Data Engineer Should Practise* (dataengineer_ganesh.ai; carrusel de 20 láminas con código y salida; llegaron 17, sin la 1, la 7 y la 20) | Se ejecutaron los 38 programas de las láminas: todas las salidas coinciden. Se añadió en 14.18 «Una cuarta guía» con sus trucos (división hacia arriba, `heapq.merge`, `accumulate`, deriva del esquema) y nueve programas que fallan con datos reales (carga incremental sin año, fecha en el nombre, extensión, MiB y MB, reintentos, último registro, nulos) | 14.18 y E214 |
 | *Git Complete Notes* (theautomationengineer, de Achal Singh; 19 láminas en estilo cuaderno, en inglés) | Casi todo ya estaba en 14.19 y en Ampliación 6 (zonas, ramas, *merge* y *rebase*, remotos, `restore`, `reset`, `revert`, `reflog`, `stash`, etiquetas, `.gitignore`, *forks* y *pull requests*, CI/CD). Se añadió en 14.19 «Los mensajes de error más comunes, reproducidos» (cinco errores reales en un repositorio de prueba), `rebase -i HEAD~N`, los alias de Git, `check-ignore`, `--force-with-lease` y *Conventional Commits* | 14.19 y E213 |
 | *DSA Notes: Concepts & Theory* (@codedsoul_05, PDF de 62 págs. con 30 temas, sin código; texto con pdftotext) | Casi todo ya estaba en 14.12, 14.17, la página de Algoritmos y Ampliación (notación O, «¿cabe en un segundo?», pila, cola, montículo, búsqueda binaria, BFS, Dijkstra, Union-Find, orden topológico, voraz, programación dinámica, Fenwick, *trie*). Se añadió en 14.12 «Lo que cambia en Python» (crecimiento de las listas medido, coste amortizado, ordenación estable, `heapq`, enteros sin desbordamiento) y en Ampliación los árboles equilibrados, la pila monótona, la mochila 0/1, la subsecuencia común más larga y los trucos con bits | 14.12, [Ampliación](ampliacion.html) y E212 |

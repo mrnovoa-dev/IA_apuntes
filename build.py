@@ -144,6 +144,7 @@ UD_EJERCICIOS = {
     "BO": ["UD5"],
     "BP": ["UD4"],
     "BQ": ["UD4"],
+    "BR": ["UD5"],
     "prompt": ["UD2"],
 }
 # Cada ejercicio (h3 «En ·»): la UD donde se recomienda, o «Extra» si queda fuera del temario
@@ -365,6 +366,7 @@ UD_EJERCICIO = {
     "E215": ["UD5"],
     "E216": ["UD4"],
     "E217": ["UD4"],
+    "E218": ["UD5"],
 }
 UD_EJERCICIOS.update(UD_EJERCICIO)
 CABECERA = re.compile(r'<(h[23])\s+id="([^"]+)">(.*?)</\1>', re.S)
@@ -385,7 +387,7 @@ def clave_ejercicios(nivel, texto):
         return m.group(1) if m else None
     if nivel != "h2":
         return None
-    m = re.match(r"\s*Bloque ([A-Z]{1,2})\s", texto)
+    m = re.match(r"\s*Bloque\s+([A-Z]{1,2})\s", texto)
     if m:
         return m.group(1)
     return "prompt" if "prompt" in texto else None

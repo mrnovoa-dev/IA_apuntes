@@ -14,7 +14,7 @@ Web de apuntes de **Inteligencia Artificial con Python** para *Tecnoloxías Inte
 | `ud5-ml.html` | UD5 · Aprendizaje automático |
 | `datos.html` | Itinerario de análisis de datos (UD2 → UD5): adquirir, explorar, limpiar y modelar. Estructura inspirada en el módulo «Análisis de datos (AD)» ([mp5101-ad.vercel.app](https://mp5101-ad.vercel.app/)) |
 | `libro.html` | El libro de J. F. Puentes, capítulo a capítulo, con notebooks y banco de prompts |
-| `apps.html` | Apps y juegos: diez proyectos de Python (P1–P10) y una revisión crítica (P11), con rúbrica y soluciones cifradas |
+| `apps.html` | Apps y juegos: dieciséis proyectos de Python (P1–P10 y P12–P17, estos en dos pasos y con rúbrica propia) y dos revisiones críticas (P11 y P18), con rúbrica y soluciones cifradas |
 | `chuletas.html` | Chuletas visuales (imágenes en `assets/chuletas/`) de Python, NumPy, Pandas, Polars, Matplotlib, scikit-learn, TensorFlow, PyTorch, Terraform y patrones de algoritmos (quince en total, algunas en dos versiones), con notas «Ojo» |
 | `itinerario.html` | Itinerario «De Python a experto en IA» en seis etapas (fundamentos, ML y DL, LLM, agentes, evaluación, despliegue): qué aprender, dónde está en la web, qué falta, proyecto y evaluación de cada etapa, y rúbrica del portafolio |
 | `algoritmos.html` | Catálogo de algoritmos de IA por familias (búsqueda, optimización, supervisado, no supervisado, redes, lenguaje, visión, refuerzo) con enlaces a la web, fichas de regresión lineal, KNN, k-means, A* y Q-learning, guía para elegir y ejercicios A1–A3 |

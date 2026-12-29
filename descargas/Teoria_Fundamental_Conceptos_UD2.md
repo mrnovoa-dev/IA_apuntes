@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E220 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E221 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -10011,6 +10011,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | «LLM APIs – Complete Master Notes» (@techyy_bandaa, PDF escaneado de 16 págs.) | Casi todo ya estaba (HTTP, claves, esquemas, coste, RAG, agentes, seguridad, despliegue). Se añadió en 14.19 «Una llamada a un LLM por dentro»: roles y respuesta (`finish_reason`, `usage`), diferencias entre proveedores a diciembre de 2026, *streaming* con SSE, cortacircuitos y caché semántica. Sus modelos y su SDK de Gemini han caducado: van al ejercicio E219 |
 | «MCP + Guardrails + Evaluation – Complete Master Notes» (@techyy_bandaa, 16 láminas en capturas; varias zonas ilegibles en el original) | Barreras y evaluación ya estaban casi enteras. Se añadió en 14.19 «MCP por dentro» (JSON-RPC con sus errores, las tres piezas con sus métodos, transportes, los cambios de la especificación del 28-7-2026 y un servidor y un cliente reales con `mcp` 2.4.1) y, en «Evaluar una aplicación con LLM», nDCG y el umbral de una barrera con clasificador. Su ciclo de vida con sesión, el SSE y el código `Server` + `@server.tool()` han caducado: van al ejercicio E220 |
 | Infografía «26 ML Algorithms, One Tree» (CLCODING) | Los 26 ya estaban en la web salvo autoencoder, GAN, difusión y gradiente de política, que se añadieron al [catálogo de algoritmos](algoritmos.html) con una revisión de su leyenda de colores |
+| Carrusel «El machine learning es matemáticas con datos» (@jyts__, láminas 3 a 11 de 11; capturas de Instagram que no se publican) | Álgebra lineal, cálculo, Bayes y la regla de la cadena ya estaban en 14.21. Se añadió «Optimización: convexidad, puntos de silla y restricciones» (con jacobiana y hessiana), «Bayes para aprender de los datos», «Sesgo y varianza: dos maneras de equivocarse» y «Por dónde seguir: orden y recursos gratuitos» con sus recursos. Sus frases que se quedan cortas van al ejercicio E221 |
 | *40 Python Programs Every Data Engineer Should Practise* (dataengineer_ganesh.ai; carrusel de 20 láminas con código y salida; llegaron 17, sin la 1, la 7 y la 20) | Se ejecutaron los 38 programas de las láminas: todas las salidas coinciden. Se añadió en 14.18 «Una cuarta guía» con sus trucos (división hacia arriba, `heapq.merge`, `accumulate`, deriva del esquema) y nueve programas que fallan con datos reales (carga incremental sin año, fecha en el nombre, extensión, MiB y MB, reintentos, último registro, nulos) | 14.18 y E214 |
 | *Git Complete Notes* (theautomationengineer, de Achal Singh; 19 láminas en estilo cuaderno, en inglés) | Casi todo ya estaba en 14.19 y en Ampliación 6 (zonas, ramas, *merge* y *rebase*, remotos, `restore`, `reset`, `revert`, `reflog`, `stash`, etiquetas, `.gitignore`, *forks* y *pull requests*, CI/CD). Se añadió en 14.19 «Los mensajes de error más comunes, reproducidos» (cinco errores reales en un repositorio de prueba), `rebase -i HEAD~N`, los alias de Git, `check-ignore`, `--force-with-lease` y *Conventional Commits* | 14.19 y E213 |
 | *DSA Notes: Concepts & Theory* (@codedsoul_05, PDF de 62 págs. con 30 temas, sin código; texto con pdftotext) | Casi todo ya estaba en 14.12, 14.17, la página de Algoritmos y Ampliación (notación O, «¿cabe en un segundo?», pila, cola, montículo, búsqueda binaria, BFS, Dijkstra, Union-Find, orden topológico, voraz, programación dinámica, Fenwick, *trie*). Se añadió en 14.12 «Lo que cambia en Python» (crecimiento de las listas medido, coste amortizado, ordenación estable, `heapq`, enteros sin desbordamiento) y en Ampliación los árboles equilibrados, la pila monótona, la mochila 0/1, la subsecuencia común más larga y los trucos con bits | 14.12, [Ampliación](ampliacion.html) y E212 |
@@ -13858,6 +13859,60 @@ print([round(g, 4) for g in gradiente_numerico(1.0, 2.0)])    # [4.0, 13.0]
 
 Comparar la derivada calculada a mano con la numérica es justo la **comprobación del gradiente** que se usa para depurar redes ([14.7](#147-redes-neuronales-desde-cero), «Cuando la red no aprende»). La **regla de la cadena** (derivar una función de una función multiplicando las derivadas) es lo que hace la retropropagación capa a capa.
 
+#### Optimización: convexidad, puntos de silla y restricciones
+
+Entrenar un modelo es buscar los pesos con la pérdida más baja. Cómo de fácil sea esa búsqueda depende de la **forma** de la pérdida:
+
+- **Convexa** (con forma de cuenco): solo tiene un valle. Cualquier mínimo local es el global, y el descenso del gradiente llega a él salga de donde salga. Es el caso de la regresión lineal con MSE y de la regresión logística.
+- **No convexa** (con varios valles): el punto de salida decide en qué valle acabas. Es el caso de las redes neuronales. Por eso se repite el entrenamiento con varias semillas.
+
+```python
+def descenso(grad, w, paso=0.1, pasos=200):
+    for _ in range(pasos):
+        w = w - paso * grad(w)
+    return w
+
+# Convexa: f(w) = (w - 2)². Desde cualquier punto se llega al mismo mínimo
+g_convexa = lambda w: 2 * (w - 2)
+print([round(descenso(g_convexa, w0), 3) for w0 in (-5.0, 0.0, 9.0)])   # [2.0, 2.0, 2.0]
+
+# No convexa: f(w) = w⁴ - 4w² + w. Dos valles: el punto de salida decide en cuál acabas
+f = lambda w: w ** 4 - 4 * w ** 2 + w
+g = lambda w: 4 * w ** 3 - 8 * w + 1
+for w0 in (-2.0, 0.5, 2.0):
+    w = descenso(g, w0, paso=0.01, pasos=2000)
+    print(w0, round(w, 3), round(f(w), 3))
+# -2.0 -1.473 -5.444   ← el valle bueno (mínimo global)
+# 0.5 1.347 -2.619     ← otro valle, más alto (mínimo local)
+# 2.0 1.347 -2.619
+```
+
+Las otras dos piezas del cálculo que aparecen en los libros de ML son matrices de derivadas:
+
+- La **jacobiana** reúne las derivadas de una función con varias salidas: una fila por salida y una columna por entrada. Es lo que la retropropagación multiplica capa a capa con la regla de la cadena.
+- La **hessiana** reúne las segundas derivadas: dice si el suelo se curva hacia arriba o hacia abajo en cada dirección. Si todos sus autovalores son positivos, es un mínimo. Si hay de los dos signos, es un **punto de silla**: el gradiente vale cero, pero en una dirección se puede seguir bajando.
+
+En redes grandes, lo que más frena el entrenamiento no suelen ser los mínimos locales, sino las sillas y las zonas casi planas. El impulso (*momentum*) y Adam ayudan a salir de ellas ([descenso de gradiente](#descenso-de-gradiente-lotes-y-tasa-de-aprendizaje)).
+
+```python
+import numpy as np
+
+# Punto de silla: f(x, y) = x² - y². El gradiente en (0, 0) es cero, pero no es un mínimo
+H = np.array([[2.0, 0.0], [0.0, -2.0]])        # hessiana: segundas derivadas
+print(np.linalg.eigvalsh(H))                    # [-2.  2.]: un autovalor negativo → silla, no mínimo
+H2 = np.array([[2.0, 0.0], [0.0, 6.0]])         # f(x, y) = x² + 3y²
+print(np.linalg.eigvalsh(H2))                   # [2. 6.]: todos positivos → mínimo (y convexa)
+
+# Con restricción: minimizar (w - 3)² con w ≤ 1. Tras cada paso, volver a la zona permitida
+w = 0.0
+for _ in range(100):
+    w = w - 0.1 * 2 * (w - 3)
+    w = min(w, 1.0)                              # proyección: el mínimo libre (3) no está permitido
+print(round(w, 3), round((w - 3) ** 2, 3))      # 1.0 4.0: el mínimo queda en el borde
+```
+
+Una **restricción** (por ejemplo, que un peso no pase de un valor o que unas probabilidades sumen 1) cambia la respuesta: el mínimo puede quedar en el borde de la zona permitida. Se resuelve de tres maneras: volviendo a la zona tras cada paso (proyección, como en el código), sumando a la pérdida un castigo por salirse (es lo que hace la regularización L2 con el tamaño de los pesos) o con multiplicadores de Lagrange ([Ampliación](ampliacion.html#multiplicadores-de-lagrange-optimizar-cuando-hay-una-condición)).
+
 #### Probabilidad: Bayes y la tasa base
 
 El **teorema de Bayes** actualiza una probabilidad con una evidencia nueva: P(A|B) = P(B|A)·P(A) / P(B). Para calcular P(B) se usa la **probabilidad total**: se suma por todos los casos posibles. El ejemplo clásico es una prueba médica muy buena para una enfermedad rara:
@@ -13892,6 +13947,8 @@ print(round(p(0), 3), round(p(3), 3), round(1 - sum(p(k) for k in range(6)), 3))
 Una prueba que acierta el 99 % de las veces con los enfermos da positivo a **6 personas de cada 100** que se la hacen, y solo **1** de esas 6 está enferma, porque hay muchísimos más sanos que enfermos. Ignorar lo frecuente que es algo (la **tasa base**) es un error muy común, y es el mismo problema de las clases desequilibradas en un clasificador ([UD5, sección 5](ud5-ml.html#5-evaluar-un-clasificador)): con muy pocos casos positivos, la precisión se hunde aunque el modelo sea bueno.
 
 La **distribución de Poisson** cuenta cuántas veces pasa algo en un intervalo cuando los sucesos son independientes y tienen un ritmo medio λ: llegadas por minuto, errores por página, correos por hora. Su media y su varianza valen las dos λ. Las demás distribuciones frecuentes (uniforme, binomial, normal) están en la [6.10](#610-probabilidad-y-distribuciones-frecuentes).
+
+**Bayes para aprender de los datos.** La misma fórmula sirve para los parámetros θ de un modelo: P(θ | datos) ∝ P(datos | θ) · P(θ). La **verosimilitud** P(datos | θ) dice cómo de probables son los datos con esos parámetros. La **previa** P(θ) es lo que se creía antes de verlos. Elegir los θ con la verosimilitud más alta es la **máxima verosimilitud**, de donde salen el MSE y la entropía cruzada ([14.7](#retropropagar-con-cuatro-reglas-pérdidas-para-casos-raros-y-la-forma-de-los-tensores)). Añadir la previa equivale a regularizar.
 
 #### Contrastes para tablas y para varios grupos: chi-cuadrado y ANOVA
 
@@ -13968,6 +14025,32 @@ print(round(mutual_info_score(llueve, paraguas), 3), round(mutual_info_score(llu
 - La KL **no es simétrica**: D(p‖q) = 0,511 y D(q‖p) = 0,368. Por eso no es una «distancia» en sentido estricto.
 - La información mutua detecta relaciones de cualquier tipo, no solo lineales como la correlación. Con 8 días, cualquier número es orientativo.
 
+#### Sesgo y varianza: dos maneras de equivocarse
+
+Un modelo puede fallar de dos maneras. Con **sesgo alto** es demasiado simple y se equivoca siempre en el mismo sentido (una recta para datos que hacen una curva): es el **subajuste**. Con **varianza alta** es demasiado flexible, aprende el ruido y cambia mucho si cambian un poco los datos de entrenamiento: es el **sobreajuste** ([sobreajuste y cómo evitarlo](#sobreajuste-y-cómo-evitarlo)). Se ve repitiendo el entrenamiento con muchos grupos de datos distintos:
+
+```python
+import numpy as np
+rng = np.random.default_rng(0)
+verdad = lambda x: np.sin(2 * np.pi * x)
+x_prueba = np.linspace(0.1, 0.9, 50)
+for grado in (1, 3, 7):
+    preds = []
+    for _ in range(200):                                   # 200 grupos de 20 datos distintos
+        x = rng.uniform(0, 1, 20)
+        y = verdad(x) + rng.normal(0, 0.3, 20)
+        preds.append(np.polyval(np.polyfit(x, y, grado), x_prueba))
+    preds = np.array(preds)
+    sesgo2 = np.mean((preds.mean(axis=0) - verdad(x_prueba)) ** 2)   # cuánto se aleja la media de la verdad
+    varianza = np.mean(preds.var(axis=0))                             # cuánto cambia de un grupo a otro
+    print(f"grado {grado}: sesgo² {sesgo2:.3f}  varianza {varianza:.3f}")
+# grado 1: sesgo² 0.142  varianza 0.029   ← demasiado simple
+# grado 3: sesgo² 0.003  varianza 0.017   ← el equilibrio
+# grado 7: sesgo² 0.000  varianza 0.423   ← acierta de media, pero cada modelo va por su lado
+```
+
+El error de prueba es, de media, sesgo² + varianza + el ruido que no se puede quitar (aquí 0,3² = 0,09). Más datos bajan la varianza, pero no el sesgo. Un modelo más flexible baja el sesgo y sube la varianza.
+
 #### Muestreo: de dónde salen los datos
 
 Ninguna fórmula arregla una muestra mal tomada ([6.11, sesgos de recogida](#611-de-la-muestra-a-la-población-intervalos-de-confianza-y-errores)).
@@ -13981,6 +14064,20 @@ Ninguna fórmula arregla una muestra mal tomada ([6.11, sesgos de recogida](#611
 | **Por conveniencia** | Los que están a mano (una encuesta en redes) | Nunca para sacar conclusiones generales: no representa a nadie más que a quien respondió |
 
 **La «regla de n ≥ 30».** Muchas chuletas dicen que con 30 datos la media ya es normal (teorema central del límite) y que con menos hay que usar la t de Student. Es una costumbre, no una ley: con datos muy asimétricos hacen falta muchos más, y la prueba t se usa siempre que no se conoce la desviación típica de la población, con 10 datos o con 1000. La simulación de la [6.11](#611-de-la-muestra-a-la-población-intervalos-de-confianza-y-errores) lo muestra.
+
+#### Por dónde seguir: orden y recursos gratuitos
+
+Para este curso basta con las matemáticas de esta sección y de la [6](#6️⃣-conceptos-estadísticos-básicos). Para quien quiera ir más allá, un orden razonable es el de la tabla. No hace falta terminar una rama para empezar la siguiente: se aprenden mejor a la vez, volviendo a la teoría cuando un modelo no se entiende.
+
+| Orden | Rama | Para qué sirve en IA | Recurso gratuito (en inglés) |
+|---|---|---|---|
+| 1 | Álgebra lineal | Datos como matrices, capas, *embeddings*, PCA | [*Mathematics for Machine Learning*](https://mml-book.github.io/), capítulos 2 a 4; curso [MIT 18.06](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/) de Gilbert Strang |
+| 2 | Cálculo | Gradiente, regla de la cadena, retropropagación | *Mathematics for Machine Learning*, capítulo 5; [MIT 18.02SC](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/) |
+| 3 | Probabilidad y estadística | Bayes, verosimilitud, distribuciones, sesgo y varianza | [*Introduction to Probability*](http://probabilitybook.net/) (Blitzstein y Hwang) y su curso [Stat 110](https://stat110.hsites.harvard.edu/) de Harvard |
+| 4 | Optimización | Descenso del gradiente, convexidad, restricciones | *Mathematics for Machine Learning*, capítulo 7 |
+| 5 | *Deep learning* | Donde se juntan las cuatro | [CS229](https://cs229.stanford.edu/) (Stanford) y el libro [*Deep Learning*](https://www.deeplearningbook.org/) (Goodfellow, Bengio y Courville) |
+
+La mejor prueba de que se ha entendido algo es programarlo desde cero y comprobarlo con números, como en esta sección: el gradiente con el gradiente numérico ([cálculo](#cálculo-derivadas-parciales-y-gradiente)) y la regresión con la de scikit-learn. Derivar a mano ayuda, pero no es la única manera.
 
 ---
 

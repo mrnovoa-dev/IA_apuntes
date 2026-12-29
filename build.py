@@ -147,6 +147,7 @@ UD_EJERCICIOS = {
     "BR": ["UD5"],
     "BS": ["UD4"],
     "BT": ["UD4", "UD5"],
+    "BU": ["UD5"],
     "prompt": ["UD2"],
 }
 # Cada ejercicio (h3 «En ·»): la UD donde se recomienda, o «Extra» si queda fuera del temario
@@ -371,6 +372,7 @@ UD_EJERCICIO = {
     "E218": ["UD5"],
     "E219": ["UD4"],
     "E220": ["UD4", "UD5"],
+    "E221": ["UD5"],
 }
 UD_EJERCICIOS.update(UD_EJERCICIO)
 CABECERA = re.compile(r'<(h[23])\s+id="([^"]+)">(.*?)</\1>', re.S)

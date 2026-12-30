@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E223 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E224 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -7402,6 +7402,15 @@ print(recortar_historial(chat, 12))
 
 Aquí se cuentan **palabras** como aproximación; los modelos reales cuentan tokens con su propio *tokenizador*, y en gallego o castellano salen más tokens por palabra que en inglés. Fíjate en el efecto: el modelo ya no sabe que habla con Uxía ni qué le gusta. Algunas aplicaciones, en lugar de borrar, **resumen** lo antiguo o guardan datos en una «memoria» aparte.
 
+| Estrategia de memoria | Qué guarda | Pega |
+|---|---|---|
+| **Todo el historial** | Todos los mensajes | Crece sin parar: cada turno cuesta más y al final no cabe |
+| **Ventana** | Los últimos k mensajes (como `recortar_historial`) | Olvida lo antiguo, aunque sea importante («me llamo Uxía») |
+| **Resumen** | Un resumen de lo antiguo, hecho por el propio modelo, más los últimos mensajes | Cuesta una llamada más y el resumen puede perder o inventar detalles |
+| **Vectorial** | Los mensajes como *embeddings*, y se recuperan los parecidos a la pregunta | Es un RAG sobre la conversación: hereda sus fallos de recuperación |
+
+Muchos apuntes las enseñan con las clases de LangChain `ConversationBufferMemory`, `ConversationBufferWindowMemory` o `ConversationSummaryMemory`. Están marcadas como obsoletas desde la versión 0.3 y en la 1.0 pasaron al paquete de compatibilidad `langchain-classic`. Hoy la conversación se guarda con un *checkpointer* de LangGraph y el resumen se hace con un *middleware* (estado en diciembre de 2026). Las cuatro ideas siguen valiendo, sea cual sea la biblioteca.
+
 #### Temperatura, top-k y top-p en Python
 
 El modelo no da una palabra: da una **puntuación** (*logit*) para cada token posible. La función **softmax** las convierte en probabilidades, y la **temperatura** divide las puntuaciones antes: con temperatura baja la distribución se vuelve muy picuda (casi siempre gana el favorito); con temperatura alta se aplana (los tokens raros tienen más opciones).
@@ -10100,6 +10109,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | Carrusel «El machine learning es matemáticas con datos» (@jyts__, láminas 3 a 11 de 11; capturas de Instagram que no se publican) | Álgebra lineal, cálculo, Bayes y la regla de la cadena ya estaban en 14.21. Se añadió «Optimización: convexidad, puntos de silla y restricciones» (con jacobiana y hessiana), «Bayes para aprender de los datos», «Sesgo y varianza: dos maneras de equivocarse» y «Por dónde seguir: orden y recursos gratuitos» con sus recursos. Sus frases que se quedan cortas van al ejercicio E221 |
 | Carruseles «Mathematics for Machine Learning – Complete Notes» (16 láminas) y «50 Python Programs», láminas 15 a 18 (Q40 a Q50) (@isha.bytes; capturas de Instagram que no se publican) | Casi todo ya estaba (vectores, matrices, Bayes, estadística descriptiva, derivadas, gradiente, autovalores y PCA; los programas Q40 a Q50, en la UD2). Se añadió en 6.10 Bernoulli, exponencial y su trampa en NumPy; en 14.21, sistemas de ecuaciones con Cramer, determinante nulo y ecuación normal, y el plano tangente con las derivadas cruzadas. Sus deslices van al ejercicio E222 |
 | «50 Python Programs with Solutions», láminas 1 a 4 y 6 a 14 (Q1 a Q10 y Q14 a Q39), y carrusel de regresión lineal, láminas 2 a 10 (@isha.bytes; capturas de Instagram que no se publican) | Los 36 programas dan la salida que dicen y ya estaban en la UD2; las cuentas de la regresión (recta 2,35 + 1,85x, MSE 0,28 y 0,22, un paso de descenso con MSE 4,58, grado 2 exacto) también son correctas. Se añadió en 10.6 «Comprobar una regresión lineal: residuos y supuestos» (VIF, embudo, Durbin-Watson, extrapolar). Lo que no prueban va al ejercicio E223 |
+| «AI Engineering – Complete Masternote» (@techyy_bandaa, 16 láminas en capturas; imágenes generadas con IA, con zonas ilegibles en las láminas 6 a 8) | Casi todo ya estaba (Python para IA, ML y DL, LLM, *prompts*, API, *embeddings*, RAG, LangChain y LangGraph, agentes, multimodal, FastAPI, evaluación, seguridad, despliegue). Se añadió en 14.8 una tabla de estrategias de memoria de conversación y el estado de las clases de memoria de LangChain, y en 14.19 el cubo de fichas para limitar peticiones en el servidor propio. Sus modelos y código caducados van al ejercicio E224 |
 | *40 Python Programs Every Data Engineer Should Practise* (dataengineer_ganesh.ai; carrusel de 20 láminas con código y salida; llegaron 17, sin la 1, la 7 y la 20) | Se ejecutaron los 38 programas de las láminas: todas las salidas coinciden. Se añadió en 14.18 «Una cuarta guía» con sus trucos (división hacia arriba, `heapq.merge`, `accumulate`, deriva del esquema) y nueve programas que fallan con datos reales (carga incremental sin año, fecha en el nombre, extensión, MiB y MB, reintentos, último registro, nulos) | 14.18 y E214 |
 | *Git Complete Notes* (theautomationengineer, de Achal Singh; 19 láminas en estilo cuaderno, en inglés) | Casi todo ya estaba en 14.19 y en Ampliación 6 (zonas, ramas, *merge* y *rebase*, remotos, `restore`, `reset`, `revert`, `reflog`, `stash`, etiquetas, `.gitignore`, *forks* y *pull requests*, CI/CD). Se añadió en 14.19 «Los mensajes de error más comunes, reproducidos» (cinco errores reales en un repositorio de prueba), `rebase -i HEAD~N`, los alias de Git, `check-ignore`, `--force-with-lease` y *Conventional Commits* | 14.19 y E213 |
 | *DSA Notes: Concepts & Theory* (@codedsoul_05, PDF de 62 págs. con 30 temas, sin código; texto con pdftotext) | Casi todo ya estaba en 14.12, 14.17, la página de Algoritmos y Ampliación (notación O, «¿cabe en un segundo?», pila, cola, montículo, búsqueda binaria, BFS, Dijkstra, Union-Find, orden topológico, voraz, programación dinámica, Fenwick, *trie*). Se añadió en 14.12 «Lo que cambia en Python» (crecimiento de las listas medido, coste amortizado, ordenación estable, `heapq`, enteros sin desbordamiento) y en Ampliación los árboles equilibrados, la pila monótona, la mochila 0/1, la subsecuencia común más larga y los trucos con bits | 14.12, [Ampliación](ampliacion.html) y E212 |
@@ -11237,6 +11247,39 @@ for p in ["Cando é o exame de matemáticas de 1ºA?",
 ```
 
 Falla en los dos sentidos: la misma pregunta sin tildes no la encuentra, y la de **1ºB recibe la fecha de 1ºA**. Con *embeddings* reales los números cambian, pero el problema es el mismo: un grupo, una fecha o un nombre cambian la respuesta y apenas mueven el vector. Por eso el umbral se ajusta con ejemplos propios, la clave de la caché incluye los datos que importan (el grupo, la fecha) y no se guarda en caché nada personal ni nada que caduque.
+
+**Del otro lado: limitar las peticiones en tu propio servidor.** Si la aplicación del instituto ofrece un asistente, también tiene que poner límites, o una sola persona (o un programa con un bucle) gasta el presupuesto de todos. Lo más usado es el **cubo de fichas** (*token bucket*): cada usuario tiene un cubo con unas pocas fichas; cada petición gasta una, y el cubo se rellena poco a poco. Permite ráfagas cortas y frena el abuso, y la respuesta cuando no quedan fichas es la misma que dan los proveedores: **429** con el tiempo de espera.
+
+```python
+class CuboDeFichas:
+    """Cada usuario tiene un cubo con hasta `capacidad` fichas; se rellena a `ritmo` fichas por segundo."""
+    def __init__(self, capacidad=3, ritmo=0.5):
+        self.capacidad, self.ritmo = capacidad, ritmo
+        self.cubos = {}                               # usuario → (fichas, último instante)
+
+    def permitir(self, usuario, t):
+        fichas, antes = self.cubos.get(usuario, (self.capacidad, t))
+        fichas = min(self.capacidad, fichas + (t - antes) * self.ritmo)   # rellenar lo que toque
+        if fichas >= 1:
+            self.cubos[usuario] = (fichas - 1, t)
+            return "200 ok"
+        self.cubos[usuario] = (fichas, t)
+        espera = (1 - fichas) / self.ritmo
+        return f"429 espera {espera:.0f} s"
+
+limite = CuboDeFichas()
+for t, quien in [(0, "Brais"), (0, "Brais"), (0, "Brais"), (0, "Brais"), (0, "Noa"), (1, "Brais"), (2, "Brais")]:
+    print(f"t={t} {quien:<5} {limite.permitir(quien, t)}")
+# t=0 Brais 200 ok
+# t=0 Brais 200 ok
+# t=0 Brais 200 ok
+# t=0 Brais 429 espera 2 s
+# t=0 Noa   200 ok      ← cada usuario tiene su cubo
+# t=1 Brais 429 espera 1 s
+# t=2 Brais 200 ok      ← en 2 s se rellenó una ficha
+```
+
+Con varias copias del servidor detrás de un **balanceador de carga**, los cubos tienen que estar en un sitio común (por ejemplo, Redis), porque si cada copia lleva su cuenta cada usuario tiene el triple de fichas.
 
 **Resumen para no olvidar.** Comprobar `finish_reason` y guardar `usage`; reintentar solo lo que se puede arreglar esperando (429, 5xx, tiempo agotado), con espera exponencial y azar; abrir el circuito si el proveedor sigue caído; y tratar la caché semántica como una aproximación, no como una verdad. Se practica en el [ejercicio E219](ejercicios.html#e219--diez-frases-de-unos-apuntes-de-api-de-llm-).
 

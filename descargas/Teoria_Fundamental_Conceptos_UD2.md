@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E224 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E225 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -579,6 +579,62 @@ print(mejor)   # (200, 40, 20)
 Cuando un problema es demasiado grande para resolverlo exactamente, se aceptan **soluciones subóptimas** («suficientemente buenas»). Hay métodos inspirados en la naturaleza: **algoritmos genéticos** y **enjambre de partículas**.
 
 **Descenso del gradiente**: es como bajar una montaña con los ojos vendados notando solo la pendiente, y dar siempre un paso cuesta abajo. Puede quedarse atrapado en un **mínimo local**. **Entrenar una red neuronal es esto mismo**: buscar el punto más bajo de una «montaña de error» con millones de dimensiones. Ver el código en 14.7.
+
+#### Búsqueda local: subir la colina, reinicios y recocido simulado
+
+Cuando el problema es enorme y solo importa **el resultado**, no el camino (un horario de exámenes, el reparto de aulas), no se guarda ningún árbol: se parte de una solución y se va **cambiando poco a poco**. Es la versión discreta del descenso del gradiente de arriba, y tiene la misma trampa: los **máximos locales**.
+
+| Método | Qué hace | Pega |
+|---|---|---|
+| **Subir la colina** (*hill climbing*) | Pasa al vecino que mejora más; para cuando ninguno mejora | Se queda en la primera cima, aunque haya otra más alta, y no sabe qué hacer en una **meseta** |
+| **Con reinicios aleatorios** | Sube la colina desde varios puntos al azar y se queda con la mejor cima | Más tiempo; no garantiza la mejor |
+| **Recocido simulado** (*simulated annealing*) | A veces acepta un paso **peor**, con probabilidad e^(Δ/T); la temperatura *T* baja poco a poco | Hay que ajustar la temperatura y el enfriamiento |
+| **Búsqueda en haz** (*beam search*) | Guarda solo los *k* mejores candidatos de cada nivel | Puede descartar el camino que al final ganaba |
+
+```python
+import math, random
+
+# Valor de cada posición de una ruta de 0 a 20: dos colinas, la buena en x = 15
+def valor(x):
+    return 10 - abs(x - 4) if x < 9 else 20 - 2 * abs(x - 15)
+
+def vecinos(x):
+    return [v for v in (x - 1, x + 1) if 0 <= v <= 20]
+
+def subir_colina(x):
+    while True:
+        mejor = max(vecinos(x), key=valor)
+        if valor(mejor) <= valor(x):
+            return x                     # ningún vecino mejora: cima (quizá local)
+        x = mejor
+
+print("desde 2:", subir_colina(2), "valor", valor(subir_colina(2)))
+print("desde 11:", subir_colina(11), "valor", valor(subir_colina(11)))
+
+random.seed(1)
+inicios = [random.randint(0, 20) for _ in range(5)]
+cimas = [subir_colina(x) for x in inicios]
+print("reinicios:", inicios, "→ cimas", cimas, "→ mejor", max(cimas, key=valor))
+
+def recocido(x, temperatura=15.0, enfriar=0.98, pasos=300):
+    for _ in range(pasos):
+        v = random.choice(vecinos(x))
+        delta = valor(v) - valor(x)
+        if delta > 0 or random.random() < math.exp(delta / temperatura):
+            x = v                        # a veces acepta un paso peor
+        temperatura *= enfriar
+    return x
+
+random.seed(3)
+finales = [recocido(2) for _ in range(20)]
+print("recocido desde 2, 20 intentos: llega a 15 en", finales.count(15))
+# desde 2: 4 valor 10
+# desde 11: 15 valor 20
+# reinicios: [4, 18, 2, 8, 3] → cimas [4, 15, 4, 15, 4] → mejor 15
+# recocido desde 2, 20 intentos: llega a 15 en 13
+```
+
+Desde 2, subir la colina se queda en la colina pequeña (valor 10). Los reinicios y el recocido encuentran la grande (valor 20) a menudo, pero no siempre: el recocido llega en 13 de 20 intentos. Con la temperatura alta al principio se acepta casi cualquier paso; al enfriarse, casi solo los que mejoran. La búsqueda en haz también la usan algunos modelos de lenguaje para elegir frases enteras en lugar de palabra a palabra (ver [temperatura, top-k y top-p](#temperatura-top-k-y-top-p-en-python)).
 
 ### 0.9 Agentes inteligentes
 
@@ -10110,6 +10166,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | Carruseles «Mathematics for Machine Learning – Complete Notes» (16 láminas) y «50 Python Programs», láminas 15 a 18 (Q40 a Q50) (@isha.bytes; capturas de Instagram que no se publican) | Casi todo ya estaba (vectores, matrices, Bayes, estadística descriptiva, derivadas, gradiente, autovalores y PCA; los programas Q40 a Q50, en la UD2). Se añadió en 6.10 Bernoulli, exponencial y su trampa en NumPy; en 14.21, sistemas de ecuaciones con Cramer, determinante nulo y ecuación normal, y el plano tangente con las derivadas cruzadas. Sus deslices van al ejercicio E222 |
 | «50 Python Programs with Solutions», láminas 1 a 4 y 6 a 14 (Q1 a Q10 y Q14 a Q39), y carrusel de regresión lineal, láminas 2 a 10 (@isha.bytes; capturas de Instagram que no se publican) | Los 36 programas dan la salida que dicen y ya estaban en la UD2; las cuentas de la regresión (recta 2,35 + 1,85x, MSE 0,28 y 0,22, un paso de descenso con MSE 4,58, grado 2 exacto) también son correctas. Se añadió en 10.6 «Comprobar una regresión lineal: residuos y supuestos» (VIF, embudo, Durbin-Watson, extrapolar). Lo que no prueban va al ejercicio E223 |
 | «AI Engineering – Complete Masternote» (@techyy_bandaa, 16 láminas en capturas; imágenes generadas con IA, con zonas ilegibles en las láminas 6 a 8) | Casi todo ya estaba (Python para IA, ML y DL, LLM, *prompts*, API, *embeddings*, RAG, LangChain y LangGraph, agentes, multimodal, FastAPI, evaluación, seguridad, despliegue). Se añadió en 14.8 una tabla de estrategias de memoria de conversación y el estado de las clases de memoria de LangChain, y en 14.19 el cubo de fichas para limitar peticiones en el servidor propio. Sus modelos y código caducados van al ejercicio E224 |
+| «Complete Python Notes» (@techkanya, 10 láminas), apuntes de IA de 20 láminas de @techkanya (llegaron 19; falta la 3) y «Python Pandas Cheat Sheet» (@datamavericks, láminas 1 a 10 de 11) | Los apuntes de IA tienen todas las cuentas bien y casi todo ya estaba (agentes, búsqueda, A\*, minimax, alfa-beta, Bayes, álgebra lineal, descenso del gradiente). Se añadió en 0.8 la búsqueda local (subir la colina, reinicios, recocido simulado y haz). Pandas y Python básico ya estaban. Los fallos de las notas de Python van al ejercicio E225 |
 | *40 Python Programs Every Data Engineer Should Practise* (dataengineer_ganesh.ai; carrusel de 20 láminas con código y salida; llegaron 17, sin la 1, la 7 y la 20) | Se ejecutaron los 38 programas de las láminas: todas las salidas coinciden. Se añadió en 14.18 «Una cuarta guía» con sus trucos (división hacia arriba, `heapq.merge`, `accumulate`, deriva del esquema) y nueve programas que fallan con datos reales (carga incremental sin año, fecha en el nombre, extensión, MiB y MB, reintentos, último registro, nulos) | 14.18 y E214 |
 | *Git Complete Notes* (theautomationengineer, de Achal Singh; 19 láminas en estilo cuaderno, en inglés) | Casi todo ya estaba en 14.19 y en Ampliación 6 (zonas, ramas, *merge* y *rebase*, remotos, `restore`, `reset`, `revert`, `reflog`, `stash`, etiquetas, `.gitignore`, *forks* y *pull requests*, CI/CD). Se añadió en 14.19 «Los mensajes de error más comunes, reproducidos» (cinco errores reales en un repositorio de prueba), `rebase -i HEAD~N`, los alias de Git, `check-ignore`, `--force-with-lease` y *Conventional Commits* | 14.19 y E213 |
 | *DSA Notes: Concepts & Theory* (@codedsoul_05, PDF de 62 págs. con 30 temas, sin código; texto con pdftotext) | Casi todo ya estaba en 14.12, 14.17, la página de Algoritmos y Ampliación (notación O, «¿cabe en un segundo?», pila, cola, montículo, búsqueda binaria, BFS, Dijkstra, Union-Find, orden topológico, voraz, programación dinámica, Fenwick, *trie*). Se añadió en 14.12 «Lo que cambia en Python» (crecimiento de las listas medido, coste amortizado, ordenación estable, `heapq`, enteros sin desbordamiento) y en Ampliación los árboles equilibrados, la pila monótona, la mochila 0/1, la subsecuencia común más larga y los trucos con bits | 14.12, [Ampliación](ampliacion.html) y E212 |

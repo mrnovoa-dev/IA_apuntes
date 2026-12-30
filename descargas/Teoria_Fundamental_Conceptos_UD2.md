@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E221 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E222 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -2632,6 +2632,29 @@ El valor exacto de la binomial es 0,078 (`scipy.stats.binom.sf(4, 10, 0.25)`); l
 - **Independencia.** La binomial supone que un intento no influye en el siguiente. Si una pregunta da pistas para otra, ya no vale.
 - **La falacia del jugador.** Después de cinco caras seguidas, la sexta sigue teniendo probabilidad 1/2: la moneda no recuerda.
 - Las probabilidades que da un clasificador ([UD5](ud5-ml.html)) o un modelo de lenguaje ([14.8](#148-ia-generativa-y-modelos-de-lenguaje-llm)) solo son fiables si el modelo está **calibrado**.
+
+**Otras tres que salen en ML.** La **Bernoulli** es un solo intento con dos resultados (sí o no, 1 o 0): es lo que predice una regresión logística. La **Poisson** cuenta sucesos en un intervalo ([14.21](#probabilidad-bayes-y-la-tasa-base)). La **exponencial** mide el tiempo que pasa entre dos de esos sucesos, con ritmo λ y media 1/λ.
+
+```python
+from math import comb, exp, factorial
+import numpy as np
+
+print(comb(5, 2) * 0.5 ** 2 * 0.5 ** 3)             # 0.3125: binomial, 2 caras en 5 lanzamientos
+print(round(exp(-3) * 3 ** 2 / factorial(2), 4))    # 0.224: Poisson, 2 llamadas si llegan 3 por hora
+
+lam = 0.5                                           # exponencial: 0,5 llegadas por minuto (una cada 2 de media)
+print(round(exp(-lam * 3), 4))                      # 0.2231: probabilidad de esperar más de 3 minutos
+
+rng = np.random.default_rng(0)
+t = rng.exponential(scale=1 / lam, size=200_000)    # ¡NumPy pide la media (1/λ), no λ!
+print(round(t.mean(), 2), round((t > 3).mean(), 3))           # 2.0 0.223
+t_mal = rng.exponential(scale=lam, size=200_000)              # pasarle λ: media 0,5, otro problema
+print(round(t_mal.mean(), 2), round((t_mal > 3).mean(), 4))   # 0.5 0.0026
+
+print(round((t > 5).sum() / (t > 2).sum(), 3))      # 0.223: ya has esperado 2 minutos y te quedan 3, igual que al empezar
+```
+
+La última línea es la propiedad **sin memoria** de la exponencial: lo que ya has esperado no cambia lo que te queda. Es la misma idea que la falacia del jugador, pero con tiempos.
 
 ### 6.11 De la muestra a la población: intervalos de confianza y errores
 
@@ -10012,6 +10035,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | «MCP + Guardrails + Evaluation – Complete Master Notes» (@techyy_bandaa, 16 láminas en capturas; varias zonas ilegibles en el original) | Barreras y evaluación ya estaban casi enteras. Se añadió en 14.19 «MCP por dentro» (JSON-RPC con sus errores, las tres piezas con sus métodos, transportes, los cambios de la especificación del 28-7-2026 y un servidor y un cliente reales con `mcp` 2.4.1) y, en «Evaluar una aplicación con LLM», nDCG y el umbral de una barrera con clasificador. Su ciclo de vida con sesión, el SSE y el código `Server` + `@server.tool()` han caducado: van al ejercicio E220 |
 | Infografía «26 ML Algorithms, One Tree» (CLCODING) | Los 26 ya estaban en la web salvo autoencoder, GAN, difusión y gradiente de política, que se añadieron al [catálogo de algoritmos](algoritmos.html) con una revisión de su leyenda de colores |
 | Carrusel «El machine learning es matemáticas con datos» (@jyts__, láminas 3 a 11 de 11; capturas de Instagram que no se publican) | Álgebra lineal, cálculo, Bayes y la regla de la cadena ya estaban en 14.21. Se añadió «Optimización: convexidad, puntos de silla y restricciones» (con jacobiana y hessiana), «Bayes para aprender de los datos», «Sesgo y varianza: dos maneras de equivocarse» y «Por dónde seguir: orden y recursos gratuitos» con sus recursos. Sus frases que se quedan cortas van al ejercicio E221 |
+| Carruseles «Mathematics for Machine Learning – Complete Notes» (16 láminas) y «50 Python Programs», láminas 15 a 18 (Q40 a Q50) (@isha.bytes; capturas de Instagram que no se publican) | Casi todo ya estaba (vectores, matrices, Bayes, estadística descriptiva, derivadas, gradiente, autovalores y PCA; los programas Q40 a Q50, en la UD2). Se añadió en 6.10 Bernoulli, exponencial y su trampa en NumPy; en 14.21, sistemas de ecuaciones con Cramer, determinante nulo y ecuación normal, y el plano tangente con las derivadas cruzadas. Sus deslices van al ejercicio E222 |
 | *40 Python Programs Every Data Engineer Should Practise* (dataengineer_ganesh.ai; carrusel de 20 láminas con código y salida; llegaron 17, sin la 1, la 7 y la 20) | Se ejecutaron los 38 programas de las láminas: todas las salidas coinciden. Se añadió en 14.18 «Una cuarta guía» con sus trucos (división hacia arriba, `heapq.merge`, `accumulate`, deriva del esquema) y nueve programas que fallan con datos reales (carga incremental sin año, fecha en el nombre, extensión, MiB y MB, reintentos, último registro, nulos) | 14.18 y E214 |
 | *Git Complete Notes* (theautomationengineer, de Achal Singh; 19 láminas en estilo cuaderno, en inglés) | Casi todo ya estaba en 14.19 y en Ampliación 6 (zonas, ramas, *merge* y *rebase*, remotos, `restore`, `reset`, `revert`, `reflog`, `stash`, etiquetas, `.gitignore`, *forks* y *pull requests*, CI/CD). Se añadió en 14.19 «Los mensajes de error más comunes, reproducidos» (cinco errores reales en un repositorio de prueba), `rebase -i HEAD~N`, los alias de Git, `check-ignore`, `--force-with-lease` y *Conventional Commits* | 14.19 y E213 |
 | *DSA Notes: Concepts & Theory* (@codedsoul_05, PDF de 62 págs. con 30 temas, sin código; texto con pdftotext) | Casi todo ya estaba en 14.12, 14.17, la página de Algoritmos y Ampliación (notación O, «¿cabe en un segundo?», pila, cola, montículo, búsqueda binaria, BFS, Dijkstra, Union-Find, orden topológico, voraz, programación dinámica, Fenwick, *trie*). Se añadió en 14.12 «Lo que cambia en Python» (crecimiento de las listas medido, coste amortizado, ordenación estable, `heapq`, enteros sin desbordamiento) y en Ampliación los árboles equilibrados, la pila monótona, la mochila 0/1, la subsecuencia común más larga y los trucos con bits | 14.12, [Ampliación](ampliacion.html) y E212 |
@@ -13837,6 +13861,37 @@ print(np.allclose(np.abs(pca.components_), np.abs(Vtc[:2])))   # True (el signo 
 
 Con solo dos valores singulares se recupera el 98,5 % de la información de las valoraciones: hay dos «gustos» (las tres primeras lecturas frente a las dos últimas) y el resto es ruido. **PCA** ([UD5, sección 8](ud5-ml.html#8-aprendizaje-no-supervisado-agrupar-y-reducir)) es esto mismo aplicado a los datos centrados: sus componentes principales son los autovectores de la matriz de covarianza, que coinciden con los vectores V de la SVD.
 
+**Sistemas de ecuaciones.** Un sistema lineal se escribe A·x = b. Si el **determinante** de A no es 0, hay una sola solución. Con dos incógnitas se puede sacar con la **regla de Cramer**: cada incógnita es un cociente de determinantes, cambiando su columna por b. Con más incógnitas, Cramer es lentísimo y se usa `np.linalg.solve`. Si el determinante es 0, el sistema no tiene solución o tiene infinitas, y `solve` da error.
+
+```python
+import numpy as np
+
+# 2x + 3y = 7 · x - y = 1
+A = np.array([[2.0, 3.0], [1.0, -1.0]])
+b = np.array([7.0, 1.0])
+det = np.linalg.det(A)
+Ax = A.copy(); Ax[:, 0] = b                         # Cramer: cambiar la columna de x por b
+Ay = A.copy(); Ay[:, 1] = b
+print(round(det, 6), round(np.linalg.det(Ax) / det, 6), round(np.linalg.det(Ay) / det, 6))   # -5.0 2.0 1.0
+print(np.linalg.solve(A, b))                        # [2. 1.]
+
+# x + y = 2 · 2x + 2y = 4: la segunda es la primera por 2 → infinitas soluciones
+S = np.array([[1.0, 1.0], [2.0, 2.0]])
+print(round(np.linalg.det(S), 6), np.linalg.matrix_rank(S))   # 0.0 1
+try:
+    np.linalg.solve(S, np.array([2.0, 4.0]))
+except np.linalg.LinAlgError as e:
+    print("error:", e)                              # error: Singular matrix
+
+# La recta que mejor pasa por (1, 2), (2, 3) y (3, 5): ecuación normal y mínimos cuadrados
+X = np.array([[1, 1], [1, 2], [1, 3]], dtype=float)  # columna de unos para el término independiente
+y = np.array([2.0, 3.0, 5.0])
+print(np.linalg.solve(X.T @ X, X.T @ y).round(3),     # [0.333 1.5  ]
+      np.linalg.lstsq(X, y, rcond=None)[0].round(3))  # [0.333 1.5  ]: y = 0,333 + 1,5·x
+```
+
+Tres puntos no caben en una recta, así que el sistema X·β = y no tiene solución exacta. La **ecuación normal** β = (XᵀX)⁻¹Xᵀy da la recta con menos error cuadrático. En la práctica no se calcula la inversa: `solve` o `lstsq` hacen lo mismo con menos error de redondeo ([10.6](#106-seis-matices-de-los-algoritmos-clásicos)).
+
 #### Cálculo: derivadas parciales y gradiente
 
 La **derivada** mide cuánto cambia una función cuando cambia un poco su entrada. Con varias entradas, la **derivada parcial** respecto a una mide el cambio moviendo solo esa y dejando fijas las demás. El **gradiente** junta todas las parciales en un vector que apunta hacia donde la función **sube** más deprisa; el descenso del gradiente va en sentido contrario.
@@ -13858,6 +13913,7 @@ print([round(g, 4) for g in gradiente_numerico(1.0, 2.0)])    # [4.0, 13.0]
 ```
 
 Comparar la derivada calculada a mano con la numérica es justo la **comprobación del gradiente** que se usa para depurar redes ([14.7](#147-redes-neuronales-desde-cero), «Cuando la red no aprende»). La **regla de la cadena** (derivar una función de una función multiplicando las derivadas) es lo que hace la retropropagación capa a capa.
+Las derivadas parciales también dan el **plano tangente**, la mejor aproximación plana de la función cerca de un punto: z ≈ f(a, b) + f<sub>x</sub>·(x − a) + f<sub>y</sub>·(y − b). Para f(x, y) = x² + y² en (1, 2) es z = 2x + 4y − 5. En (1,1; 2,1) da 5,6 frente al valor real 5,62, pero en (2, 3) da 11 frente a 13: solo vale cerca del punto. Es la idea del descenso del gradiente, que se fía de la pendiente solo para un paso corto. Las **derivadas cruzadas** f<sub>xy</sub> y f<sub>yx</sub> coinciden cuando las segundas derivadas son continuas (teorema de Schwarz), que es lo que pasa con casi todas las funciones de ML.
 
 #### Optimización: convexidad, puntos de silla y restricciones
 

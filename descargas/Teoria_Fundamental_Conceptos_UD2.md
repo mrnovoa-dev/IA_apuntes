@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E222 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E223 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -3774,6 +3774,69 @@ Con tantas columnas casi todos los puntos quedan «a la misma distancia». Hay q
 **6. SVM con núcleo RBF: escalar y ajustar gamma.** Con dos lunas y una columna multiplicada por 1000, la exactitud en prueba es 0,84 sin escalar y 0,96 con `StandardScaler`. Y gamma importa: con 0,01 → 0,77 en prueba; con 1 → 0,97; con 100 → 0,93; con 10 000 → 1,00 en entrenamiento pero 0,53 en prueba (memoriza).
 
 **Naive Bayes y las copias.** La palabra «independientes» es incompleta: lo que se supone es independencia **dada la clase**. Si una variable se repite, el modelo la cuenta varias veces: con una copia, P(spam) = 0,627; con cinco copias de la misma palabra, sube a 0,99. Las probabilidades de Naive Bayes sirven para ordenar, no para fiarse del número.
+
+#### Comprobar una regresión lineal: residuos y supuestos
+
+Una recta siempre se puede ajustar. Que sirva para algo se comprueba con los **residuos** (valor real − valor predicho). Los libros de estadística piden cinco **supuestos**: relación lineal, entradas que no se repiten entre sí (sin **multicolinealidad**), residuos normales, con la misma dispersión en todo el rango (**homocedasticidad**) y sin arrastre de un dato al siguiente (sin **autocorrelación**). No todos importan igual: para **predecir** bastan casi siempre los dos primeros. Los demás importan para **interpretar** los coeficientes y sus p-valores.
+
+```python
+import numpy as np
+from sklearn.linear_model import LinearRegression
+
+# 1. Residuos: alquiler (miles) según la superficie (decenas de m²)
+x = np.array([5, 7, 9, 11, 13.0]); y = np.array([12, 15, 19, 22, 27.0])
+b1, b0 = np.polyfit(x, y, 1)
+residuos = y - (b0 + b1 * x)
+print(round(b0, 2), round(b1, 2), residuos.round(2) + 0.0, abs(round(residuos.sum(), 10)))
+# 2.35 1.85 [ 0.4 -0.3  0.  -0.7  0.6] 0.0  ← con término independiente, suman 0 siempre
+
+rng = np.random.default_rng(1)
+n = 200
+# 2. Multicolinealidad: las habitaciones son casi la superficie / 25
+superficie = rng.uniform(40, 140, n)
+habitaciones = superficie / 25 + rng.normal(0, 0.3, n)
+planta = rng.integers(0, 8, n).astype(float)
+X = np.column_stack([superficie, habitaciones, planta])
+precio = 3 * superficie + 10 * planta + rng.normal(0, 20, n)
+
+def vif(X, j):                      # VIF = 1 / (1 - R²) al predecir la columna j con las demás
+    otras = np.delete(X, j, axis=1)
+    r2 = LinearRegression().fit(otras, X[:, j]).score(otras, X[:, j])
+    return 1 / (1 - r2)
+print([round(vif(X, j), 1) for j in range(3)])           # [17.8, 17.8, 1.0]
+
+for semilla in (2, 3):              # dos muestras distintas de 100 pisos
+    r = np.random.default_rng(semilla); idx = r.choice(n, 100, replace=False)
+    m = LinearRegression().fit(X[idx], precio[idx])
+    print(m.coef_[:2].round(1), round(m.predict([[90, 3.6, 2]])[0], 1))
+# [2.7 5.3] 288.8
+# [ 3.3 -4. ] 288.0   ← los coeficientes bailan (¡una habitación más resta!), la predicción no
+
+# 3. Dispersión que crece (heterocedasticidad): el error es proporcional al valor
+xs = np.linspace(1, 10, n)
+yh = 5 * xs + rng.normal(0, 0.4 * xs)
+res = yh - np.polyval(np.polyfit(xs, yh, 1), xs)
+print(round(res[:66].std(), 2), round(res[-66:].std(), 2))   # 0.92 3.58: forma de embudo
+
+# 4. Errores que se arrastran en el tiempo: Durbin-Watson ≈ 2 sin arrastre, cerca de 0 con arrastre
+def durbin_watson(e):
+    return np.sum(np.diff(e) ** 2) / np.sum(e ** 2)
+ruido = rng.normal(0, 1, n)
+arrastre = np.zeros(n)
+for t in range(1, n):
+    arrastre[t] = 0.9 * arrastre[t - 1] + rng.normal(0, 1)
+print(round(durbin_watson(ruido), 2), round(durbin_watson(arrastre), 2))   # 2.15 0.27
+```
+
+| Supuesto | Cómo se mira | Si falla |
+|---|---|---|
+| Relación lineal | Nube de puntos; residuos frente a predicción sin curva | Añadir potencias (regresión polinómica, [UD5](ud5-ml.html)) o cambiar de modelo |
+| Sin multicolinealidad | VIF de cada entrada (más de 5 o 10 es mucho) | Las predicciones siguen bien; los coeficientes no se pueden leer. Quitar o juntar columnas, o regularizar (Ridge) |
+| Residuos normales | Histograma o gráfico Q-Q de los residuos | Solo afecta a p-valores e intervalos, y con muchos datos casi nada |
+| Misma dispersión | Residuos frente a predicción: banda pareja, no embudo | Los intervalos de confianza engañan. Probar con el logaritmo de y |
+| Sin autocorrelación | Durbin-Watson (≈ 2 bien; cerca de 0 o de 4, mal) | Pasa con datos ordenados en el tiempo: hay que usar modelos de series |
+
+**Ojo con extrapolar.** La recta del ejemplo se ajustó con superficies de 5 a 13. Predecir para 15 ya es salir de los datos: nada garantiza que la tendencia siga. Y una pérdida baja **en entrenamiento** no dice que el modelo sea bueno: eso se mide con datos que no ha visto.
 
 ---
 
@@ -10036,6 +10099,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | Infografía «26 ML Algorithms, One Tree» (CLCODING) | Los 26 ya estaban en la web salvo autoencoder, GAN, difusión y gradiente de política, que se añadieron al [catálogo de algoritmos](algoritmos.html) con una revisión de su leyenda de colores |
 | Carrusel «El machine learning es matemáticas con datos» (@jyts__, láminas 3 a 11 de 11; capturas de Instagram que no se publican) | Álgebra lineal, cálculo, Bayes y la regla de la cadena ya estaban en 14.21. Se añadió «Optimización: convexidad, puntos de silla y restricciones» (con jacobiana y hessiana), «Bayes para aprender de los datos», «Sesgo y varianza: dos maneras de equivocarse» y «Por dónde seguir: orden y recursos gratuitos» con sus recursos. Sus frases que se quedan cortas van al ejercicio E221 |
 | Carruseles «Mathematics for Machine Learning – Complete Notes» (16 láminas) y «50 Python Programs», láminas 15 a 18 (Q40 a Q50) (@isha.bytes; capturas de Instagram que no se publican) | Casi todo ya estaba (vectores, matrices, Bayes, estadística descriptiva, derivadas, gradiente, autovalores y PCA; los programas Q40 a Q50, en la UD2). Se añadió en 6.10 Bernoulli, exponencial y su trampa en NumPy; en 14.21, sistemas de ecuaciones con Cramer, determinante nulo y ecuación normal, y el plano tangente con las derivadas cruzadas. Sus deslices van al ejercicio E222 |
+| «50 Python Programs with Solutions», láminas 1 a 4 y 6 a 14 (Q1 a Q10 y Q14 a Q39), y carrusel de regresión lineal, láminas 2 a 10 (@isha.bytes; capturas de Instagram que no se publican) | Los 36 programas dan la salida que dicen y ya estaban en la UD2; las cuentas de la regresión (recta 2,35 + 1,85x, MSE 0,28 y 0,22, un paso de descenso con MSE 4,58, grado 2 exacto) también son correctas. Se añadió en 10.6 «Comprobar una regresión lineal: residuos y supuestos» (VIF, embudo, Durbin-Watson, extrapolar). Lo que no prueban va al ejercicio E223 |
 | *40 Python Programs Every Data Engineer Should Practise* (dataengineer_ganesh.ai; carrusel de 20 láminas con código y salida; llegaron 17, sin la 1, la 7 y la 20) | Se ejecutaron los 38 programas de las láminas: todas las salidas coinciden. Se añadió en 14.18 «Una cuarta guía» con sus trucos (división hacia arriba, `heapq.merge`, `accumulate`, deriva del esquema) y nueve programas que fallan con datos reales (carga incremental sin año, fecha en el nombre, extensión, MiB y MB, reintentos, último registro, nulos) | 14.18 y E214 |
 | *Git Complete Notes* (theautomationengineer, de Achal Singh; 19 láminas en estilo cuaderno, en inglés) | Casi todo ya estaba en 14.19 y en Ampliación 6 (zonas, ramas, *merge* y *rebase*, remotos, `restore`, `reset`, `revert`, `reflog`, `stash`, etiquetas, `.gitignore`, *forks* y *pull requests*, CI/CD). Se añadió en 14.19 «Los mensajes de error más comunes, reproducidos» (cinco errores reales en un repositorio de prueba), `rebase -i HEAD~N`, los alias de Git, `check-ignore`, `--force-with-lease` y *Conventional Commits* | 14.19 y E213 |
 | *DSA Notes: Concepts & Theory* (@codedsoul_05, PDF de 62 págs. con 30 temas, sin código; texto con pdftotext) | Casi todo ya estaba en 14.12, 14.17, la página de Algoritmos y Ampliación (notación O, «¿cabe en un segundo?», pila, cola, montículo, búsqueda binaria, BFS, Dijkstra, Union-Find, orden topológico, voraz, programación dinámica, Fenwick, *trie*). Se añadió en 14.12 «Lo que cambia en Python» (crecimiento de las listas medido, coste amortizado, ordenación estable, `heapq`, enteros sin desbordamiento) y en Ampliación los árboles equilibrados, la pila monótona, la mochila 0/1, la subsecuencia común más larga y los trucos con bits | 14.12, [Ampliación](ampliacion.html) y E212 |

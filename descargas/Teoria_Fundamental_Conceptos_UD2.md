@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E225 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E226 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -3575,6 +3575,70 @@ Una rutina así funciona con cualquier tabla, pero con 12 o 13 filas ninguna med
 Los ejercicios E53–E58 de la página de [ejercicios](ejercicios.html#bloque-j--pandas-a-fondo-e53e58-y-e133e134) practican todo esto.
 
 ---
+
+#### Seis herramientas más: tramos, grupos, memoria, *bootstrap*, meses en círculo y silueta
+
+Seis cosas que salen en casi cualquier análisis y que no estaban en las secciones anteriores. Todas se prueban abajo con datos inventados del instituto.
+
+| Para… | Herramienta | Ojo |
+|---|---|---|
+| Más de dos tramos (SS, AP, NT, SB) | `np.select(condiciones, valores, default=…)` | Las condiciones se miran **en orden**: la primera que se cumple gana |
+| Quedarse solo con los grupos grandes | `groupby(...).filter(lambda g: len(g) >= 4)` | Devuelve **filas**, no un resumen por grupo |
+| Texto que se repite mucho (aulas, grupos) | `astype("category")` | Ahorra mucha memoria si hay pocos valores distintos; con valores casi todos distintos no ahorra nada |
+| Saber cuánto se fía uno de una mediana | ***Bootstrap***: sacar muchas muestras **con reemplazo** de los propios datos | Da un intervalo, no la verdad; con pocos datos el intervalo engaña |
+| Que diciembre quede al lado de enero | Seno y coseno del mes (codificación **cíclica**) | Como número, 12 y 1 están a 11 de distancia |
+| Elegir cuántos grupos tiene k-means | **Silueta** (`silhouette_score`): de −1 a 1, más alto es mejor | Si dos valores de k empatan, la silueta no decide: hay que mirar los grupos |
+
+```python
+import numpy as np, pandas as pd
+
+# 1. Más de dos tramos con np.select (np.where solo da dos)
+nota = np.array([3.5, 5.0, 6.8, 9.1, 4.9])
+tramo = np.select([nota < 5, nota < 7, nota < 9], ["SS", "AP", "NT"], default="SB")
+print(tramo.tolist())
+
+# 2. Quedarse con los grupos que cumplen algo: groupby + filter
+encuesta = pd.DataFrame({"grupo": ["1ºA"] * 4 + ["1ºB"] * 2 + ["1ºC"] * 5,
+                         "horas": [2, 3, 1, 4, 5, 6, 2, 2, 3, 1, 2]})
+grandes = encuesta.groupby("grupo").filter(lambda g: len(g) >= 4)
+print(grandes["grupo"].unique().tolist(), len(grandes))
+
+# 3. Texto que se repite mucho ocupa menos como «category»
+aulas = pd.Series(["Laboratorio", "Biblioteca", "Gimnasio"] * 1000)
+antes = aulas.memory_usage(deep=True)
+despues = aulas.astype("category").memory_usage(deep=True)
+print(round(antes / despues, 1), "veces menos")
+
+# 4. Bootstrap: ¿cuánto se movería la mediana con otra muestra?
+rng = np.random.default_rng(7)
+minutos = rng.gamma(2, 15, 80).round()          # minutos de estudio de 80 alumnos
+medianas = [np.median(rng.choice(minutos, len(minutos))) for _ in range(2000)]
+print("mediana", np.median(minutos), "· intervalo del 95 %", np.percentile(medianas, [2.5, 97.5]).round(1).tolist())
+
+# 5. Meses en círculo: diciembre queda al lado de enero
+meses = np.array([1, 6, 12])
+ang = 2 * np.pi * meses / 12
+puntos = np.c_[np.sin(ang), np.cos(ang)]
+dist = lambda a, b: round(float(np.linalg.norm(puntos[a] - puntos[b])), 2)
+print("como número: |12 − 1| =", 12 - 1, "· en el círculo: dic–ene", dist(2, 0), "· jun–ene", dist(1, 0))
+
+# 6. Silueta: ¿cuántos grupos hay de verdad?
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+X = np.r_[rng.normal(0, 0.5, (30, 2)), rng.normal(4, 0.5, (30, 2)), rng.normal([0, 4], 0.5, (30, 2))]
+for k in (2, 3, 4, 5):
+    etiquetas = KMeans(k, n_init=10, random_state=1).fit_predict(X)
+    print(k, round(float(silhouette_score(X, etiquetas)), 2), end="  ")
+print()
+# ['SS', 'AP', 'AP', 'SB', 'SS']
+# ['1ºA', '1ºC'] 9
+# 53.2 veces menos
+# mediana 22.5 · intervalo del 95 % [18.0, 25.0]
+# como número: |12 − 1| = 11 · en el círculo: dic–ene 0.52 · jun–ene 1.93
+# 2 0.59  3 0.77  4 0.62  5 0.47  
+```
+
+En el último ejemplo los datos tienen tres nubes de puntos y la silueta lo encuentra: 0,77 con k = 3, más que con 2, 4 o 5. Recuerda que la [inercia siempre baja al subir k](#106-seis-matices-de-los-algoritmos-clásicos), así que no sirve para elegir k.
 
 ## 8️⃣ VISUALIZACIÓN CON MATPLOTLIB
 
@@ -10167,6 +10231,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | «50 Python Programs with Solutions», láminas 1 a 4 y 6 a 14 (Q1 a Q10 y Q14 a Q39), y carrusel de regresión lineal, láminas 2 a 10 (@isha.bytes; capturas de Instagram que no se publican) | Los 36 programas dan la salida que dicen y ya estaban en la UD2; las cuentas de la regresión (recta 2,35 + 1,85x, MSE 0,28 y 0,22, un paso de descenso con MSE 4,58, grado 2 exacto) también son correctas. Se añadió en 10.6 «Comprobar una regresión lineal: residuos y supuestos» (VIF, embudo, Durbin-Watson, extrapolar). Lo que no prueban va al ejercicio E223 |
 | «AI Engineering – Complete Masternote» (@techyy_bandaa, 16 láminas en capturas; imágenes generadas con IA, con zonas ilegibles en las láminas 6 a 8) | Casi todo ya estaba (Python para IA, ML y DL, LLM, *prompts*, API, *embeddings*, RAG, LangChain y LangGraph, agentes, multimodal, FastAPI, evaluación, seguridad, despliegue). Se añadió en 14.8 una tabla de estrategias de memoria de conversación y el estado de las clases de memoria de LangChain, y en 14.19 el cubo de fichas para limitar peticiones en el servidor propio. Sus modelos y código caducados van al ejercicio E224 |
 | «Complete Python Notes» (@techkanya, 10 láminas), apuntes de IA de 20 láminas de @techkanya (llegaron 19; falta la 3) y «Python Pandas Cheat Sheet» (@datamavericks, láminas 1 a 10 de 11) | Los apuntes de IA tienen todas las cuentas bien y casi todo ya estaba (agentes, búsqueda, A\*, minimax, alfa-beta, Bayes, álgebra lineal, descenso del gradiente). Se añadió en 0.8 la búsqueda local (subir la colina, reinicios, recocido simulado y haz). Pandas y Python básico ya estaban. Los fallos de las notas de Python van al ejercicio E225 |
+| «120+ Python Programs for Data Science» (@thedataguy16, PDF escaneado de 20 págs.: 125 programas sobre pisos de alquiler inventados) | Casi todo ya estaba en 7.3, 9 y la UD5. Las cuentas que se pueden cruzar cuadran (recuentos, porcentajes, matriz de confusión). Se añadió al final de 7.3 «Seis herramientas más»: `np.select`, `groupby().filter`, `category`, *bootstrap*, codificación cíclica de meses y silueta. Los fallos de orden e interpretación van al ejercicio E226 |
 | *40 Python Programs Every Data Engineer Should Practise* (dataengineer_ganesh.ai; carrusel de 20 láminas con código y salida; llegaron 17, sin la 1, la 7 y la 20) | Se ejecutaron los 38 programas de las láminas: todas las salidas coinciden. Se añadió en 14.18 «Una cuarta guía» con sus trucos (división hacia arriba, `heapq.merge`, `accumulate`, deriva del esquema) y nueve programas que fallan con datos reales (carga incremental sin año, fecha en el nombre, extensión, MiB y MB, reintentos, último registro, nulos) | 14.18 y E214 |
 | *Git Complete Notes* (theautomationengineer, de Achal Singh; 19 láminas en estilo cuaderno, en inglés) | Casi todo ya estaba en 14.19 y en Ampliación 6 (zonas, ramas, *merge* y *rebase*, remotos, `restore`, `reset`, `revert`, `reflog`, `stash`, etiquetas, `.gitignore`, *forks* y *pull requests*, CI/CD). Se añadió en 14.19 «Los mensajes de error más comunes, reproducidos» (cinco errores reales en un repositorio de prueba), `rebase -i HEAD~N`, los alias de Git, `check-ignore`, `--force-with-lease` y *Conventional Commits* | 14.19 y E213 |
 | *DSA Notes: Concepts & Theory* (@codedsoul_05, PDF de 62 págs. con 30 temas, sin código; texto con pdftotext) | Casi todo ya estaba en 14.12, 14.17, la página de Algoritmos y Ampliación (notación O, «¿cabe en un segundo?», pila, cola, montículo, búsqueda binaria, BFS, Dijkstra, Union-Find, orden topológico, voraz, programación dinámica, Fenwick, *trie*). Se añadió en 14.12 «Lo que cambia en Python» (crecimiento de las listas medido, coste amortizado, ordenación estable, `heapq`, enteros sin desbordamiento) y en Ampliación los árboles equilibrados, la pila monótona, la mochila 0/1, la subsecuencia común más larga y los trucos con bits | 14.12, [Ampliación](ampliacion.html) y E212 |

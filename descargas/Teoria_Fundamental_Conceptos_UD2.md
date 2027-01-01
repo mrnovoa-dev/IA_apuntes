@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E229 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E230 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -823,6 +823,26 @@ historico = pd.DataFrame({"genero": ["H"] * 80 + ["M"] * 20,
                           "contratado": [1] * 60 + [0] * 20 + [1] * 5 + [0] * 15})
 print(historico.groupby("genero")["contratado"].mean())   # H 0.75 · M 0.25 → ¡datos sesgados!
 ```
+
+**Comprobar también las decisiones del modelo.** Los datos pueden estar bien y el modelo, aun así, tratar peor a un grupo. Se mira con dos cuentas sencillas: qué parte de cada grupo recibe el «sí» y, entre quienes lo merecen de verdad, a qué parte se lo da el modelo.
+
+```python
+import pandas as pd
+# Decisiones de un modelo que concede becas (datos inventados)
+d = pd.DataFrame({
+    "grupo":    ["A"] * 50 + ["B"] * 50,
+    "merece":   [1] * 40 + [0] * 10 + [1] * 40 + [0] * 10,   # quién cumple de verdad los requisitos
+    "concede":  [1] * 38 + [0] * 2 + [1] * 7 + [0] * 3        # grupo A
+              + [1] * 28 + [0] * 12 + [1] * 2 + [0] * 8,      # grupo B
+})
+tasa = d.groupby("grupo")["concede"].mean()
+print(tasa.round(2).to_dict())                          # {'A': 0.9, 'B': 0.6}
+print("cociente:", round(tasa["B"] / tasa["A"], 2))     # 0.67
+buenos = d[d.merece == 1]
+print(buenos.groupby("grupo")["concede"].mean().round(2).to_dict())   # {'A': 0.95, 'B': 0.7}
+```
+
+En los dos grupos hay 40 personas que cumplen los requisitos, pero el modelo se la da a 38 del grupo A y solo a 28 del B. Un cociente por debajo de 0,8 (la «regla de los cuatro quintos» que se usa en selección de personal) es una señal para investigar, no una prueba: hay que mirar por qué pasa, con qué datos, y qué error pesa más en cada caso. Ningún número por sí solo demuestra que un modelo es justo.
 
 **Privacidad**: los sistemas de recomendación de las redes sociales recogen lo que publicas, lo que miras sin interactuar (cuánto tiempo te detienes en una foto), cuándo te conectas, tu ubicación, tus amistades, tus compras, tus búsquedas e incluso tu cara. Con esos datos personalizan el contenido y la publicidad: **si el servicio es gratis, el producto eres tú**. Los riesgos son aceptar condiciones sin leerlas y que tu información quede centralizada en una sola empresa, expuesta a filtraciones.
 
@@ -10339,6 +10359,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | «120+ Python Programs for Data Science» (@thedataguy16, PDF escaneado de 20 págs.: 125 programas sobre pisos de alquiler inventados) | Casi todo ya estaba en 7.3, 9 y la UD5. Las cuentas que se pueden cruzar cuadran (recuentos, porcentajes, matriz de confusión). Se añadió al final de 7.3 «Seis herramientas más»: `np.select`, `groupby().filter`, `category`, *bootstrap*, codificación cíclica de meses y silueta. Los fallos de orden e interpretación van al ejercicio E226 |
 | «AI System Design: 20 Real-World Architectures» (@techyy_bandaa, PDF escaneado de 21 págs.; veinte diseños, del chat al detector de fraude) | Casi todas las piezas ya estaban (pasarela, RAG híbrido, barreras, agentes, despliegue). Añadido en 14.19 «Diseñar un sistema de IA»: el guion de seis pasos, trabajos lentos con `job_id`, lotes en la GPU, autoescalado con histéresis y un presupuesto de tiempo para la voz, todo con código ejecutado. Sus fallos (coste mal calculado y con precio caducado, modelos retirados, puntuación híbrida sin normalizar, `==` con dinero), en el ejercicio E227 |
 | «Machine Learning Master Notes» y «Python Advanced Master Notes» (@codewithanush; cuadernos escritos a mano de 20 páginas y 15 láminas, leídos en capturas) | Casi todo estaba. Añadido en 10.6 «Cuatro matices más»: R² negativo en prueba, KNN rápido al entrenar y lento al predecir, agrupamiento jerárquico con dendrograma y tres medidas de agrupamiento (silueta, Davies-Bouldin, Calinski-Harabasz). En métodos especiales, `__eq__` con `__hash__` y `NotImplemented`. Todo con código ejecutado. Sus fallos, en los ejercicios E228 y E229 |
+| «Python for AI» (codingwithmee_18, PDF de 100 págs.) y la muestra gratuita de «ML Engineer» (18 págs., capítulo 1) | Se ejecutaron los 111 programas de «Python for AI»: todos dan la salida del libro. Casi todo estaba. Añadido en 0.10 «Comprobar también las decisiones del modelo»: tasa de «sí» por grupo, cociente y regla de los cuatro quintos, y aciertos entre quienes lo merecen, con código. Lo que el libro deja sin comentar (un RAG que no encuentra el documento bueno, una deriva que solo mira la media, un texto que contradice su salida), en el ejercicio E230 |
 | *40 Python Programs Every Data Engineer Should Practise* (dataengineer_ganesh.ai; carrusel de 20 láminas con código y salida; llegaron 17, sin la 1, la 7 y la 20) | Se ejecutaron los 38 programas de las láminas: todas las salidas coinciden. Se añadió en 14.18 «Una cuarta guía» con sus trucos (división hacia arriba, `heapq.merge`, `accumulate`, deriva del esquema) y nueve programas que fallan con datos reales (carga incremental sin año, fecha en el nombre, extensión, MiB y MB, reintentos, último registro, nulos) | 14.18 y E214 |
 | *Git Complete Notes* (theautomationengineer, de Achal Singh; 19 láminas en estilo cuaderno, en inglés) | Casi todo ya estaba en 14.19 y en Ampliación 6 (zonas, ramas, *merge* y *rebase*, remotos, `restore`, `reset`, `revert`, `reflog`, `stash`, etiquetas, `.gitignore`, *forks* y *pull requests*, CI/CD). Se añadió en 14.19 «Los mensajes de error más comunes, reproducidos» (cinco errores reales en un repositorio de prueba), `rebase -i HEAD~N`, los alias de Git, `check-ignore`, `--force-with-lease` y *Conventional Commits* | 14.19 y E213 |
 | *DSA Notes: Concepts & Theory* (@codedsoul_05, PDF de 62 págs. con 30 temas, sin código; texto con pdftotext) | Casi todo ya estaba en 14.12, 14.17, la página de Algoritmos y Ampliación (notación O, «¿cabe en un segundo?», pila, cola, montículo, búsqueda binaria, BFS, Dijkstra, Union-Find, orden topológico, voraz, programación dinámica, Fenwick, *trie*). Se añadió en 14.12 «Lo que cambia en Python» (crecimiento de las listas medido, coste amortizado, ordenación estable, `heapq`, enteros sin desbordamiento) y en Ampliación los árboles equilibrados, la pila monótona, la mochila 0/1, la subsecuencia común más larga y los trucos con bits | 14.12, [Ampliación](ampliacion.html) y E212 |

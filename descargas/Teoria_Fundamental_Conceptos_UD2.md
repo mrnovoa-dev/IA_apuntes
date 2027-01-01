@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E226 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E227 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -10232,6 +10232,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | «AI Engineering – Complete Masternote» (@techyy_bandaa, 16 láminas en capturas; imágenes generadas con IA, con zonas ilegibles en las láminas 6 a 8) | Casi todo ya estaba (Python para IA, ML y DL, LLM, *prompts*, API, *embeddings*, RAG, LangChain y LangGraph, agentes, multimodal, FastAPI, evaluación, seguridad, despliegue). Se añadió en 14.8 una tabla de estrategias de memoria de conversación y el estado de las clases de memoria de LangChain, y en 14.19 el cubo de fichas para limitar peticiones en el servidor propio. Sus modelos y código caducados van al ejercicio E224 |
 | «Complete Python Notes» (@techkanya, 10 láminas), apuntes de IA de 20 láminas de @techkanya (llegaron 19; falta la 3) y «Python Pandas Cheat Sheet» (@datamavericks, láminas 1 a 10 de 11) | Los apuntes de IA tienen todas las cuentas bien y casi todo ya estaba (agentes, búsqueda, A\*, minimax, alfa-beta, Bayes, álgebra lineal, descenso del gradiente). Se añadió en 0.8 la búsqueda local (subir la colina, reinicios, recocido simulado y haz). Pandas y Python básico ya estaban. Los fallos de las notas de Python van al ejercicio E225 |
 | «120+ Python Programs for Data Science» (@thedataguy16, PDF escaneado de 20 págs.: 125 programas sobre pisos de alquiler inventados) | Casi todo ya estaba en 7.3, 9 y la UD5. Las cuentas que se pueden cruzar cuadran (recuentos, porcentajes, matriz de confusión). Se añadió al final de 7.3 «Seis herramientas más»: `np.select`, `groupby().filter`, `category`, *bootstrap*, codificación cíclica de meses y silueta. Los fallos de orden e interpretación van al ejercicio E226 |
+| «AI System Design: 20 Real-World Architectures» (@techyy_bandaa, PDF escaneado de 21 págs.; veinte diseños, del chat al detector de fraude) | Casi todas las piezas ya estaban (pasarela, RAG híbrido, barreras, agentes, despliegue). Añadido en 14.19 «Diseñar un sistema de IA»: el guion de seis pasos, trabajos lentos con `job_id`, lotes en la GPU, autoescalado con histéresis y un presupuesto de tiempo para la voz, todo con código ejecutado. Sus fallos (coste mal calculado y con precio caducado, modelos retirados, puntuación híbrida sin normalizar, `==` con dinero), en el ejercicio E227 |
 | *40 Python Programs Every Data Engineer Should Practise* (dataengineer_ganesh.ai; carrusel de 20 láminas con código y salida; llegaron 17, sin la 1, la 7 y la 20) | Se ejecutaron los 38 programas de las láminas: todas las salidas coinciden. Se añadió en 14.18 «Una cuarta guía» con sus trucos (división hacia arriba, `heapq.merge`, `accumulate`, deriva del esquema) y nueve programas que fallan con datos reales (carga incremental sin año, fecha en el nombre, extensión, MiB y MB, reintentos, último registro, nulos) | 14.18 y E214 |
 | *Git Complete Notes* (theautomationengineer, de Achal Singh; 19 láminas en estilo cuaderno, en inglés) | Casi todo ya estaba en 14.19 y en Ampliación 6 (zonas, ramas, *merge* y *rebase*, remotos, `restore`, `reset`, `revert`, `reflog`, `stash`, etiquetas, `.gitignore`, *forks* y *pull requests*, CI/CD). Se añadió en 14.19 «Los mensajes de error más comunes, reproducidos» (cinco errores reales en un repositorio de prueba), `rebase -i HEAD~N`, los alias de Git, `check-ignore`, `--force-with-lease` y *Conventional Commits* | 14.19 y E213 |
 | *DSA Notes: Concepts & Theory* (@codedsoul_05, PDF de 62 págs. con 30 temas, sin código; texto con pdftotext) | Casi todo ya estaba en 14.12, 14.17, la página de Algoritmos y Ampliación (notación O, «¿cabe en un segundo?», pila, cola, montículo, búsqueda binaria, BFS, Dijkstra, Union-Find, orden topológico, voraz, programación dinámica, Fenwick, *trie*). Se añadió en 14.12 «Lo que cambia en Python» (crecimiento de las listas medido, coste amortizado, ordenación estable, `heapq`, enteros sin desbordamiento) y en Ampliación los árboles equilibrados, la pila monótona, la mochila 0/1, la subsecuencia común más larga y los trucos con bits | 14.12, [Ampliación](ampliacion.html) y E212 |
@@ -13774,6 +13775,117 @@ Lo que esas guías no cuentan, y que conviene revisar antes de usarlas en clase,
 Para un proyecto del curso basta con la primera fila del esquema: una app de Streamlit o una API sencilla, con las claves fuera del código, pruebas y un registro de errores. El resto es lo que se añade cuando la usan cientos de personas.
 
 Los ejercicios [E100–E105](ejercicios.html#bloque-u--de-prototipo-a-aplicación-e100e105) practican esta sección.
+
+#### Diseñar un sistema de IA: método, trabajos lentos, lotes y autoescalado
+
+Las guías de «diseño de sistemas» repiten siempre el mismo guion, tanto para un chat como para un buscador o un detector de fraude. Sirve como plantilla para planificar un proyecto antes de programarlo:
+
+| Paso | Pregunta | Ejemplo: asistente de la biblioteca del instituto |
+|------|----------|----------------------------------------------------|
+| 1. Problema | ¿Qué hace y para quién? | Responde dudas sobre préstamos a 300 estudiantes |
+| 2. Requisitos funcionales | ¿Qué tiene que poder hacer? | Iniciar sesión, preguntar, ver el historial, citar la norma |
+| 3. Requisitos no funcionales | ¿Cómo de bien? | Primera palabra en menos de 2 s, coste máximo al mes, sin datos personales en los registros |
+| 4. Arquitectura | ¿Qué piezas y cómo se hablan? | El esquema de la sección anterior |
+| 5. Cuellos de botella | ¿Qué se rompe primero si crece? | El modelo (lento y caro): caché, límites, cola |
+| 6. Fallos | ¿Qué pasa si una pieza cae? | Reintentos, modelo alternativo, mensaje claro |
+
+Casi todas las piezas de esas guías ya están en esta web: la pasarela con límites y coste ([tokens, coste y límites](#tokens-coste-tiempo-caché-y-límites)), el enrutado entre modelos ([orquestar varios modelos](#orquestar-varios-modelos-enrutar-escalar-y-ahorrar)), la búsqueda híbrida y los índices vectoriales ([RAG mejorado](#rag-mejorado-trozos-con-solapamiento-reordenación-y-bases-vectoriales)), las barreras y los datos personales ([seguridad](#seguridad-inyección-de-instrucciones-y-barreras)), la aprobación humana ([agentes con aprobación humana](#agentes-con-aprobación-humana-memoria-y-límites)) y el despliegue con canario y vuelta atrás ([del push a producción](#del-push-a-producción-construir-una-vez-desplegar-con-cuidado-y-medir)). Faltaban tres patrones que aparecen en casi todos los diseños.
+
+**1. Trabajos lentos: responder con un número y dejar consultar.** Generar una imagen, un vídeo o un informe largo tarda minutos. La petición no puede quedarse abierta todo ese tiempo, así que el servidor responde al momento con un **identificador del trabajo** (`job_id`) y lo hace otro proceso. El cliente pregunta por el estado de vez en cuando, o el servidor le avisa al terminar con un *webhook* (una llamada a una dirección del cliente).
+
+```python
+import threading, time, uuid
+
+traballos = {}                      # job_id -> estado, progreso, resultado
+
+def xerar_informe(job_id, paxinas):
+    for i in range(1, paxinas + 1):
+        time.sleep(0.05)            # simula el trabajo lento (el modelo, la GPU)
+        traballos[job_id]["progreso"] = round(100 * i / paxinas)
+    traballos[job_id].update(estado="feito", resultado=f"informe de {paxinas} páxinas")
+
+def enviar(paxinas):
+    job_id = uuid.uuid4().hex[:8]
+    traballos[job_id] = {"estado": "en_proceso", "progreso": 0, "resultado": None}
+    threading.Thread(target=xerar_informe, args=(job_id, paxinas)).start()
+    return job_id                   # se responde al momento: «recibido, este es tu número»
+
+def consultar(job_id):
+    return traballos.get(job_id, {"estado": "non_existe"})
+
+j = enviar(4)
+print(consultar(j)["estado"], consultar(j)["progreso"])     # en_proceso 0
+while consultar(j)["estado"] != "feito":
+    time.sleep(0.06)
+print(consultar(j))        # {'estado': 'feito', 'progreso': 100, 'resultado': 'informe de 4 páxinas'}
+print(consultar("abc")["estado"])                            # non_existe
+```
+
+En un servicio real, el diccionario es una base de datos o Redis (para que no se pierda si el programa se reinicia) y el hilo es un trabajador que lee de una cola (Celery, RQ). El patrón es el mismo.
+
+**2. Lotes: más capacidad a cambio de esperar.** Una GPU tarda casi lo mismo en procesar una petición que ocho juntas, porque hay un coste fijo por lote. Juntar peticiones multiplica la capacidad, pero cada una espera a que se llene el lote. En el ejemplo, el lote cuesta 40 ms más 2 ms por petición, y llegan 100 peticiones por segundo:
+
+```python
+def lote(b, fijo=40, por_peticion=2, llegada_ms=10):
+    proceso = fijo + por_peticion * b
+    capacidad = round(1000 * b / proceso)           # peticiones por segundo que aguanta
+    espera = (b - 1) * llegada_ms / 2 + proceso     # la primera espera a que se llene, la última no
+    return capacidad, round(espera)
+
+for b in (1, 4, 8, 16, 32):
+    print(f"lote {b:>2}: {lote(b)[0]:>3} pet/s · {lote(b)[1]:>3} ms de espera media")
+# lote  1:  24 pet/s ·  42 ms de espera media
+# lote  4:  83 pet/s ·  63 ms de espera media
+# lote  8: 143 pet/s ·  91 ms de espera media
+# lote 16: 222 pet/s · 147 ms de espera media
+# lote 32: 308 pet/s · 259 ms de espera media
+```
+
+Con lotes de 1 o de 4, la GPU atiende menos de las 100 peticiones por segundo que llegan: la cola crece sin parar y la espera real se dispara. El lote de 8 es el más pequeño que aguanta la carga. Por eso los servidores de modelos juntan peticiones durante una **ventana corta** (unos milisegundos) y con un **tamaño máximo**: así no hacen esperar a nadie más de lo necesario.
+
+**3. Autoescalado con histéresis: no subir y bajar cada minuto.** Si hay más carga, se añaden copias del servicio; si hay menos, se quitan. Con un único umbral, un uso que ronda el 70 % añade y quita copias sin parar, y cada copia nueva tarda en arrancar. La solución es la **histéresis**: subir con un umbral alto que se mantiene un rato y bajar con otro mucho más bajo, que también tiene que mantenerse.
+
+```python
+uso = [65, 72, 68, 75, 69, 74, 80, 85, 78, 60, 40, 28, 25, 35, 22, 20, 18, 45, 50, 30]   # % de GPU cada minuto
+
+def ingenua(serie, umbral=70):
+    copias, cambios = 1, 0
+    for u in serie:
+        nuevo = copias + 1 if u > umbral else max(1, copias - 1)
+        cambios += nuevo != copias
+        copias = nuevo
+    return copias, cambios
+
+def con_histeresis(serie, sube=70, baja=30, min_sube=2, min_baja=3):
+    copias, cambios, alto, bajo = 1, 0, 0, 0
+    for u in serie:
+        alto = alto + 1 if u > sube else 0
+        bajo = bajo + 1 if u < baja else 0
+        if alto >= min_sube:
+            copias, cambios, alto = copias + 1, cambios + 1, 0
+        elif bajo >= min_baja and copias > 1:
+            copias, cambios, bajo = copias - 1, cambios + 1, 0
+    return copias, cambios
+
+print("ingenua", ingenua(uso))            # ingenua (1, 12): doce cambios en veinte minutos
+print("histéresis", con_histeresis(uso))  # histéresis (2, 3): tres cambios
+```
+
+El termostato de una calefacción funciona igual: enciende por debajo de 19 °C y apaga por encima de 21 °C. Con un solo umbral, se encendería y apagaría sin parar.
+
+**Un presupuesto de tiempo.** En un asistente de voz, el usuario nota cualquier espera de más de un segundo o dos. Por eso se reparte el tiempo entre las piezas y se mide cada una:
+
+| Paso | Objetivo |
+|------|----------|
+| Captar el audio y detectar que se habla | 50–100 ms |
+| Pasar la voz a texto, en trozos | 200–400 ms |
+| Primera palabra del modelo | 300–700 ms |
+| Primer trozo de voz sintetizada | 100–300 ms |
+| **Total** | **650–1500 ms** |
+
+Esto solo se consigue si cada pieza trabaja en **flujo**: no espera a tener el texto entero, sino que pasa cada trozo a la siguiente pieza en cuanto lo tiene. Es el mismo *streaming* de [una llamada a un LLM por dentro](#una-llamada-a-un-llm-por-dentro-mensajes-respuesta-streaming-y-fallos), aplicado a toda la cadena.
+
+El ejercicio [E227](ejercicios.html#e227--diez-frases-de-una-guía-de-diseño-de-sistemas-de-ia-) revisa diez frases de una guía de diseño de sistemas de IA.
 
 ### 14.20 Ciberseguridad con Python: proteger lo propio
 

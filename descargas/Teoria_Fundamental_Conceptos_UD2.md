@@ -204,7 +204,7 @@ for _ in range(5):                      # el ciclo se repite continuamente
 | GPS calculando una ruta | Depende | Búsqueda en grafos (técnica clásica de IA) sin aprendizaje; si estima el tráfico con datos históricos, sí aprende |
 | Corrector ortográfico | Depende | Con diccionario es una regla; si sugiere por contexto, usa un modelo |
 
-**Conexión con UD2**: casi todo lo que programamos en E1–E227 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
+**Conexión con UD2**: casi todo lo que programamos en E1–E229 es **programación determinista** (no IA). Es la base imprescindible: los modelos de IA (sección 10, UD5) se construyen encima de ella.
 
 ### 0.6 Tipos de IA: IA clásica, Machine Learning y Deep Learning
 
@@ -3957,6 +3957,82 @@ print(round(durbin_watson(ruido), 2), round(durbin_watson(arrastre), 2))   # 2.1
 | Sin autocorrelación | Durbin-Watson (≈ 2 bien; cerca de 0 o de 4, mal) | Pasa con datos ordenados en el tiempo: hay que usar modelos de series |
 
 **Ojo con extrapolar.** La recta del ejemplo se ajustó con superficies de 5 a 13. Predecir para 15 ya es salir de los datos: nada garantiza que la tendencia siga. Y una pérdida baja **en entrenamiento** no dice que el modelo sea bueno: eso se mide con datos que no ha visto.
+
+#### Cuatro matices más: R² por debajo de cero, KNN, grupos en árbol y cómo puntuar grupos
+
+**1. R² puede ser negativo.** Se suele decir que R² va «de 0 a 1». En los datos de entrenamiento de una regresión lineal es así, pero en los de prueba no: R² compara el modelo con predecir siempre la media. Un modelo peor que eso da un número negativo.
+
+```python
+import numpy as np
+from sklearn.metrics import r2_score
+
+y_real = np.array([6.0, 7.5, 5.0, 8.0])           # notas de prueba
+pred_mala = np.array([8.0, 5.0, 8.5, 5.5])
+print(round(r2_score(y_real, pred_mala), 2))       # -4.05: mucho peor que decir siempre la media
+print(r2_score(y_real, np.full(4, y_real.mean()))) # 0.0: decir siempre la media
+```
+
+**2. KNN entrena en nada y tarda en predecir.** «Entrenar» un KNN es guardar los datos. El trabajo llega al predecir, porque cada punto nuevo se compara con todos los guardados. Con una regresión logística pasa lo contrario:
+
+```python
+import time, numpy as np
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.linear_model import LogisticRegression
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(200_000, 20)); y = (X[:, 0] + X[:, 1] > 0).astype(int)
+nuevos = rng.normal(size=(2000, 20))
+for m in (KNeighborsClassifier(5, algorithm="brute"), LogisticRegression(max_iter=200)):
+    t0 = time.perf_counter(); m.fit(X, y); t1 = time.perf_counter(); m.predict(nuevos); t2 = time.perf_counter()
+    print(type(m).__name__, f"entrenar {t1-t0:.3f} s · predecir 2000 {t2-t1:.3f} s")
+# En esta prueba: KNN entrena en 0,03 s y predice en 0,37 s; la logística, 0,35 s y 0,001 s
+```
+
+**3. Grupos en árbol (agrupamiento jerárquico).** En lugar de pedir k grupos desde el principio, se empieza con cada punto en su grupo y se van juntando los dos más cercanos, paso a paso. El resultado es un árbol, el **dendrograma**, y se elige cuántos grupos quedarse después, cortando el árbol a una altura.
+
+```python
+import numpy as np
+from scipy.cluster.hierarchy import linkage, fcluster
+
+# Horas de estudio y de deporte a la semana de cinco estudiantes inventados
+nomes = ["Uxía", "Brais", "Noa", "Iago", "Sabela"]
+X = np.array([[2, 8], [3, 7], [9, 2], [8, 3], [5, 5]], dtype=float)
+Z = linkage(X, method="ward")      # cada fila: qué dos grupos se juntan y a qué distancia
+for fila in Z:
+    print(int(fila[0]), int(fila[1]), round(fila[2], 2), int(fila[3]))
+# 0 1 1.41 2   Uxía y Brais
+# 2 3 1.41 2   Noa e Iago
+# 4 5 4.08 3   Sabela se une a Uxía y Brais
+# 6 7 10.28 5  los dos grupos grandes, muy lejos
+print(fcluster(Z, t=2, criterion="maxclust"))      # [2 2 1 1 2]: cortar en dos grupos
+```
+
+El salto grande de la última fila (de 4,08 a 10,28) dice que dos grupos es un buen corte. `scipy.cluster.hierarchy.dendrogram(Z, labels=nomes)` lo dibuja. Es muy cómodo con pocos datos, pero con muchos se vuelve lento, porque compara todos los pares.
+
+**4. Tres notas para un agrupamiento.** Sin respuestas correctas no hay exactitud, pero sí formas de medir si los grupos están juntos por dentro y separados entre sí:
+
+| Medida | Rango | Mejor si | En scikit-learn |
+|---|---|---|---|
+| Silueta | −1 a 1 | Más alta | `silhouette_score` |
+| Davies-Bouldin | 0 en adelante | Más baja | `davies_bouldin_score` |
+| Calinski-Harabasz | 0 en adelante | Más alta | `calinski_harabasz_score` |
+
+```python
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score, davies_bouldin_score, calinski_harabasz_score
+
+rng = np.random.default_rng(3)
+P = np.vstack([rng.normal(c, 0.6, (40, 2)) for c in ([0, 0], [4, 0], [2, 3.5])])   # 3 grupos
+for k in (2, 3, 4, 5):
+    e = KMeans(k, n_init=10, random_state=1).fit_predict(P)
+    print(k, round(silhouette_score(P, e), 2), round(davies_bouldin_score(P, e), 2), round(calinski_harabasz_score(P, e)))
+# 2 0.5 0.79 101
+# 3 0.72 0.37 466    las tres señalan k = 3
+# 4 0.58 0.7 361
+# 5 0.48 0.96 316
+```
+
+Si las tres coinciden, el número de grupos es fiable. Si no coinciden, hay que mirar qué tiene cada grupo y si sirve para algo, como con la silueta en [«Seis herramientas más»](#seis-herramientas-más-tramos-grupos-memoria-bootstrap-meses-en-círculo-y-silueta).
 
 ---
 
@@ -9691,6 +9767,35 @@ print(js[0] <= js[2], js[1] > js[2])                    # True True
 
 Con `@dataclass(order=True)` (más abajo) se consigue lo mismo comparando por los campos, en orden.
 
+**Si defines `__eq__`, define también `__hash__`.** Al escribir `__eq__`, Python quita el `__hash__` que venía de serie. El objeto ya no puede ir en un conjunto ni ser clave de un diccionario:
+
+```python
+class Libro:
+    def __init__(self, isbn): self.isbn = isbn
+    def __eq__(self, otro): return self.isbn == otro.isbn
+
+{Libro("978-84")}          # TypeError: unhashable type: 'Libro'
+```
+
+La regla es que dos objetos iguales deben tener el mismo *hash*, así que `__hash__` usa los mismos campos que `__eq__`. Y si el otro objeto no es del mismo tipo, se devuelve `NotImplemented` en lugar de fallar:
+
+```python
+class Libro:
+    def __init__(self, isbn, titulo):
+        self.isbn, self.titulo = isbn, titulo
+    def __eq__(self, otro):
+        if not isinstance(otro, Libro):
+            return NotImplemented            # «no sé compararme con eso»: Python prueba por el otro lado
+        return self.isbn == otro.isbn
+    def __hash__(self):
+        return hash(self.isbn)               # lo mismo que usa __eq__
+
+a, b = Libro("978-84", "Cousas"), Libro("978-84", "Cousas (2.ª ed.)")
+print(a == b, a == "978-84", len({a, b}))    # True False 1
+```
+
+Los campos que se usan en `__hash__` no deberían cambiar después: si cambian, el objeto se «pierde» dentro del conjunto. Por eso `@dataclass(frozen=True)` escribe los dos a la vez.
+
 Muchas clases solo guardan datos, y escribir `__init__`, `__repr__` y `__eq__` a mano cada vez es repetitivo. **`@dataclass`** los escribe por ti a partir de los campos anotados:
 
 ```python
@@ -10233,6 +10338,7 @@ Revisión de una lista muy compartida de «repos para aprender Python con proyec
 | «Complete Python Notes» (@techkanya, 10 láminas), apuntes de IA de 20 láminas de @techkanya (llegaron 19; falta la 3) y «Python Pandas Cheat Sheet» (@datamavericks, láminas 1 a 10 de 11) | Los apuntes de IA tienen todas las cuentas bien y casi todo ya estaba (agentes, búsqueda, A\*, minimax, alfa-beta, Bayes, álgebra lineal, descenso del gradiente). Se añadió en 0.8 la búsqueda local (subir la colina, reinicios, recocido simulado y haz). Pandas y Python básico ya estaban. Los fallos de las notas de Python van al ejercicio E225 |
 | «120+ Python Programs for Data Science» (@thedataguy16, PDF escaneado de 20 págs.: 125 programas sobre pisos de alquiler inventados) | Casi todo ya estaba en 7.3, 9 y la UD5. Las cuentas que se pueden cruzar cuadran (recuentos, porcentajes, matriz de confusión). Se añadió al final de 7.3 «Seis herramientas más»: `np.select`, `groupby().filter`, `category`, *bootstrap*, codificación cíclica de meses y silueta. Los fallos de orden e interpretación van al ejercicio E226 |
 | «AI System Design: 20 Real-World Architectures» (@techyy_bandaa, PDF escaneado de 21 págs.; veinte diseños, del chat al detector de fraude) | Casi todas las piezas ya estaban (pasarela, RAG híbrido, barreras, agentes, despliegue). Añadido en 14.19 «Diseñar un sistema de IA»: el guion de seis pasos, trabajos lentos con `job_id`, lotes en la GPU, autoescalado con histéresis y un presupuesto de tiempo para la voz, todo con código ejecutado. Sus fallos (coste mal calculado y con precio caducado, modelos retirados, puntuación híbrida sin normalizar, `==` con dinero), en el ejercicio E227 |
+| «Machine Learning Master Notes» y «Python Advanced Master Notes» (@codewithanush; cuadernos escritos a mano de 20 páginas y 15 láminas, leídos en capturas) | Casi todo estaba. Añadido en 10.6 «Cuatro matices más»: R² negativo en prueba, KNN rápido al entrenar y lento al predecir, agrupamiento jerárquico con dendrograma y tres medidas de agrupamiento (silueta, Davies-Bouldin, Calinski-Harabasz). En métodos especiales, `__eq__` con `__hash__` y `NotImplemented`. Todo con código ejecutado. Sus fallos, en los ejercicios E228 y E229 |
 | *40 Python Programs Every Data Engineer Should Practise* (dataengineer_ganesh.ai; carrusel de 20 láminas con código y salida; llegaron 17, sin la 1, la 7 y la 20) | Se ejecutaron los 38 programas de las láminas: todas las salidas coinciden. Se añadió en 14.18 «Una cuarta guía» con sus trucos (división hacia arriba, `heapq.merge`, `accumulate`, deriva del esquema) y nueve programas que fallan con datos reales (carga incremental sin año, fecha en el nombre, extensión, MiB y MB, reintentos, último registro, nulos) | 14.18 y E214 |
 | *Git Complete Notes* (theautomationengineer, de Achal Singh; 19 láminas en estilo cuaderno, en inglés) | Casi todo ya estaba en 14.19 y en Ampliación 6 (zonas, ramas, *merge* y *rebase*, remotos, `restore`, `reset`, `revert`, `reflog`, `stash`, etiquetas, `.gitignore`, *forks* y *pull requests*, CI/CD). Se añadió en 14.19 «Los mensajes de error más comunes, reproducidos» (cinco errores reales en un repositorio de prueba), `rebase -i HEAD~N`, los alias de Git, `check-ignore`, `--force-with-lease` y *Conventional Commits* | 14.19 y E213 |
 | *DSA Notes: Concepts & Theory* (@codedsoul_05, PDF de 62 págs. con 30 temas, sin código; texto con pdftotext) | Casi todo ya estaba en 14.12, 14.17, la página de Algoritmos y Ampliación (notación O, «¿cabe en un segundo?», pila, cola, montículo, búsqueda binaria, BFS, Dijkstra, Union-Find, orden topológico, voraz, programación dinámica, Fenwick, *trie*). Se añadió en 14.12 «Lo que cambia en Python» (crecimiento de las listas medido, coste amortizado, ordenación estable, `heapq`, enteros sin desbordamiento) y en Ampliación los árboles equilibrados, la pila monótona, la mochila 0/1, la subsecuencia común más larga y los trucos con bits | 14.12, [Ampliación](ampliacion.html) y E212 |
